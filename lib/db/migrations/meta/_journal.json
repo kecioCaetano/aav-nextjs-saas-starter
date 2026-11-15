@@ -211,6 +211,153 @@
       "when": 1794766975021,
       "tag": "0029_special_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794799440000,
+      "tag": "0030_rename_menu_read_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794799441000,
+      "tag": "0031_create_vw_tb_people",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794800000000,
+      "tag": "0032_create_vw_tb_people_addresses",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794800001000,
+      "tag": "0033_create_vw_tb_people_tb_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794800002000,
+      "tag": "0034_create_vw_tb_people_tb_orders_vehicles",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794800003000,
+      "tag": "0035_add_make_model_trim_timestamps",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794800004000,
+      "tag": "0036_refresh_make_model_trim_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794800005000,
+      "tag": "0037_create_vw_tb_makes",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794800006000,
+      "tag": "0038_create_vw_tb_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794800007000,
+      "tag": "0039_create_vw_tb_trims",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794800008000,
+      "tag": "0040_create_vw_tb_vehicles",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794800009000,
+      "tag": "0041_add_condition_timestamps_refresh_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794800010000,
+      "tag": "0042_create_condition_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794800011000,
+      "tag": "0043_create_vw_tb_vehicle_conditions",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794800012000,
+      "tag": "0044_add_quotes_deleted_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794800013000,
+      "tag": "0045_create_vw_tb_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1794800014000,
+      "tag": "0046_create_vw_tb_quotes_tb_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794800015000,
+      "tag": "0047_create_vw_tb_quotes_tb_orders_vehicles",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794800016000,
+      "tag": "0048_add_quotes_photos_timestamps",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794800017000,
+      "tag": "0049_refresh_quotes_photos_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794800018000,
+      "tag": "0050_create_vw_tb_quotes_photos",
+      "breakpoints": true
     }
   ]
 }

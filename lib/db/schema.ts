@@ -92,6 +92,27 @@ export const vwTbPeopleAll = pgView('vw_tb_people_all').as((qb) =>
     .innerJoin(companies, eq(pessoas.companyId, companies.id)),
 );
 
+export const vwTbPeople = pgView('vw_tb_people').as((qb) =>
+  qb.select({
+    id: pessoas.id,
+    name: pessoas.name,
+    zipcode: pessoas.zipcode,
+    email: pessoas.email,
+    note: pessoas.note,
+    type: pessoas.type,
+    companyId: pessoas.companyId,
+    companyName: sql<string>`${companies.name}`.as('company_name'),
+    createdAt: pessoas.createdAt,
+    updatedAt: pessoas.updatedAt,
+    deletedAt: pessoas.deletedAt,
+    companyCreatedAt: sql<Date>`${companies.createdAt}`.mapWith(companies.createdAt).as('company_created_at'),
+    companyDeletedAt: sql<Date | null>`${companies.deletedAt}`.mapWith(companies.deletedAt).as('company_deleted_at'),
+  })
+    .from(pessoas)
+    .innerJoin(companies, eq(pessoas.companyId, companies.id))
+    .where(isNull(pessoas.deletedAt)),
+);
+
 export const peopleAddresses = pgTable('tb_people_addresses', {
   peopleId: integer('people_id')
     .notNull()
@@ -134,6 +155,38 @@ export const vwTbPeopleAddressesAll = pgView('vw_tb_people_addresses_all').as((q
     .innerJoin(addresses, eq(addresses.id, peopleAddresses.addressesId)),
 );
 
+export const vwTbPeopleAddresses = pgView('vw_tb_people_addresses').as((qb) =>
+  qb.select({
+    id: pessoas.id,
+    name: pessoas.name,
+    zipcode: pessoas.zipcode,
+    email: pessoas.email,
+    note: pessoas.note,
+    type: pessoas.type,
+    companyId: pessoas.companyId,
+    createdAt: pessoas.createdAt,
+    updatedAt: pessoas.updatedAt,
+    deletedAt: pessoas.deletedAt,
+    addressId: sql<number>`${addresses.id}`.as('address_id'),
+    addressLine1: addresses.addressLine1,
+    addressLine2: addresses.addressLine2,
+    city: addresses.city,
+    state: addresses.state,
+    postalCode: addresses.postalCode,
+    countryCode: addresses.countryCode,
+    addressType: addresses.addressType,
+    addressCreatedAt: sql<Date>`${addresses.createdAt}`.as('address_created_at'),
+    addressUpdatedAt: sql<Date | null>`${addresses.updatedAt}`.as('address_updated_at'),
+    addressDeletedAt: sql<Date | null>`${addresses.deletedAt}`.as('address_deleted_at'),
+    linkCreatedAt: sql<Date | null>`${peopleAddresses.createdAt}`.as('link_created_at'),
+    linkDeletedAt: sql<Date | null>`${peopleAddresses.deletedAt}`.as('link_deleted_at'),
+  })
+    .from(pessoas)
+    .leftJoin(peopleAddresses, eq(peopleAddresses.peopleId, pessoas.id))
+    .innerJoin(addresses, eq(addresses.id, peopleAddresses.addressesId))
+    .where(isNull(peopleAddresses.deletedAt)),
+);
+
 export const menus = pgTable('tb_menus', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 100 }).notNull(),
@@ -170,43 +223,110 @@ export const vwTbMenus = pgView('vw_tb_menus').as((qb) =>
 export const makes = pgTable('tb_makes', {
   id: serial('id').primaryKey(),
   description: text('description').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const vwTbMakesAll = pgView('vw_tb_makes_all').as((qb) =>
   qb.select({
     id: makes.id,
     description: makes.description,
+    createdAt: makes.createdAt,
+    deletedAt: makes.deletedAt,
   }).from(makes),
+);
+
+export const vwTbMakes = pgView('vw_tb_makes').as((qb) =>
+  qb.select({
+    id: makes.id,
+    description: makes.description,
+    createdAt: makes.createdAt,
+    deletedAt: makes.deletedAt,
+  })
+    .from(makes)
+    .where(isNull(makes.deletedAt)),
 );
 
 export const models = pgTable('tb_models', {
   id: serial('id').primaryKey(),
   description: text('description').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const vwTbModelsAll = pgView('vw_tb_models_all').as((qb) =>
   qb.select({
     id: models.id,
     description: models.description,
+    createdAt: models.createdAt,
+    deletedAt: models.deletedAt,
   }).from(models),
+);
+
+export const vwTbModels = pgView('vw_tb_models').as((qb) =>
+  qb.select({
+    id: models.id,
+    description: models.description,
+    createdAt: models.createdAt,
+    deletedAt: models.deletedAt,
+  })
+    .from(models)
+    .where(isNull(models.deletedAt)),
 );
 
 export const trims = pgTable('tb_trims', {
   id: serial('id').primaryKey(),
   description: text('description').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const vwTbTrimsAll = pgView('vw_tb_trims_all').as((qb) =>
   qb.select({
     id: trims.id,
     description: trims.description,
+    createdAt: trims.createdAt,
+    deletedAt: trims.deletedAt,
   }).from(trims),
+);
+
+export const vwTbTrims = pgView('vw_tb_trims').as((qb) =>
+  qb.select({
+    id: trims.id,
+    description: trims.description,
+    createdAt: trims.createdAt,
+    deletedAt: trims.deletedAt,
+  })
+    .from(trims)
+    .where(isNull(trims.deletedAt)),
 );
 
 export const conditions = pgTable('tb_conditions', {
   id: serial('id').primaryKey(),
   description: text('description').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
+
+export const vwTbConditionsAll = pgView('vw_tb_conditions_all').as((qb) =>
+  qb.select({
+    id: conditions.id,
+    description: conditions.description,
+    createdAt: conditions.createdAt,
+    deletedAt: conditions.deletedAt,
+  }).from(conditions),
+);
+
+export const vwTbConditions = pgView('vw_tb_conditions').as((qb) =>
+  qb.select({
+    id: conditions.id,
+    description: conditions.description,
+    createdAt: conditions.createdAt,
+    deletedAt: conditions.deletedAt,
+  })
+    .from(conditions)
+    .where(isNull(conditions.deletedAt)),
+);
 
 export const vehicleOwnership = pgEnum('vehicle_ownership', ['paid-off', 'loan', 'lease']);
 export const vehicleTitle = pgEnum('vehicle_title', ['clean', 'salvage', 'non-repairable', 'no title']);
@@ -264,6 +384,36 @@ export const vwTbVehiclesAll = pgView('vw_tb_vehicles_all').as((qb) =>
     .innerJoin(companies, eq(vehicles.companyId, companies.id)),
 );
 
+export const vwTbVehicles = pgView('vw_tb_vehicles').as((qb) =>
+  qb.select({
+    id: vehicles.id,
+    vim: vehicles.vim,
+    year: vehicles.year,
+    make: vehicles.make,
+    model: vehicles.model,
+    trims: vehicles.trims,
+    mileage: vehicles.mileage,
+    fuelTypePrimary: vehicles.fuelTypePrimary,
+    type: vehicles.type,
+    note: vehicles.note,
+    ownership: vehicles.ownership,
+    title: vehicles.title,
+    plate: vehicles.plate,
+    companyId: vehicles.companyId,
+    companyName: sql<string>`${companies.name}`.as('company_name'),
+    latitude: vehicles.latitude,
+    longitude: vehicles.longitude,
+    createdAt: vehicles.createdAt,
+    updatedAt: vehicles.updatedAt,
+    deletedAt: vehicles.deletedAt,
+    companyCreatedAt: sql<Date>`${companies.createdAt}`.mapWith(companies.createdAt).as('company_created_at'),
+    companyDeletedAt: sql<Date | null>`${companies.deletedAt}`.mapWith(companies.deletedAt).as('company_deleted_at'),
+  })
+    .from(vehicles)
+    .innerJoin(companies, eq(vehicles.companyId, companies.id))
+    .where(isNull(vehicles.deletedAt)),
+);
+
 export const vehicleConditions = pgTable('tb_vehicle_conditions', {
   vehicleId: integer('vehicle_id')
     .notNull()
@@ -300,10 +450,46 @@ export const vwTbVehicleConditionsAll = pgView('vw_tb_vehicle_conditions_all').a
     conditionDescription: sql<string>`${conditions.description}`.as('condition_description'),
     conditionCreatedAt: sql<Date | null>`${vehicleConditions.createdAt}`.as('condition_created_at'),
     conditionDeletedAt: sql<Date | null>`${vehicleConditions.deletedAt}`.as('condition_deleted_at'),
+    conditionEntityCreatedAt: sql<Date>`${conditions.createdAt}`.as('condition_entity_created_at'),
+    conditionEntityDeletedAt: sql<Date | null>`${conditions.deletedAt}`.as('condition_entity_deleted_at'),
   })
     .from(vehicles)
     .leftJoin(vehicleConditions, eq(vehicleConditions.vehicleId, vehicles.id))
     .innerJoin(conditions, eq(conditions.id, vehicleConditions.conditionsId)),
+);
+
+export const vwTbVehicleConditions = pgView('vw_tb_vehicle_conditions').as((qb) =>
+  qb.select({
+    id: vehicles.id,
+    vim: vehicles.vim,
+    year: vehicles.year,
+    make: vehicles.make,
+    model: vehicles.model,
+    trims: vehicles.trims,
+    mileage: vehicles.mileage,
+    fuelTypePrimary: vehicles.fuelTypePrimary,
+    type: vehicles.type,
+    note: vehicles.note,
+    ownership: vehicles.ownership,
+    title: vehicles.title,
+    plate: vehicles.plate,
+    companyId: vehicles.companyId,
+    latitude: vehicles.latitude,
+    longitude: vehicles.longitude,
+    createdAt: vehicles.createdAt,
+    updatedAt: vehicles.updatedAt,
+    deletedAt: vehicles.deletedAt,
+    conditionId: sql<number>`${conditions.id}`.as('condition_id'),
+    conditionDescription: sql<string>`${conditions.description}`.as('condition_description'),
+    conditionCreatedAt: sql<Date | null>`${vehicleConditions.createdAt}`.as('condition_created_at'),
+    conditionDeletedAt: sql<Date | null>`${vehicleConditions.deletedAt}`.as('condition_deleted_at'),
+    conditionEntityCreatedAt: sql<Date>`${conditions.createdAt}`.as('condition_entity_created_at'),
+    conditionEntityDeletedAt: sql<Date | null>`${conditions.deletedAt}`.as('condition_entity_deleted_at'),
+  })
+    .from(vehicles)
+    .leftJoin(vehicleConditions, eq(vehicleConditions.vehicleId, vehicles.id))
+    .innerJoin(conditions, eq(conditions.id, vehicleConditions.conditionsId))
+    .where(isNull(vehicleConditions.deletedAt)),
 );
 
 export const quoteOrigemType = pgEnum('quote_origem_type', ['online', 'app', 'phone']);
@@ -324,6 +510,7 @@ export const quotes = pgTable('tb_quotes', {
   value: numeric('value'),
   note: text('note'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const vwTbQuotesAll = pgView('vw_tb_quotes_all').as((qb) =>
@@ -345,11 +532,50 @@ export const vwTbQuotesAll = pgView('vw_tb_quotes_all').as((qb) =>
     value: quotes.value,
     note: quotes.note,
     createdAt: quotes.createdAt,
+    makeCreatedAt: makes.createdAt,
+    makeDeletedAt: makes.deletedAt,
+    modelCreatedAt: models.createdAt,
+    modelDeletedAt: models.deletedAt,
+    trimCreatedAt: trims.createdAt,
+    trimDeletedAt: trims.deletedAt,
   })
     .from(quotes)
     .innerJoin(makes, eq(quotes.makeId, makes.id))
     .innerJoin(models, eq(quotes.modelsId, models.id))
     .leftJoin(trims, eq(quotes.trimsId, trims.id)),
+);
+
+export const vwTbQuotes = pgView('vw_tb_quotes').as((qb) =>
+  qb.select({
+    id: quotes.id,
+    year: quotes.year,
+    makeId: quotes.makeId,
+    makeDescription: sql<string>`${makes.description}`.as('make_description'),
+    modelsId: quotes.modelsId,
+    modelDescription: sql<string>`${models.description}`.as('model_description'),
+    trimsId: quotes.trimsId,
+    trimDescription: sql<string>`${trims.description}`.as('trim_description'),
+    fullName: quotes.fullName,
+    zipCode: quotes.zipCode,
+    phone: quotes.phone,
+    description: quotes.description,
+    origemType: quotes.origemType,
+    status: quotes.status,
+    value: quotes.value,
+    note: quotes.note,
+    createdAt: quotes.createdAt,
+    makeCreatedAt: makes.createdAt,
+    makeDeletedAt: makes.deletedAt,
+    modelCreatedAt: models.createdAt,
+    modelDeletedAt: models.deletedAt,
+    trimCreatedAt: trims.createdAt,
+    trimDeletedAt: trims.deletedAt,
+  })
+    .from(quotes)
+    .innerJoin(makes, eq(quotes.makeId, makes.id))
+    .innerJoin(models, eq(quotes.modelsId, models.id))
+    .leftJoin(trims, eq(quotes.trimsId, trims.id))
+    .where(isNull(quotes.deletedAt)),
 );
 
 export const orders = pgTable('tb_orders', {
@@ -393,6 +619,37 @@ export const vwTbQuotesTbOrdersAll = pgView('vw_tb_quotes_tb_orders_all').as((qb
     .innerJoin(pessoas, eq(orders.peopleId, pessoas.id)),
 );
 
+export const vwTbQuotesTbOrders = pgView('vw_tb_quotes_tb_orders').as((qb) =>
+  qb.select({
+    id: quotes.id,
+    year: quotes.year,
+    makeId: quotes.makeId,
+    modelsId: quotes.modelsId,
+    trimsId: quotes.trimsId,
+    fullName: quotes.fullName,
+    zipCode: quotes.zipCode,
+    phone: quotes.phone,
+    description: quotes.description,
+    origemType: quotes.origemType,
+    status: quotes.status,
+    value: quotes.value,
+    note: quotes.note,
+    createdAt: quotes.createdAt,
+    orderId: sql<number | null>`${orders.id}`.as('order_id'),
+    peopleId: sql<number>`${pessoas.id}`.as('people_id'),
+    peopleName: sql<string>`${pessoas.name}`.as('people_name'),
+    cost: orders.cost,
+    dtTowing: orders.dtTowing,
+    dtOpen: orders.dtOpen,
+    dtProcessing: orders.dtProcessing,
+    dtClosed: orders.dtClosed,
+  })
+    .from(quotes)
+    .leftJoin(orders, eq(orders.quotesId, quotes.id))
+    .innerJoin(pessoas, eq(orders.peopleId, pessoas.id))
+    .where(isNull(orders.dtClosed)),
+);
+
 export const vwTbPeopleTbOrdersAll = pgView('vw_tb_people_tb_orders_all').as((qb) =>
   qb.select({
     id: pessoas.id,
@@ -415,6 +672,31 @@ export const vwTbPeopleTbOrdersAll = pgView('vw_tb_people_tb_orders_all').as((qb
   })
     .from(pessoas)
     .leftJoin(orders, eq(orders.peopleId, pessoas.id)),
+);
+
+export const vwTbPeopleTbOrders = pgView('vw_tb_people_tb_orders').as((qb) =>
+  qb.select({
+    id: pessoas.id,
+    name: pessoas.name,
+    zipcode: pessoas.zipcode,
+    email: pessoas.email,
+    note: pessoas.note,
+    type: pessoas.type,
+    companyId: pessoas.companyId,
+    createdAt: pessoas.createdAt,
+    updatedAt: pessoas.updatedAt,
+    deletedAt: pessoas.deletedAt,
+    orderId: sql<number | null>`${orders.id}`.as('order_id'),
+    quotesId: orders.quotesId,
+    cost: orders.cost,
+    dtTowing: orders.dtTowing,
+    dtOpen: orders.dtOpen,
+    dtProcessing: orders.dtProcessing,
+    dtClosed: orders.dtClosed,
+  })
+    .from(pessoas)
+    .leftJoin(orders, eq(orders.peopleId, pessoas.id))
+    .where(isNull(orders.dtClosed)),
 );
 
 export const ordersVehicles = pgTable('tb_orders_vehicles', {
@@ -479,6 +761,60 @@ export const vwTbQuotesTbOrdersVehiclesAll = pgView('vw_tb_quotes_tb_orders_vehi
     .innerJoin(vehicles, eq(vehicles.id, ordersVehicles.vehiclesId)),
 );
 
+export const vwTbQuotesTbOrdersVehicles = pgView('vw_tb_quotes_tb_orders_vehicles').as((qb) =>
+  qb.select({
+    id: quotes.id,
+    year: quotes.year,
+    makeId: quotes.makeId,
+    modelsId: quotes.modelsId,
+    trimsId: quotes.trimsId,
+    fullName: quotes.fullName,
+    zipCode: quotes.zipCode,
+    phone: quotes.phone,
+    description: quotes.description,
+    origemType: quotes.origemType,
+    status: quotes.status,
+    value: quotes.value,
+    note: quotes.note,
+    createdAt: quotes.createdAt,
+    orderId: sql<number | null>`${orders.id}`.as('order_id'),
+    peopleId: orders.peopleId,
+    cost: orders.cost,
+    dtTowing: orders.dtTowing,
+    dtOpen: orders.dtOpen,
+    dtProcessing: orders.dtProcessing,
+    dtClosed: orders.dtClosed,
+    orderVehicleId: sql<number>`${ordersVehicles.id}`.as('order_vehicle_id'),
+    addressId: ordersVehicles.addressesId,
+    orderVehicleCreatedAt: sql<Date>`${ordersVehicles.createdAt}`.as('order_vehicle_created_at'),
+    orderVehicleDeletedAt: sql<Date | null>`${ordersVehicles.deletedAt}`.as('order_vehicle_deleted_at'),
+    vehicleId: sql<number>`${vehicles.id}`.as('vehicle_id'),
+    vehicleVim: sql<string>`${vehicles.vim}`.as('vehicle_vim'),
+    vehicleYear: sql<number>`${vehicles.year}`.as('vehicle_year'),
+    vehicleMake: sql<number>`${vehicles.make}`.as('vehicle_make'),
+    vehicleModel: sql<number>`${vehicles.model}`.as('vehicle_model'),
+    vehicleTrims: sql<number | null>`${vehicles.trims}`.as('vehicle_trims'),
+    vehicleMileage: sql<number | null>`${vehicles.mileage}`.as('vehicle_mileage'),
+    vehicleFuelTypePrimary: sql<string | null>`${vehicles.fuelTypePrimary}`.as('vehicle_fuel_type_primary'),
+    vehicleType: sql<string | null>`${vehicles.type}`.as('vehicle_type'),
+    vehicleNote: sql<string | null>`${vehicles.note}`.as('vehicle_note'),
+    vehicleOwnership: sql<typeof vehicles.$inferSelect.ownership>`${vehicles.ownership}`.as('vehicle_ownership'),
+    vehicleTitle: sql<typeof vehicles.$inferSelect.title>`${vehicles.title}`.as('vehicle_title'),
+    vehiclePlate: sql<string | null>`${vehicles.plate}`.as('vehicle_plate'),
+    vehicleCompanyId: sql<number>`${vehicles.companyId}`.as('vehicle_company_id'),
+    vehicleLatitude: sql<string | null>`${vehicles.latitude}`.as('vehicle_latitude'),
+    vehicleLongitude: sql<string | null>`${vehicles.longitude}`.as('vehicle_longitude'),
+    vehicleCreatedAt: sql<Date>`${vehicles.createdAt}`.as('vehicle_created_at'),
+    vehicleUpdatedAt: sql<Date | null>`${vehicles.updatedAt}`.as('vehicle_updated_at'),
+    vehicleDeletedAt: sql<Date | null>`${vehicles.deletedAt}`.as('vehicle_deleted_at'),
+  })
+    .from(quotes)
+    .leftJoin(orders, eq(orders.quotesId, quotes.id))
+    .innerJoin(ordersVehicles, eq(ordersVehicles.ordersId, orders.id))
+    .innerJoin(vehicles, eq(vehicles.id, ordersVehicles.vehiclesId))
+    .where(isNull(ordersVehicles.deletedAt)),
+);
+
 export const vwTbPeopleTbOrdersVehiclesAll = pgView('vw_tb_people_tb_orders_vehicles_all').as((qb) =>
   qb.select({
     id: pessoas.id,
@@ -528,12 +864,64 @@ export const vwTbPeopleTbOrdersVehiclesAll = pgView('vw_tb_people_tb_orders_vehi
     .innerJoin(vehicles, eq(vehicles.id, ordersVehicles.vehiclesId)),
 );
 
+export const vwTbPeopleTbOrdersVehicles = pgView('vw_tb_people_tb_orders_vehicles').as((qb) =>
+  qb.select({
+    id: pessoas.id,
+    name: pessoas.name,
+    zipcode: pessoas.zipcode,
+    email: pessoas.email,
+    note: pessoas.note,
+    type: pessoas.type,
+    companyId: pessoas.companyId,
+    createdAt: pessoas.createdAt,
+    updatedAt: pessoas.updatedAt,
+    deletedAt: pessoas.deletedAt,
+    orderId: sql<number | null>`${orders.id}`.as('order_id'),
+    quotesId: orders.quotesId,
+    cost: orders.cost,
+    dtTowing: orders.dtTowing,
+    dtOpen: orders.dtOpen,
+    dtProcessing: orders.dtProcessing,
+    dtClosed: orders.dtClosed,
+    orderVehicleId: sql<number>`${ordersVehicles.id}`.as('order_vehicle_id'),
+    addressId: ordersVehicles.addressesId,
+    orderVehicleCreatedAt: sql<Date>`${ordersVehicles.createdAt}`.as('order_vehicle_created_at'),
+    orderVehicleDeletedAt: sql<Date | null>`${ordersVehicles.deletedAt}`.as('order_vehicle_deleted_at'),
+    vehicleId: sql<number>`${vehicles.id}`.as('vehicle_id'),
+    vehicleVim: sql<string>`${vehicles.vim}`.as('vehicle_vim'),
+    vehicleYear: sql<number>`${vehicles.year}`.as('vehicle_year'),
+    vehicleMake: sql<number>`${vehicles.make}`.as('vehicle_make'),
+    vehicleModel: sql<number>`${vehicles.model}`.as('vehicle_model'),
+    vehicleTrims: sql<number | null>`${vehicles.trims}`.as('vehicle_trims'),
+    vehicleMileage: sql<number | null>`${vehicles.mileage}`.as('vehicle_mileage'),
+    vehicleFuelTypePrimary: sql<string | null>`${vehicles.fuelTypePrimary}`.as('vehicle_fuel_type_primary'),
+    vehicleType: sql<string | null>`${vehicles.type}`.as('vehicle_type'),
+    vehicleNote: sql<string | null>`${vehicles.note}`.as('vehicle_note'),
+    vehicleOwnership: sql<typeof vehicles.$inferSelect.ownership>`${vehicles.ownership}`.as('vehicle_ownership'),
+    vehicleTitle: sql<typeof vehicles.$inferSelect.title>`${vehicles.title}`.as('vehicle_title'),
+    vehiclePlate: sql<string | null>`${vehicles.plate}`.as('vehicle_plate'),
+    vehicleCompanyId: sql<number>`${vehicles.companyId}`.as('vehicle_company_id'),
+    vehicleLatitude: sql<string | null>`${vehicles.latitude}`.as('vehicle_latitude'),
+    vehicleLongitude: sql<string | null>`${vehicles.longitude}`.as('vehicle_longitude'),
+    vehicleCreatedAt: sql<Date>`${vehicles.createdAt}`.as('vehicle_created_at'),
+    vehicleUpdatedAt: sql<Date | null>`${vehicles.updatedAt}`.as('vehicle_updated_at'),
+    vehicleDeletedAt: sql<Date | null>`${vehicles.deletedAt}`.as('vehicle_deleted_at'),
+  })
+    .from(pessoas)
+    .leftJoin(orders, eq(orders.peopleId, pessoas.id))
+    .innerJoin(ordersVehicles, eq(ordersVehicles.ordersId, orders.id))
+    .innerJoin(vehicles, eq(vehicles.id, ordersVehicles.vehiclesId))
+    .where(isNull(ordersVehicles.deletedAt)),
+);
+
 export const quotesPhotos = pgTable('tb_quotes_photos', {
   id: serial('id').primaryKey(),
   quotesId: integer('quotes_id').references(() => quotes.id),
   vehicleId: integer('vehicle_id').references(() => vehicles.id),
   urlPhoto: text('url_photo').notNull(),
   type: text('type').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const vwTbQuotesPhotosAll = pgView('vw_tb_quotes_photos_all').as((qb) =>
@@ -556,9 +944,39 @@ export const vwTbQuotesPhotosAll = pgView('vw_tb_quotes_photos_all').as((qb) =>
     vehicleId: quotesPhotos.vehicleId,
     urlPhoto: quotesPhotos.urlPhoto,
     photoType: sql<string | null>`${quotesPhotos.type}`.as('photo_type'),
+    photoCreatedAt: sql<Date | null>`${quotesPhotos.createdAt}`.as('photo_created_at'),
+    photoDeletedAt: sql<Date | null>`${quotesPhotos.deletedAt}`.as('photo_deleted_at'),
   })
     .from(quotes)
     .leftJoin(quotesPhotos, eq(quotesPhotos.quotesId, quotes.id)),
+);
+
+export const vwTbQuotesPhotos = pgView('vw_tb_quotes_photos').as((qb) =>
+  qb.select({
+    id: quotes.id,
+    year: quotes.year,
+    makeId: quotes.makeId,
+    modelsId: quotes.modelsId,
+    trimsId: quotes.trimsId,
+    fullName: quotes.fullName,
+    zipCode: quotes.zipCode,
+    phone: quotes.phone,
+    description: quotes.description,
+    origemType: quotes.origemType,
+    status: quotes.status,
+    value: quotes.value,
+    note: quotes.note,
+    createdAt: quotes.createdAt,
+    photoId: sql<number | null>`${quotesPhotos.id}`.as('photo_id'),
+    vehicleId: quotesPhotos.vehicleId,
+    urlPhoto: quotesPhotos.urlPhoto,
+    photoType: sql<string | null>`${quotesPhotos.type}`.as('photo_type'),
+    photoCreatedAt: sql<Date | null>`${quotesPhotos.createdAt}`.as('photo_created_at'),
+    photoDeletedAt: sql<Date | null>`${quotesPhotos.deletedAt}`.as('photo_deleted_at'),
+  })
+    .from(quotes)
+    .leftJoin(quotesPhotos, eq(quotesPhotos.quotesId, quotes.id))
+    .where(isNull(quotesPhotos.deletedAt)),
 );
 
 export const users = pgTable('users', {
@@ -628,7 +1046,7 @@ export const companiesUsersMenus = pgTable('tb_companies_users_menus', {
   menuId: integer('menu_id')
     .notNull()
     .references(() => menus.id),
-  readOnly: boolean('read-only').notNull().default(false),
+  readOnly: boolean('read_only').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   deletedAt: timestamp('deleted_at'),
 });
