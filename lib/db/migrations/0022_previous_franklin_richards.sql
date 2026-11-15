@@ -1,0 +1,1 @@
+CREATE VIEW "public"."vw_tb_companies_all" AS (select "id", "name" from "tb_companies");

@@ -141,6 +141,76 @@
       "when": 1794447438481,
       "tag": "0019_fat_morbius",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794522306443,
+      "tag": "0020_careful_red_wolf",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794522445749,
+      "tag": "0021_moaning_kronos",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794523256882,
+      "tag": "0022_previous_franklin_richards",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794653868894,
+      "tag": "0023_daily_absorbing_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794654026088,
+      "tag": "0024_worried_wolfsbane",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794654410733,
+      "tag": "0025_lucky_reavers",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794746238939,
+      "tag": "0026_absent_clea",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794746400532,
+      "tag": "0027_silent_thunderball",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794746600605,
+      "tag": "0028_wandering_wong",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794766975021,
+      "tag": "0029_special_big_bertha",
+      "breakpoints": true
     }
   ]
 }
