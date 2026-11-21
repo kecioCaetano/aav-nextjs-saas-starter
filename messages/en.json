@@ -49,6 +49,8 @@
     "activity": "Activity",
     "security": "Security",
     "settings": "Settings",
+    "admin": "Admin",
+    "menus": "Menus",
     "toggleSidebar": "Toggle sidebar"
   },
   "FontScale": {

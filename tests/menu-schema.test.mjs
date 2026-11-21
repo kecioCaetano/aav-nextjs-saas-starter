@@ -22,9 +22,22 @@ describe('menu timestamps', () => {
   it('selects all menu fields from the menus table', () => {
     const query = new PgDialect().sqlToQuery(getViewConfig(vwTbMenusAll).query);
     expect(query.sql).toBe(
-      'select "id", "name", "url", "menu_id", "created_at", "deleted_at" from "tb_menus"',
+      'select "id", "name", "url", "menu_id", "created_at", "deleted_at", "menu_key", "translation_key", "icon", "display_order" from "tb_menus"',
     );
     expect(query.params).toEqual([]);
+  });
+
+  it('defines menu metadata and a unique stable key', () => {
+    const config = getTableConfig(menus);
+    for (const name of ['menu_key', 'translation_key', 'icon']) {
+      expect(config.columns.find((column) => column.name === name).notNull).toBe(false);
+    }
+    const displayOrder = config.columns.find((column) => column.name === 'display_order');
+    expect(displayOrder.notNull).toBe(true);
+    expect(displayOrder.default).toBe(0);
+    expect(config.indexes.some((item) =>
+      item.config.name === 'tb_menus_menu_key_unique' && item.config.unique
+    )).toBe(true);
   });
 
   it.each([
@@ -47,6 +60,9 @@ describe('menu timestamps', () => {
     expect(query).toContain('"tb_menus"."deleted_at" as "menu_deleted_at"');
     expect(query).toContain('"tb_companies_users_menus"."created_at" as "company_user_menu_created_at"');
     expect(query).toContain('"tb_companies_users_menus"."deleted_at" as "company_user_menu_deleted_at"');
+    for (const name of ['menu_key', 'translation_key', 'icon', 'display_order']) {
+      expect(query).toContain(`"tb_menus"."${name}"`);
+    }
   });
 
   it('includes company-user-menu links regardless of deletion status', () => {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Users, Settings, Shield, Activity, Menu, House, LogOut } from "lucide-react";
+import { Users, Settings, Shield, Activity, Menu, House, LogOut, List } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { mutate } from "swr";
 import { signOut } from "@/app/(login)/actions";
@@ -90,7 +90,11 @@ export default function DashboardLayout({
                 {t("welcome")}
               </Link>
             </Button>
-            <Accordion type="single" collapsible defaultValue="settings">
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue={pathname.startsWith("/dashboard/admin") ? "admin" : "settings"}
+            >
               <AccordionItem value="settings" className="border-b-0">
                 <AccordionTrigger className="px-3 hover:no-underline hover:bg-gray-100 dark:hover:bg-secondary">
                   <span className="flex items-center gap-2">
@@ -127,6 +131,32 @@ export default function DashboardLayout({
                       {header("signOut")}
                     </Button>
                   </form>
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="admin" className="border-b-0">
+                <AccordionTrigger className="px-3 hover:no-underline hover:bg-gray-100 dark:hover:bg-secondary">
+                  <span className="flex items-center gap-2">
+                    <Shield className="h-4 w-4" />
+                    {t("admin")}
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="space-y-1 pl-3">
+                  <Button
+                    asChild
+                    variant={pathname === "/dashboard/admin/menus" ? "secondary" : "ghost"}
+                    className={`shadow-none w-full justify-start ${
+                      pathname === "/dashboard/admin/menus" ? "bg-gray-100 dark:bg-secondary" : ""
+                    }`}
+                  >
+                    <Link
+                      href="/dashboard/admin/menus"
+                      aria-current={pathname === "/dashboard/admin/menus" ? "page" : undefined}
+                      onClick={() => setIsSidebarOpen(false)}
+                    >
+                      <List className="h-4 w-4" />
+                      {t("menus")}
+                    </Link>
+                  </Button>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

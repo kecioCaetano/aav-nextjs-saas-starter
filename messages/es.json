@@ -49,6 +49,8 @@
     "activity": "Actividad",
     "security": "Seguridad",
     "settings": "Configuración",
+    "admin": "Admin",
+    "menus": "Menús",
     "toggleSidebar": "Alternar barra lateral"
   },
   "FontScale": {

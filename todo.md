@@ -72,3 +72,13 @@ list pick cars: 0. amt of drivers
 1. the seller has a flexible pickup date? time?
 2. the time is what matters
    https://www.geoapify.com/
+
+deploy in different cloud free tier services like Azure, Google Cloud and AWS
+
+Refactor the app along new features creation.
+
+Create a MCP SERVER.
+
+Add System entity into the schema.
+
+Add to curriculum Data and Schema modeling.

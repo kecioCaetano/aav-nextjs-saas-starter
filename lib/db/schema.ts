@@ -9,6 +9,7 @@ import {
   numeric,
   pgEnum,
   index,
+  uniqueIndex,
   pgView,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
@@ -194,7 +195,13 @@ export const menus = pgTable('tb_menus', {
   menuId: integer('menu_id').references((): AnyPgColumn => menus.id),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   deletedAt: timestamp('deleted_at'),
-});
+  menuKey: varchar('menu_key', { length: 100 }),
+  translationKey: varchar('translation_key', { length: 100 }),
+  icon: varchar('icon', { length: 100 }),
+  displayOrder: integer('display_order').notNull().default(0),
+}, (table) => [
+  uniqueIndex('tb_menus_menu_key_unique').on(table.menuKey),
+]);
 
 export const vwTbMenusAll = pgView('vw_tb_menus_all').as((qb) =>
   qb.select({
@@ -204,6 +211,10 @@ export const vwTbMenusAll = pgView('vw_tb_menus_all').as((qb) =>
     menuId: menus.menuId,
     createdAt: menus.createdAt,
     deletedAt: menus.deletedAt,
+    menuKey: menus.menuKey,
+    translationKey: menus.translationKey,
+    icon: menus.icon,
+    displayOrder: menus.displayOrder,
   }).from(menus),
 );
 
@@ -215,6 +226,10 @@ export const vwTbMenus = pgView('vw_tb_menus').as((qb) =>
     menuId: menus.menuId,
     createdAt: menus.createdAt,
     deletedAt: menus.deletedAt,
+    menuKey: menus.menuKey,
+    translationKey: menus.translationKey,
+    icon: menus.icon,
+    displayOrder: menus.displayOrder,
   })
     .from(menus)
     .where(isNull(menus.deletedAt)),
@@ -1070,6 +1085,10 @@ export const vwTbCompaniesUsersMenusAll = pgView('vw_tb_companies_users_menus_al
     menuDeletedAt: sql<Date | null>`${menus.deletedAt}`.mapWith(menus.deletedAt).as('menu_deleted_at'),
     companyUserMenuCreatedAt: sql<Date | null>`${companiesUsersMenus.createdAt}`.mapWith(companiesUsersMenus.createdAt).as('company_user_menu_created_at'),
     companyUserMenuDeletedAt: sql<Date | null>`${companiesUsersMenus.deletedAt}`.mapWith(companiesUsersMenus.deletedAt).as('company_user_menu_deleted_at'),
+    menuKey: menus.menuKey,
+    translationKey: menus.translationKey,
+    icon: menus.icon,
+    displayOrder: menus.displayOrder,
   })
     .from(companies)
     .leftJoin(companiesUsers, eq(companiesUsers.companiesId, companies.id))
@@ -1096,6 +1115,10 @@ export const vwTbCompaniesUsersMenus = pgView('vw_tb_companies_users_menus').as(
     menuDeletedAt: sql<Date | null>`${menus.deletedAt}`.mapWith(menus.deletedAt).as('menu_deleted_at'),
     companyUserMenuCreatedAt: sql<Date | null>`${companiesUsersMenus.createdAt}`.mapWith(companiesUsersMenus.createdAt).as('company_user_menu_created_at'),
     companyUserMenuDeletedAt: sql<Date | null>`${companiesUsersMenus.deletedAt}`.mapWith(companiesUsersMenus.deletedAt).as('company_user_menu_deleted_at'),
+    menuKey: menus.menuKey,
+    translationKey: menus.translationKey,
+    icon: menus.icon,
+    displayOrder: menus.displayOrder,
   })
     .from(companies)
     .leftJoin(companiesUsers, eq(companiesUsers.companiesId, companies.id))
