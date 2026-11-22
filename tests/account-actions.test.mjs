@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { invitations, users } from '../lib/db/schema';
+import { invitations } from '../lib/db/schema';
 import {
   deleteAccount, inviteTeamMember, removeTeamMember, signIn, signUp,
   updateAccount, updatePassword
@@ -10,8 +10,10 @@ const mocks = vi.hoisted(() => {
   const limit = vi.fn();
   const where = vi.fn(() => ({ limit }));
   const leftJoin = vi.fn();
-  leftJoin.mockReturnValue({ leftJoin, where });
-  const from = vi.fn(() => ({ leftJoin, where }));
+  const innerJoin = vi.fn();
+  leftJoin.mockReturnValue({ leftJoin, innerJoin, where });
+  innerJoin.mockReturnValue({ leftJoin, innerJoin, where });
+  const from = vi.fn(() => ({ leftJoin, innerJoin, where }));
   const returning = vi.fn();
   const values = vi.fn(() => ({ returning }));
   const updateWhere = vi.fn(() => ({ returning }));
@@ -55,7 +57,7 @@ function form(values) {
   return data;
 }
 
-const user = { id: 1, email: 'owner@example.com', passwordHash: 'stored-hash' };
+const user = { id: 1, personId: 5, email: 'owner@example.com', passwordHash: 'stored-hash' };
 const passwordFields = {
   currentPassword: 'old-password',
   newPassword: 'new-password',
@@ -135,7 +137,7 @@ describe('account actions', () => {
     expect(mocks.hashPassword).toHaveBeenCalledWith('new-password');
     expect(mocks.set).toHaveBeenCalledWith({ passwordHash: 'new-hash' });
     expect(new PgDialect().sqlToQuery(mocks.updateWhere.mock.calls[0][0]).params)
-      .toEqual([user.id]);
+      .toEqual([user.personId]);
   });
 
   it('rejects account deletion with the wrong password', async () => {
@@ -169,6 +171,7 @@ describe('account actions', () => {
   });
 
   it('rejects an invalid invitation before creating a user or session', async () => {
+    mocks.limit.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 1 }]);
     mocks.returning.mockResolvedValueOnce([]);
     expect(await signUp({}, form({
       email: 'new@example.com', password: 'new-password', inviteId: '123'
@@ -230,7 +233,7 @@ describe('team invitations', () => {
       ...invite, teamId: 10, invitedBy: 1, status: 'pending'
     });
     expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({
-      teamId: 10, userId: 1, action: 'INVITE_TEAM_MEMBER'
+      teamId: 10, peopleRolesId: 1, action: 'INVITE_TEAM_MEMBER'
     }));
   });
 
@@ -257,7 +260,7 @@ describe('team invitations', () => {
     expect(new PgDialect().sqlToQuery(mocks.updateWhere.mock.calls[0][0]).params)
       .toEqual([2, 10]);
     expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({
-      teamId: 10, userId: 1, action: 'REMOVE_TEAM_MEMBER'
+      teamId: 10, peopleRolesId: 1, action: 'REMOVE_TEAM_MEMBER'
     }));
   });
 

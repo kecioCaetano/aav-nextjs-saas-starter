@@ -365,6 +365,125 @@
       "when": 1794922826033,
       "tag": "0051_menu_access_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795284245807,
+      "tag": "0052_public_boomerang",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795288801646,
+      "tag": "0053_youthful_cammi",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795290574653,
+      "tag": "0054_vengeful_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795290821780,
+      "tag": "0055_serious_moonstone",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795291741512,
+      "tag": "0056_add_people_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795291754542,
+      "tag": "0057_remove_people_zipcode",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795292021540,
+      "tag": "0058_people_birth_date",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795292549716,
+      "tag": "0059_remove_people_company",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795293379158,
+      "tag": "0060_orders_people_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795294139737,
+      "tag": "0061_vehicles_people_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795295203267,
+      "tag": "0062_vehicles_person_join",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795295323451,
+      "tag": "0063_vehicles_all_person_join",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795296387791,
+      "tag": "0064_menus_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1795296976894,
+      "tag": "0065_drop_company_views",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795297098710,
+      "tag": "0066_drop_company_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795302852372,
+      "tag": "0067_account_people_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795304301465,
+      "tag": "0068_rename_people_identifiers",
+      "breakpoints": true
     }
   ]
 }

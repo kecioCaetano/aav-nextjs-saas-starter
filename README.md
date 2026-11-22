@@ -39,7 +39,7 @@ TEST_DATABASE_URL='postgres://user:password@localhost:5432/test_database' pnpm t
 ```
 
 Use a dedicated test database, never production. The runner creates a unique
-schema, applies the existing migration, starts an isolated Next.js server, and
+schema, applies all migrations, starts an isolated Next.js server, and
 drops that schema after the tests. The database user needs permission to
 create and drop schemas. The server uses test-only authentication and Stripe
 credentials and does not exercise Stripe. The default port is 3199; set
@@ -91,6 +91,13 @@ Run the database migrations and seed the database with a default user and team:
 pnpm db:migrate
 pnpm db:seed
 ```
+
+Account authentication uses active person-role records for role 1 (`User` in
+system 1, `Proller`); team owner/member permissions remain separate. The
+identity migration creates these system and role records on fresh databases
+and refuses conflicting records or legacy account data requiring an explicit
+mapping. Existing sessions and in-flight checkout sessions issued before the
+identity change must be restarted.
 
 This will create the following user and team:
 

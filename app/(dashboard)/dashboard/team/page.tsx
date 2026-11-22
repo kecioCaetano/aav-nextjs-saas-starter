@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { customerPortalAction } from '@/lib/payments/actions';
 import { useActionState } from 'react';
-import { TeamDataWithMembers, User } from '@/lib/db/schema';
+import type { TeamDataWithMembers, PublicUser } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import useSWR from 'swr';
 import { Suspense } from 'react';
@@ -100,9 +100,9 @@ function TeamMembersSkeleton() {
 function TeamMembers() {
   const t = useTranslations('Team');
   const { data: teamData, mutate: refreshTeam } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
-  const { data: user } = useSWR<User>('/api/user', fetcher);
+  const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
   const isOwner = teamData?.teamMembers?.some(
-    (member) => member.userId === user?.id && member.role === 'owner'
+    (member) => member.peopleRolesId === user?.id && member.role === 'owner'
   );
   const [removeState, removeAction, isRemovePending] = useActionState<
     ActionState,
@@ -113,7 +113,7 @@ function TeamMembers() {
     return result;
   }, {});
 
-  const getUserDisplayName = (user: Pick<User, 'id' | 'name' | 'email'>) => {
+  const getUserDisplayName = (user: PublicUser) => {
     return user.name || user.email || t('unknownUser');
   };
 
@@ -166,7 +166,7 @@ function TeamMembers() {
                   </p>
                 </div>
               </div>
-              {isOwner && member.userId !== user?.id ? (
+              {isOwner && member.peopleRolesId !== user?.id ? (
                 <form action={removeAction}>
                   <input type="hidden" name="memberId" value={member.id} />
                   <Button
@@ -206,10 +206,10 @@ function InviteTeamMemberSkeleton() {
 
 function InviteTeamMember() {
   const t = useTranslations('Team');
-  const { data: user } = useSWR<User>('/api/user', fetcher);
+  const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
   const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
   const isOwner = teamData?.teamMembers?.some(
-    (member) => member.userId === user?.id && member.role === 'owner'
+    (member) => member.peopleRolesId === user?.id && member.role === 'owner'
   );
   const [inviteState, inviteAction, isInvitePending] = useActionState<
     ActionState,

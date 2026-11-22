@@ -1,7 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
-import { getUser, getTeamForUser } from "@/lib/db/queries";
+import { getPublicUser, getTeamForUser } from "@/lib/db/queries";
 import { SWRConfig } from "swr";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
@@ -45,7 +45,7 @@ export default async function RootLayout({
               fallback: {
                 // We do NOT await here
                 // Only components that read this data will suspend
-                "/api/user": getUser(),
+                "/api/user": getPublicUser(),
                 "/api/team": getTeamForUser(),
               },
             }}

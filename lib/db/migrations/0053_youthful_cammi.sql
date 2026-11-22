@@ -1,0 +1,1 @@
+ALTER TABLE "tb_people" ADD COLUMN "password_hash" text;

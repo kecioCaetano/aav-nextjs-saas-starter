@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { activityLogs, invitations, teamMembers, teams, users } from '../lib/db/schema';
+import { activityLogs, invitations, people, peopleRoles, teamMembers, teams } from '../lib/db/schema';
+import { migrateSchema } from './migrate-schema.mjs';
 
 const mocks = vi.hoisted(() => ({ db: undefined, getUser: vi.fn(), setSession: vi.fn() }));
 vi.mock('@/lib/db/drizzle', () => ({ db: mocks.db }));
@@ -42,27 +42,31 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   let owner;
   let team;
 
+  async function createAccount(email) {
+    const [person] = await mocks.db.insert(people).values({
+      email, passwordHash: 'unused'
+    }).returning();
+    const [role] = await mocks.db.insert(peopleRoles).values({
+      peopleId: person.id, rolesId: 1
+    }).returning();
+    return { id: role.id, personId: person.id, name: person.name, email, passwordHash: person.passwordHash };
+  }
+
   beforeAll(async () => {
     admin = postgres(databaseUrl, { max: 1 });
     await admin`CREATE SCHEMA ${admin(schemaName)}`;
     schemaCreated = true;
     client = postgres(databaseUrl, { max: 3, connection: { search_path: schemaName } });
-    const migration = await readFile(
-      new URL('../lib/db/migrations/0000_soft_the_anarchist.sql', import.meta.url),
-      'utf8'
-    );
-    for (const statement of migration.split('--> statement-breakpoint')) {
-      await client.unsafe(statement.replaceAll('"public".', `"${schemaName}".`));
-    }
+    await migrateSchema(client, schemaName);
     mocks.db = drizzle(client);
     actions = await import('../app/(login)/actions');
 
-    [owner] = await mocks.db.insert(users).values({
-      email: 'owner@example.test', passwordHash: 'unused', role: 'owner'
-    }).returning();
+    await mocks.db.insert(people).values({ email: 'not-an-account@example.test' });
+    owner = await createAccount('owner@example.test');
+    expect(owner.id).not.toBe(owner.personId);
     [team] = await mocks.db.insert(teams).values({ name: 'Test team' }).returning();
     await mocks.db.insert(teamMembers).values({
-      userId: owner.id, teamId: team.id, role: 'owner'
+      peopleRolesId: owner.id, teamId: team.id, role: 'owner'
     });
   });
 
@@ -94,15 +98,13 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     });
     expect(await mocks.db.select().from(activityLogs)
       .where(eq(activityLogs.action, 'INVITE_TEAM_MEMBER')))
-      .toEqual([expect.objectContaining({ teamId: team.id, userId: owner.id })]);
+      .toEqual([expect.objectContaining({ teamId: team.id, peopleRolesId: owner.id })]);
   });
 
   it('rejects invitations by a member even if their user role is owner', async () => {
-    const [actor] = await mocks.db.insert(users).values({
-      email: 'member-actor@example.test', passwordHash: 'unused', role: 'owner'
-    }).returning();
+    const actor = await createAccount('member-actor@example.test');
     await mocks.db.insert(teamMembers).values({
-      userId: actor.id, teamId: team.id, role: 'member'
+      peopleRolesId: actor.id, teamId: team.id, role: 'member'
     });
     mocks.getUser.mockResolvedValue(actor);
     const before = await mocks.db.select().from(activityLogs)
@@ -139,11 +141,9 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   });
 
   it('serializes concurrent invitations by different owners of the same team', async () => {
-    const [secondOwner] = await mocks.db.insert(users).values({
-      email: 'second-owner@example.test', passwordHash: 'unused', role: 'owner'
-    }).returning();
+    const secondOwner = await createAccount('second-owner@example.test');
     await mocks.db.insert(teamMembers).values({
-      userId: secondOwner.id, teamId: team.id, role: 'owner'
+      peopleRolesId: secondOwner.id, teamId: team.id, role: 'owner'
     });
     mocks.getUser.mockResolvedValueOnce(owner).mockResolvedValueOnce(secondOwner);
     const email = 'concurrent-invite@example.test';
@@ -158,11 +158,9 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   });
 
   it('rejects inviting an existing member without inserting an invitation', async () => {
-    const [member] = await mocks.db.insert(users).values({
-      email: 'member@example.test', passwordHash: 'unused'
-    }).returning();
+    const member = await createAccount('member@example.test');
     await mocks.db.insert(teamMembers).values({
-      userId: member.id, teamId: team.id, role: 'member'
+      peopleRolesId: member.id, teamId: team.id, role: 'member'
     });
     expect(await actions.inviteTeamMember({}, form({
       email: member.email, role: 'member'
@@ -172,11 +170,9 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   });
 
   it('removes a team member and records the activity', async () => {
-    const [user] = await mocks.db.insert(users).values({
-      email: 'remove@example.test', passwordHash: 'unused'
-    }).returning();
+    const user = await createAccount('remove@example.test');
     const [member] = await mocks.db.insert(teamMembers).values({
-      userId: user.id, teamId: team.id, role: 'member'
+      peopleRolesId: user.id, teamId: team.id, role: 'member'
     }).returning();
     expect(await actions.removeTeamMember({}, form({ memberId: String(member.id) })))
       .toEqual({ success: 'memberRemoved' });
@@ -184,16 +180,14 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
       .where(eq(teamMembers.id, member.id))).toHaveLength(0);
     expect(await mocks.db.select().from(activityLogs)
       .where(eq(activityLogs.action, 'REMOVE_TEAM_MEMBER')))
-      .toEqual([expect.objectContaining({ teamId: team.id, userId: owner.id })]);
+      .toEqual([expect.objectContaining({ teamId: team.id, peopleRolesId: owner.id })]);
   });
 
   it('does not remove a member from another team or log a removal', async () => {
     const [otherTeam] = await mocks.db.insert(teams).values({ name: 'Other team' }).returning();
-    const [user] = await mocks.db.insert(users).values({
-      email: 'other-team@example.test', passwordHash: 'unused'
-    }).returning();
+    const user = await createAccount('other-team@example.test');
     const [member] = await mocks.db.insert(teamMembers).values({
-      userId: user.id, teamId: otherTeam.id, role: 'member'
+      peopleRolesId: user.id, teamId: otherTeam.id, role: 'member'
     }).returning();
     const before = await mocks.db.select().from(activityLogs)
       .where(eq(activityLogs.action, 'REMOVE_TEAM_MEMBER'));
@@ -206,15 +200,11 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   });
 
   it('rejects removal by a non-owner', async () => {
-    const [actor] = await mocks.db.insert(users).values({
-      email: 'actor@example.test', passwordHash: 'unused', role: 'owner'
-    }).returning();
-    await mocks.db.insert(teamMembers).values({ userId: actor.id, teamId: team.id, role: 'member' });
-    const [targetUser] = await mocks.db.insert(users).values({
-      email: 'target@example.test', passwordHash: 'unused'
-    }).returning();
+    const actor = await createAccount('actor@example.test');
+    await mocks.db.insert(teamMembers).values({ peopleRolesId: actor.id, teamId: team.id, role: 'member' });
+    const targetUser = await createAccount('target@example.test');
     const [target] = await mocks.db.insert(teamMembers).values({
-      userId: targetUser.id, teamId: team.id, role: 'member'
+      peopleRolesId: targetUser.id, teamId: team.id, role: 'member'
     }).returning();
     mocks.getUser.mockResolvedValue(actor);
     expect(await actions.removeTeamMember({}, form({ memberId: String(target.id) })))
@@ -225,7 +215,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
 
   it('does not allow an owner to remove their own membership', async () => {
     const [membership] = await mocks.db.select().from(teamMembers)
-      .where(eq(teamMembers.userId, owner.id));
+      .where(eq(teamMembers.peopleRolesId, owner.id));
     expect(await actions.removeTeamMember({}, form({ memberId: String(membership.id) })))
       .toEqual({ error: 'cannotRemoveSelf' });
     expect(await mocks.db.select().from(teamMembers)
@@ -233,11 +223,9 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
   });
 
   it('rolls back member removal if activity logging fails', async () => {
-    const [user] = await mocks.db.insert(users).values({
-      email: 'remove-rollback@example.test', passwordHash: 'unused'
-    }).returning();
+    const user = await createAccount('remove-rollback@example.test');
     const [member] = await mocks.db.insert(teamMembers).values({
-      userId: user.id, teamId: team.id, role: 'member'
+      peopleRolesId: user.id, teamId: team.id, role: 'member'
     }).returning();
     await client.unsafe(`
       CREATE FUNCTION fail_removal_activity() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -264,7 +252,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     expect(await actions.signUp({}, form({
       email, password: 'valid-password', inviteId: '999999'
     }))).toMatchObject({ error: 'invalidInvitation' });
-    expect(await mocks.db.select().from(users).where(eq(users.email, email))).toHaveLength(0);
+    expect(await mocks.db.select().from(people).where(eq(people.email, email))).toHaveLength(0);
     expect(mocks.setSession).not.toHaveBeenCalled();
   });
 
@@ -276,10 +264,11 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     await expect(actions.signUp({}, form({
       email, password: 'valid-password', inviteId: String(invitation.id)
     }))).rejects.toThrow('redirect:/dashboard');
-    const [user] = await mocks.db.select().from(users).where(eq(users.email, email));
-    const [member] = await mocks.db.select().from(teamMembers).where(eq(teamMembers.userId, user.id));
+    const [person] = await mocks.db.select().from(people).where(eq(people.email, email));
+    const [user] = await mocks.db.select().from(peopleRoles).where(eq(peopleRoles.peopleId, person.id));
+    const [member] = await mocks.db.select().from(teamMembers).where(eq(teamMembers.peopleRolesId, user.id));
     const [accepted] = await mocks.db.select().from(invitations).where(eq(invitations.id, invitation.id));
-    expect(user.role).toBe('member');
+    expect(user.rolesId).toBe(1);
     expect(member).toMatchObject({ teamId: team.id, role: 'member' });
     expect(accepted.status).toBe('accepted');
     expect(mocks.setSession).toHaveBeenCalledWith(expect.objectContaining({ id: user.id }));
@@ -293,7 +282,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     expect(await actions.signUp({}, form({
       email, password: 'valid-password', inviteId: String(invitation.id)
     }))).toMatchObject({ error: 'invalidInvitation' });
-    expect(await mocks.db.select().from(users).where(eq(users.email, email))).toHaveLength(0);
+    expect(await mocks.db.select().from(people).where(eq(people.email, email))).toHaveLength(0);
     const [pending] = await mocks.db.select().from(invitations).where(eq(invitations.id, invitation.id));
     expect(pending.status).toBe('pending');
     expect(mocks.setSession).not.toHaveBeenCalled();
@@ -319,7 +308,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
       await expect(actions.signUp({}, form({
         email, password: 'valid-password', inviteId: String(invitation.id)
       }))).rejects.toThrow('test signup failure');
-      expect(await mocks.db.select().from(users).where(eq(users.email, email))).toHaveLength(0);
+      expect(await mocks.db.select().from(people).where(eq(people.email, email))).toHaveLength(0);
       const [pending] = await mocks.db.select().from(invitations).where(eq(invitations.id, invitation.id));
       expect(pending.status).toBe('pending');
       expect(await mocks.db.select().from(activityLogs)
@@ -330,7 +319,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
       await expect(actions.signUp({}, form({
         email: newEmail, password: 'valid-password'
       }))).rejects.toThrow('test signup failure');
-      expect(await mocks.db.select().from(users).where(eq(users.email, newEmail))).toHaveLength(0);
+      expect(await mocks.db.select().from(people).where(eq(people.email, newEmail))).toHaveLength(0);
       expect(await mocks.db.select().from(teams)
         .where(eq(teams.name, `${newEmail}'s Team`))).toHaveLength(0);
       expect(mocks.setSession).not.toHaveBeenCalled();
@@ -358,10 +347,33 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
       result.status === 'fulfilled' &&
       ['invalidInvitation', 'createUserFailed'].includes(result.value.error)
     )).toHaveLength(1);
-    const created = await mocks.db.select().from(users).where(eq(users.email, email));
+    const created = await mocks.db.select().from(people).where(eq(people.email, email));
     expect(created).toHaveLength(1);
+    const [role] = await mocks.db.select().from(peopleRoles).where(eq(peopleRoles.peopleId, created[0].id));
     expect(await mocks.db.select().from(teamMembers)
-      .where(eq(teamMembers.userId, created[0].id))).toHaveLength(1);
+      .where(eq(teamMembers.peopleRolesId, role.id))).toHaveLength(1);
     expect(mocks.setSession).toHaveBeenCalledOnce();
+  });
+
+  it('creates only one account for concurrent signups with the same email', async () => {
+    const email = 'concurrent-account@example.test';
+    const createForm = () => form({ email, password: 'valid-password' });
+    const results = await Promise.allSettled([
+      actions.signUp({}, createForm()), actions.signUp({}, createForm())
+    ]);
+    expect(results.filter((result) =>
+      result.status === 'rejected' && result.reason.message === 'redirect:/dashboard'
+    )).toHaveLength(1);
+    expect(results.filter((result) =>
+      result.status === 'fulfilled' && result.value.error === 'createUserFailed'
+    )).toHaveLength(1);
+    const createdPeople = await mocks.db.select().from(people).where(eq(people.email, email));
+    expect(createdPeople).toHaveLength(1);
+    const roles = await mocks.db.select().from(peopleRoles).where(eq(peopleRoles.peopleId, createdPeople[0].id));
+    expect(roles).toHaveLength(1);
+    expect(roles[0].rolesId).toBe(1);
+    expect(mocks.setSession).toHaveBeenCalledWith(expect.objectContaining({
+      id: roles[0].id, personId: createdPeople[0].id
+    }));
   });
 });

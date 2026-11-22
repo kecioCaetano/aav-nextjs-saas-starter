@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import postgres from 'postgres';
+import { migrateSchema } from '../migrate-schema.mjs';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (!databaseUrl) {
@@ -37,13 +38,7 @@ try {
   await client`CREATE SCHEMA ${client(schema)}`;
   created = true;
   await client`SET search_path TO ${client(schema)}`;
-  const migration = await readFile(
-    new URL('../../lib/db/migrations/0000_soft_the_anarchist.sql', import.meta.url),
-    'utf8'
-  );
-  for (const statement of migration.split('--> statement-breakpoint')) {
-    await client.unsafe(statement.replaceAll('"public".', `"${schema}".`));
-  }
+  await migrateSchema(client, schema);
 
   const url = new URL(databaseUrl);
   url.searchParams.set('search_path', schema);

@@ -1,11 +1,13 @@
 'use server';
 
 import { z } from 'zod';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db/drizzle';
 import {
   User,
-  users,
+  people,
+  peopleRoles,
+  roles,
   teams,
   teamMembers,
   activityLogs,
@@ -13,6 +15,7 @@ import {
   ActivityType,
   invitations
 } from '@/lib/db/schema';
+import { ACCOUNT_ROLE_ID } from '@/lib/auth/constants';
 import { comparePasswords, hashPassword, setSession } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
@@ -36,7 +39,7 @@ async function logActivity(
   }
   const newActivity: NewActivityLog = {
     teamId,
-    userId,
+    peopleRolesId: userId,
     action: type,
     ipAddress: ipAddress || ''
   };
@@ -54,13 +57,27 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
 
   const userWithTeam = await db
     .select({
-      user: users,
+      user: {
+        id: peopleRoles.id,
+        personId: people.id,
+        name: people.name,
+        email: people.email,
+        passwordHash: people.passwordHash
+      },
       team: teams
     })
-    .from(users)
-    .leftJoin(teamMembers, eq(users.id, teamMembers.userId))
+    .from(peopleRoles)
+    .innerJoin(people, eq(peopleRoles.peopleId, people.id))
+    .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
+    .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
     .leftJoin(teams, eq(teamMembers.teamId, teams.id))
-    .where(eq(users.email, email))
+    .where(and(
+      eq(people.email, email),
+      eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
+      isNull(people.deletedAt),
+      isNull(peopleRoles.deletedAt),
+      isNull(roles.deletedAt)
+    ))
     .limit(1);
 
   if (userWithTeam.length === 0) {
@@ -73,7 +90,7 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
 
   const { user: foundUser, team: foundTeam } = userWithTeam[0];
 
-  const isPasswordValid = await comparePasswords(
+  const isPasswordValid = foundUser.passwordHash && await comparePasswords(
     password,
     foundUser.passwordHash
   );
@@ -115,8 +132,8 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
 
   const existingUser = await db
     .select()
-    .from(users)
-    .where(eq(users.email, email))
+    .from(people)
+    .where(and(eq(people.email, email), isNotNull(people.passwordHash)))
     .limit(1);
 
   if (existingUser.length > 0) {
@@ -137,6 +154,11 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
   let result;
   try {
     result = await db.transaction(async (tx) => {
+      const [accountRole] = await tx.select().from(roles)
+        .where(and(eq(roles.id, ACCOUNT_ROLE_ID), isNull(roles.deletedAt)))
+        .limit(1);
+      if (!accountRole) throw new Error('Account role not found or deleted');
+
       let invitation: typeof invitations.$inferSelect | undefined;
       if (invitationId !== null) {
         [invitation] = await tx
@@ -154,17 +176,28 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
         if (!invitation) return { invalidInvitation: true as const };
       }
 
-      const [createdUser] = await tx
-        .insert(users)
+      const [person] = await tx
+        .insert(people)
         .values({
           email,
-          passwordHash,
-          role: invitation?.role ?? 'owner'
+          passwordHash
         })
-        .onConflictDoNothing({ target: users.email })
+        .onConflictDoNothing()
         .returning();
 
-      if (!createdUser) throw new SignupUserAlreadyExists();
+      if (!person) throw new SignupUserAlreadyExists();
+      const [personRole] = await tx.insert(peopleRoles).values({
+        peopleId: person.id,
+        rolesId: ACCOUNT_ROLE_ID
+      }).returning();
+      if (!personRole) throw new Error('Failed to assign account role');
+      const createdUser: User = {
+        id: personRole.id,
+        personId: person.id,
+        name: person.name,
+        email: person.email,
+        passwordHash
+      };
 
       let createdTeam: typeof teams.$inferSelect;
       if (invitation) {
@@ -187,7 +220,7 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
       }
 
       await tx.insert(teamMembers).values({
-        userId: createdUser.id,
+        peopleRolesId: createdUser.id,
         teamId: createdTeam.id,
         role: invitation?.role ?? 'owner'
       });
@@ -217,7 +250,8 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
 });
 
 export async function signOut() {
-  const user = (await getUser()) as User;
+  const user = await getUser();
+  if (!user) throw new Error('User is not authenticated');
   const userWithTeam = await getUserWithTeam(user.id);
   await logActivity(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT);
   (await cookies()).delete('session');
@@ -272,9 +306,9 @@ export const updatePassword = validatedActionWithUser(
 
     await Promise.all([
       db
-        .update(users)
+        .update(people)
         .set({ passwordHash: newPasswordHash })
-        .where(eq(users.id, user.id)),
+        .where(eq(people.id, user.personId)),
       logActivity(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD)
     ]);
 
@@ -314,19 +348,19 @@ export const deleteAccount = validatedActionWithUser(
       );
 
       await tx
-        .update(users)
+        .update(people)
         .set({
           deletedAt: sql`CURRENT_TIMESTAMP`,
           email: sql`CONCAT(email, '-', id, '-deleted')` // Ensure email uniqueness
         })
-        .where(eq(users.id, user.id));
+        .where(eq(people.id, user.personId));
 
       if (userWithTeam?.teamId) {
         await tx
           .delete(teamMembers)
           .where(
             and(
-              eq(teamMembers.userId, user.id),
+              eq(teamMembers.peopleRolesId, user.id),
               eq(teamMembers.teamId, userWithTeam.teamId)
             )
           );
@@ -351,7 +385,7 @@ export const updateAccount = validatedActionWithUser(
     const userWithTeam = await getUserWithTeam(user.id);
 
     await db.transaction(async (tx) => {
-      await tx.update(users).set({ name, email }).where(eq(users.id, user.id));
+      await tx.update(people).set({ name, email }).where(eq(people.id, user.personId));
       await logActivity(
         userWithTeam?.teamId,
         user.id,
@@ -389,7 +423,7 @@ export const removeTeamMember = validatedActionWithUser(
       const [membership] = await tx
         .select()
         .from(teamMembers)
-        .where(and(eq(teamMembers.userId, user.id), eq(teamMembers.teamId, teamId)))
+        .where(and(eq(teamMembers.peopleRolesId, user.id), eq(teamMembers.teamId, teamId)))
         .limit(1)
         .for('update');
 
@@ -434,7 +468,7 @@ export const inviteTeamMember = validatedActionWithUser(
       const [membership] = await tx
         .select()
         .from(teamMembers)
-        .where(and(eq(teamMembers.userId, user.id), eq(teamMembers.teamId, teamId)))
+        .where(and(eq(teamMembers.peopleRolesId, user.id), eq(teamMembers.teamId, teamId)))
         .limit(1)
         .for('update');
 
@@ -446,9 +480,10 @@ export const inviteTeamMember = validatedActionWithUser(
 
       const existingMember = await tx
         .select()
-        .from(users)
-        .leftJoin(teamMembers, eq(users.id, teamMembers.userId))
-        .where(and(eq(users.email, email), eq(teamMembers.teamId, teamId)))
+        .from(people)
+        .innerJoin(peopleRoles, eq(peopleRoles.peopleId, people.id))
+        .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
+        .where(and(eq(people.email, email), eq(teamMembers.teamId, teamId)))
         .limit(1);
 
       if (existingMember.length > 0) return 'alreadyMember' as const;

@@ -1,0 +1,5276 @@
+{
+  "id": "16376b6c-070f-4576-b982-b71f86a75a78",
+  "prevId": "4b108e16-23d1-4f90-8caa-e4c26e992747",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.activity_logs": {
+      "name": "activity_logs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "timestamp": {
+          "name": "timestamp",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "activity_logs_team_id_teams_id_fk": {
+          "name": "activity_logs_team_id_teams_id_fk",
+          "tableFrom": "activity_logs",
+          "tableTo": "teams",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "activity_logs_user_id_users_id_fk": {
+          "name": "activity_logs_user_id_users_id_fk",
+          "tableFrom": "activity_logs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_addresses": {
+      "name": "tb_addresses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "address_line1": {
+          "name": "address_line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line2": {
+          "name": "address_line2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country_code": {
+          "name": "country_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_type": {
+          "name": "address_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_companies": {
+      "name": "tb_companies",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_companies_users": {
+      "name": "tb_companies_users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "companies_id": {
+          "name": "companies_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_companies_users_companies_id_tb_companies_id_fk": {
+          "name": "tb_companies_users_companies_id_tb_companies_id_fk",
+          "tableFrom": "tb_companies_users",
+          "tableTo": "tb_companies",
+          "columnsFrom": [
+            "companies_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_companies_users_user_id_users_id_fk": {
+          "name": "tb_companies_users_user_id_users_id_fk",
+          "tableFrom": "tb_companies_users",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_companies_users_menus": {
+      "name": "tb_companies_users_menus",
+      "schema": "",
+      "columns": {
+        "company_users_id": {
+          "name": "company_users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "menu_id": {
+          "name": "menu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "read_only": {
+          "name": "read_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_companies_users_menus_company_users_id_tb_companies_users_id_fk": {
+          "name": "tb_companies_users_menus_company_users_id_tb_companies_users_id_fk",
+          "tableFrom": "tb_companies_users_menus",
+          "tableTo": "tb_companies_users",
+          "columnsFrom": [
+            "company_users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_companies_users_menus_menu_id_tb_menus_id_fk": {
+          "name": "tb_companies_users_menus_menu_id_tb_menus_id_fk",
+          "tableFrom": "tb_companies_users_menus",
+          "tableTo": "tb_menus",
+          "columnsFrom": [
+            "menu_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_conditions": {
+      "name": "tb_conditions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.invitations": {
+      "name": "invitations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "invited_by": {
+          "name": "invited_by",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "invited_at": {
+          "name": "invited_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "invitations_team_id_teams_id_fk": {
+          "name": "invitations_team_id_teams_id_fk",
+          "tableFrom": "invitations",
+          "tableTo": "teams",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "invitations_invited_by_users_id_fk": {
+          "name": "invitations_invited_by_users_id_fk",
+          "tableFrom": "invitations",
+          "tableTo": "users",
+          "columnsFrom": [
+            "invited_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_makes": {
+      "name": "tb_makes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_menus": {
+      "name": "tb_menus",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_id": {
+          "name": "menu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_key": {
+          "name": "menu_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translation_key": {
+          "name": "translation_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_order": {
+          "name": "display_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "tb_menus_menu_key_unique": {
+          "name": "tb_menus_menu_key_unique",
+          "columns": [
+            {
+              "expression": "menu_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tb_menus_menu_id_tb_menus_id_fk": {
+          "name": "tb_menus_menu_id_tb_menus_id_fk",
+          "tableFrom": "tb_menus",
+          "tableTo": "tb_menus",
+          "columnsFrom": [
+            "menu_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_models": {
+      "name": "tb_models",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_orders": {
+      "name": "tb_orders",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "tb_orders_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "20000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "people_id": {
+          "name": "people_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_orders_people_id_tb_people_id_fk": {
+          "name": "tb_orders_people_id_tb_people_id_fk",
+          "tableFrom": "tb_orders",
+          "tableTo": "tb_people",
+          "columnsFrom": [
+            "people_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_orders_quotes_id_tb_quotes_id_fk": {
+          "name": "tb_orders_quotes_id_tb_quotes_id_fk",
+          "tableFrom": "tb_orders",
+          "tableTo": "tb_quotes",
+          "columnsFrom": [
+            "quotes_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_orders_vehicles": {
+      "name": "tb_orders_vehicles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vehicles_id": {
+          "name": "vehicles_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "orders_id": {
+          "name": "orders_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_orders_vehicles_vehicles_id_tb_vehicles_id_fk": {
+          "name": "tb_orders_vehicles_vehicles_id_tb_vehicles_id_fk",
+          "tableFrom": "tb_orders_vehicles",
+          "tableTo": "tb_vehicles",
+          "columnsFrom": [
+            "vehicles_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_orders_vehicles_orders_id_tb_orders_id_fk": {
+          "name": "tb_orders_vehicles_orders_id_tb_orders_id_fk",
+          "tableFrom": "tb_orders_vehicles",
+          "tableTo": "tb_orders",
+          "columnsFrom": [
+            "orders_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_orders_vehicles_addresses_id_tb_addresses_id_fk": {
+          "name": "tb_orders_vehicles_addresses_id_tb_addresses_id_fk",
+          "tableFrom": "tb_orders_vehicles",
+          "tableTo": "tb_addresses",
+          "columnsFrom": [
+            "addresses_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_people_addresses": {
+      "name": "tb_people_addresses",
+      "schema": "",
+      "columns": {
+        "people_id": {
+          "name": "people_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_people_addresses_people_id_tb_people_id_fk": {
+          "name": "tb_people_addresses_people_id_tb_people_id_fk",
+          "tableFrom": "tb_people_addresses",
+          "tableTo": "tb_people",
+          "columnsFrom": [
+            "people_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_people_addresses_addresses_id_tb_addresses_id_fk": {
+          "name": "tb_people_addresses_addresses_id_tb_addresses_id_fk",
+          "tableFrom": "tb_people_addresses",
+          "tableTo": "tb_addresses",
+          "columnsFrom": [
+            "addresses_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_people_roles": {
+      "name": "tb_people_roles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "people_id": {
+          "name": "people_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "roles_id": {
+          "name": "roles_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_people_roles_people_id_tb_people_id_fk": {
+          "name": "tb_people_roles_people_id_tb_people_id_fk",
+          "tableFrom": "tb_people_roles",
+          "tableTo": "tb_people",
+          "columnsFrom": [
+            "people_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_people_roles_roles_id_tb_roles_id_fk": {
+          "name": "tb_people_roles_roles_id_tb_roles_id_fk",
+          "tableFrom": "tb_people_roles",
+          "tableTo": "tb_roles",
+          "columnsFrom": [
+            "roles_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_people": {
+      "name": "tb_people",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zipcode": {
+          "name": "zipcode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "tb_pessoa_email_idx": {
+          "name": "tb_pessoa_email_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tb_people_company_id_tb_companies_id_fk": {
+          "name": "tb_people_company_id_tb_companies_id_fk",
+          "tableFrom": "tb_people",
+          "tableTo": "tb_companies",
+          "columnsFrom": [
+            "company_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_quotes": {
+      "name": "tb_quotes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "tb_quotes_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_quotes_make_id_tb_makes_id_fk": {
+          "name": "tb_quotes_make_id_tb_makes_id_fk",
+          "tableFrom": "tb_quotes",
+          "tableTo": "tb_makes",
+          "columnsFrom": [
+            "make_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_quotes_models_id_tb_models_id_fk": {
+          "name": "tb_quotes_models_id_tb_models_id_fk",
+          "tableFrom": "tb_quotes",
+          "tableTo": "tb_models",
+          "columnsFrom": [
+            "models_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_quotes_trims_id_tb_trims_id_fk": {
+          "name": "tb_quotes_trims_id_tb_trims_id_fk",
+          "tableFrom": "tb_quotes",
+          "tableTo": "tb_trims",
+          "columnsFrom": [
+            "trims_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_quotes_photos": {
+      "name": "tb_quotes_photos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_quotes_photos_quotes_id_tb_quotes_id_fk": {
+          "name": "tb_quotes_photos_quotes_id_tb_quotes_id_fk",
+          "tableFrom": "tb_quotes_photos",
+          "tableTo": "tb_quotes",
+          "columnsFrom": [
+            "quotes_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_quotes_photos_vehicle_id_tb_vehicles_id_fk": {
+          "name": "tb_quotes_photos_vehicle_id_tb_vehicles_id_fk",
+          "tableFrom": "tb_quotes_photos",
+          "tableTo": "tb_vehicles",
+          "columnsFrom": [
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_roles": {
+      "name": "tb_roles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "systems_id": {
+          "name": "systems_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_roles_systems_id_tb_systems_id_fk": {
+          "name": "tb_roles_systems_id_tb_systems_id_fk",
+          "tableFrom": "tb_roles",
+          "tableTo": "tb_systems",
+          "columnsFrom": [
+            "systems_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_systems": {
+      "name": "tb_systems",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.team_members": {
+      "name": "team_members",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "team_members_user_id_users_id_fk": {
+          "name": "team_members_user_id_users_id_fk",
+          "tableFrom": "team_members",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "team_members_team_id_teams_id_fk": {
+          "name": "team_members_team_id_teams_id_fk",
+          "tableFrom": "team_members",
+          "tableTo": "teams",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.teams": {
+      "name": "teams",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "stripe_customer_id": {
+          "name": "stripe_customer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stripe_subscription_id": {
+          "name": "stripe_subscription_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stripe_product_id": {
+          "name": "stripe_product_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan_name": {
+          "name": "plan_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subscription_status": {
+          "name": "subscription_status",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "teams_stripe_customer_id_unique": {
+          "name": "teams_stripe_customer_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "stripe_customer_id"
+          ]
+        },
+        "teams_stripe_subscription_id_unique": {
+          "name": "teams_stripe_subscription_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "stripe_subscription_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_trims": {
+      "name": "tb_trims",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'member'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_vehicle_conditions": {
+      "name": "tb_vehicle_conditions",
+      "schema": "",
+      "columns": {
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conditions_id": {
+          "name": "conditions_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tb_vehicle_conditions_vehicle_id_tb_vehicles_id_fk": {
+          "name": "tb_vehicle_conditions_vehicle_id_tb_vehicles_id_fk",
+          "tableFrom": "tb_vehicle_conditions",
+          "tableTo": "tb_vehicles",
+          "columnsFrom": [
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_vehicle_conditions_conditions_id_tb_conditions_id_fk": {
+          "name": "tb_vehicle_conditions_conditions_id_tb_conditions_id_fk",
+          "tableFrom": "tb_vehicle_conditions",
+          "tableTo": "tb_conditions",
+          "columnsFrom": [
+            "conditions_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.tb_vehicles": {
+      "name": "tb_vehicles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vim": {
+          "name": "vim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims": {
+          "name": "trims",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_type_primary": {
+          "name": "fuel_type_primary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ownership": {
+          "name": "ownership",
+          "type": "vehicle_ownership",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "vehicle_title",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "tb_vehicles_vim_idx": {
+          "name": "tb_vehicles_vim_idx",
+          "columns": [
+            {
+              "expression": "vim",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tb_vehicles_make_tb_makes_id_fk": {
+          "name": "tb_vehicles_make_tb_makes_id_fk",
+          "tableFrom": "tb_vehicles",
+          "tableTo": "tb_makes",
+          "columnsFrom": [
+            "make"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_vehicles_model_tb_models_id_fk": {
+          "name": "tb_vehicles_model_tb_models_id_fk",
+          "tableFrom": "tb_vehicles",
+          "tableTo": "tb_models",
+          "columnsFrom": [
+            "model"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_vehicles_trims_tb_trims_id_fk": {
+          "name": "tb_vehicles_trims_tb_trims_id_fk",
+          "tableFrom": "tb_vehicles",
+          "tableTo": "tb_trims",
+          "columnsFrom": [
+            "trims"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "tb_vehicles_company_id_tb_companies_id_fk": {
+          "name": "tb_vehicles_company_id_tb_companies_id_fk",
+          "tableFrom": "tb_vehicles",
+          "tableTo": "tb_companies",
+          "columnsFrom": [
+            "company_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.pessoa_type": {
+      "name": "pessoa_type",
+      "schema": "public",
+      "values": [
+        "llc",
+        "person"
+      ]
+    },
+    "public.quote_origem_type": {
+      "name": "quote_origem_type",
+      "schema": "public",
+      "values": [
+        "online",
+        "app",
+        "phone"
+      ]
+    },
+    "public.quote_status": {
+      "name": "quote_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "processing",
+        "analysed"
+      ]
+    },
+    "public.vehicle_ownership": {
+      "name": "vehicle_ownership",
+      "schema": "public",
+      "values": [
+        "paid-off",
+        "loan",
+        "lease"
+      ]
+    },
+    "public.vehicle_title": {
+      "name": "vehicle_title",
+      "schema": "public",
+      "values": [
+        "clean",
+        "salvage",
+        "non-repairable",
+        "no title"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {
+    "public.vw_tb_companies": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"created_at\", \"deleted_at\" from \"tb_companies\" where \"tb_companies\".\"deleted_at\" is null",
+      "name": "vw_tb_companies",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_companies_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"created_at\", \"deleted_at\" from \"tb_companies\"",
+      "name": "vw_tb_companies_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_companies_users": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_companies_users\".\"id\", \"tb_companies\".\"id\" as \"companies_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_companies_users\".\"user_id\", \"users\".\"name\" as \"user_name\", \"users\".\"email\" as \"user_email\", \"tb_companies_users\".\"created_at\", \"tb_companies_users\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\" from \"tb_companies\" left join \"tb_companies_users\" on \"tb_companies_users\".\"companies_id\" = \"tb_companies\".\"id\" left join \"users\" on \"tb_companies_users\".\"user_id\" = \"users\".\"id\" where \"tb_companies_users\".\"deleted_at\" is null",
+      "name": "vw_tb_companies_users",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_companies_users_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_companies_users\".\"id\", \"tb_companies\".\"id\" as \"companies_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_companies_users\".\"user_id\", \"users\".\"name\" as \"user_name\", \"users\".\"email\" as \"user_email\", \"tb_companies_users\".\"created_at\", \"tb_companies_users\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\" from \"tb_companies\" left join \"tb_companies_users\" on \"tb_companies_users\".\"companies_id\" = \"tb_companies\".\"id\" left join \"users\" on \"tb_companies_users\".\"user_id\" = \"users\".\"id\"",
+      "name": "vw_tb_companies_users_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_companies_users_menus": {
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "read_only": {
+          "name": "read_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "menu_key": {
+          "name": "menu_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translation_key": {
+          "name": "translation_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_order": {
+          "name": "display_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "definition": "select \"tb_companies\".\"id\" as \"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_companies_users\".\"id\" as \"company_users_id\", \"tb_companies_users\".\"user_id\", \"tb_companies_users\".\"created_at\", \"tb_companies_users\".\"deleted_at\", \"tb_menus\".\"id\" as \"menu_id\", \"tb_menus\".\"name\" as \"menu_name\", \"tb_menus\".\"url\" as \"menu_url\", \"tb_menus\".\"menu_id\" as \"parent_menu_id\", \"tb_companies_users_menus\".\"read_only\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\", \"tb_menus\".\"created_at\" as \"menu_created_at\", \"tb_menus\".\"deleted_at\" as \"menu_deleted_at\", \"tb_companies_users_menus\".\"created_at\" as \"company_user_menu_created_at\", \"tb_companies_users_menus\".\"deleted_at\" as \"company_user_menu_deleted_at\", \"tb_menus\".\"menu_key\", \"tb_menus\".\"translation_key\", \"tb_menus\".\"icon\", \"tb_menus\".\"display_order\" from \"tb_companies\" left join \"tb_companies_users\" on \"tb_companies_users\".\"companies_id\" = \"tb_companies\".\"id\" left join \"tb_companies_users_menus\" on \"tb_companies_users_menus\".\"company_users_id\" = \"tb_companies_users\".\"id\" inner join \"tb_menus\" on \"tb_menus\".\"id\" = \"tb_companies_users_menus\".\"menu_id\" where \"tb_companies_users_menus\".\"deleted_at\" is null",
+      "name": "vw_tb_companies_users_menus",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_companies_users_menus_all": {
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "read_only": {
+          "name": "read_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "menu_key": {
+          "name": "menu_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translation_key": {
+          "name": "translation_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_order": {
+          "name": "display_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "definition": "select \"tb_companies\".\"id\" as \"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_companies_users\".\"id\" as \"company_users_id\", \"tb_companies_users\".\"user_id\", \"tb_companies_users\".\"created_at\", \"tb_companies_users\".\"deleted_at\", \"tb_menus\".\"id\" as \"menu_id\", \"tb_menus\".\"name\" as \"menu_name\", \"tb_menus\".\"url\" as \"menu_url\", \"tb_menus\".\"menu_id\" as \"parent_menu_id\", \"tb_companies_users_menus\".\"read_only\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\", \"tb_menus\".\"created_at\" as \"menu_created_at\", \"tb_menus\".\"deleted_at\" as \"menu_deleted_at\", \"tb_companies_users_menus\".\"created_at\" as \"company_user_menu_created_at\", \"tb_companies_users_menus\".\"deleted_at\" as \"company_user_menu_deleted_at\", \"tb_menus\".\"menu_key\", \"tb_menus\".\"translation_key\", \"tb_menus\".\"icon\", \"tb_menus\".\"display_order\" from \"tb_companies\" left join \"tb_companies_users\" on \"tb_companies_users\".\"companies_id\" = \"tb_companies\".\"id\" left join \"tb_companies_users_menus\" on \"tb_companies_users_menus\".\"company_users_id\" = \"tb_companies_users\".\"id\" inner join \"tb_menus\" on \"tb_menus\".\"id\" = \"tb_companies_users_menus\".\"menu_id\"",
+      "name": "vw_tb_companies_users_menus_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_conditions": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_conditions\" where \"tb_conditions\".\"deleted_at\" is null",
+      "name": "vw_tb_conditions",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_conditions_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_conditions\"",
+      "name": "vw_tb_conditions_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_makes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_makes\" where \"tb_makes\".\"deleted_at\" is null",
+      "name": "vw_tb_makes",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_makes_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_makes\"",
+      "name": "vw_tb_makes_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_menus": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_id": {
+          "name": "menu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_key": {
+          "name": "menu_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translation_key": {
+          "name": "translation_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_order": {
+          "name": "display_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "definition": "select \"id\", \"name\", \"url\", \"menu_id\", \"created_at\", \"deleted_at\", \"menu_key\", \"translation_key\", \"icon\", \"display_order\" from \"tb_menus\" where \"tb_menus\".\"deleted_at\" is null",
+      "name": "vw_tb_menus",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_menus_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_id": {
+          "name": "menu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "menu_key": {
+          "name": "menu_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translation_key": {
+          "name": "translation_key",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icon": {
+          "name": "icon",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_order": {
+          "name": "display_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "definition": "select \"id\", \"name\", \"url\", \"menu_id\", \"created_at\", \"deleted_at\", \"menu_key\", \"translation_key\", \"icon\", \"display_order\" from \"tb_menus\"",
+      "name": "vw_tb_menus_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_models": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_models\" where \"tb_models\".\"deleted_at\" is null",
+      "name": "vw_tb_models",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_models_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_models\"",
+      "name": "vw_tb_models_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" inner join \"tb_companies\" on \"tb_people\".\"company_id\" = \"tb_companies\".\"id\" where \"tb_people\".\"deleted_at\" is null",
+      "name": "vw_tb_people",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_addresses": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line1": {
+          "name": "address_line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line2": {
+          "name": "address_line2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country_code": {
+          "name": "country_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_type": {
+          "name": "address_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_addresses\".\"id\" as \"address_id\", \"tb_addresses\".\"address_line1\", \"tb_addresses\".\"address_line2\", \"tb_addresses\".\"city\", \"tb_addresses\".\"state\", \"tb_addresses\".\"postal_code\", \"tb_addresses\".\"country_code\", \"tb_addresses\".\"address_type\", \"tb_addresses\".\"created_at\" as \"address_created_at\", \"tb_addresses\".\"updated_at\" as \"address_updated_at\", \"tb_addresses\".\"deleted_at\" as \"address_deleted_at\", \"tb_people_addresses\".\"created_at\" as \"link_created_at\", \"tb_people_addresses\".\"deleted_at\" as \"link_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_people_addresses\" on \"tb_people_addresses\".\"people_id\" = \"tb_people\".\"id\" inner join \"tb_addresses\" on \"tb_addresses\".\"id\" = \"tb_people_addresses\".\"addresses_id\" where \"tb_people_addresses\".\"deleted_at\" is null",
+      "name": "vw_tb_people_addresses",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_addresses_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line1": {
+          "name": "address_line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line2": {
+          "name": "address_line2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "country_code": {
+          "name": "country_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_type": {
+          "name": "address_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_addresses\".\"id\" as \"address_id\", \"tb_addresses\".\"address_line1\", \"tb_addresses\".\"address_line2\", \"tb_addresses\".\"city\", \"tb_addresses\".\"state\", \"tb_addresses\".\"postal_code\", \"tb_addresses\".\"country_code\", \"tb_addresses\".\"address_type\", \"tb_addresses\".\"created_at\" as \"address_created_at\", \"tb_addresses\".\"updated_at\" as \"address_updated_at\", \"tb_addresses\".\"deleted_at\" as \"address_deleted_at\", \"tb_people_addresses\".\"created_at\" as \"link_created_at\", \"tb_people_addresses\".\"deleted_at\" as \"link_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_people_addresses\" on \"tb_people_addresses\".\"people_id\" = \"tb_people\".\"id\" inner join \"tb_addresses\" on \"tb_addresses\".\"id\" = \"tb_people_addresses\".\"addresses_id\"",
+      "name": "vw_tb_people_addresses_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" inner join \"tb_companies\" on \"tb_people\".\"company_id\" = \"tb_companies\".\"id\"",
+      "name": "vw_tb_people_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_tb_orders": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"quotes_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_orders\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\" where \"tb_orders\".\"dt_closed\" is null",
+      "name": "vw_tb_people_tb_orders",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_tb_orders_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"quotes_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_orders\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\"",
+      "name": "vw_tb_people_tb_orders_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_tb_orders_vehicles": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"quotes_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_orders_vehicles\".\"id\" as \"order_vehicle_id\", \"tb_orders_vehicles\".\"addresses_id\", \"tb_orders_vehicles\".\"created_at\" as \"order_vehicle_created_at\", \"tb_orders_vehicles\".\"deleted_at\" as \"order_vehicle_deleted_at\", \"tb_vehicles\".\"id\" as \"vehicle_id\", \"tb_vehicles\".\"vim\" as \"vehicle_vim\", \"tb_vehicles\".\"year\" as \"vehicle_year\", \"tb_vehicles\".\"make\" as \"vehicle_make\", \"tb_vehicles\".\"model\" as \"vehicle_model\", \"tb_vehicles\".\"trims\" as \"vehicle_trims\", \"tb_vehicles\".\"mileage\" as \"vehicle_mileage\", \"tb_vehicles\".\"fuel_type_primary\" as \"vehicle_fuel_type_primary\", \"tb_vehicles\".\"type\" as \"vehicle_type\", \"tb_vehicles\".\"note\" as \"vehicle_note\", \"tb_vehicles\".\"ownership\" as \"vehicle_ownership\", \"tb_vehicles\".\"title\" as \"vehicle_title\", \"tb_vehicles\".\"plate\" as \"vehicle_plate\", \"tb_vehicles\".\"company_id\" as \"vehicle_company_id\", \"tb_vehicles\".\"latitude\" as \"vehicle_latitude\", \"tb_vehicles\".\"longitude\" as \"vehicle_longitude\", \"tb_vehicles\".\"created_at\" as \"vehicle_created_at\", \"tb_vehicles\".\"updated_at\" as \"vehicle_updated_at\", \"tb_vehicles\".\"deleted_at\" as \"vehicle_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_orders\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\" inner join \"tb_orders_vehicles\" on \"tb_orders_vehicles\".\"orders_id\" = \"tb_orders\".\"id\" inner join \"tb_vehicles\" on \"tb_vehicles\".\"id\" = \"tb_orders_vehicles\".\"vehicles_id\" where \"tb_orders_vehicles\".\"deleted_at\" is null",
+      "name": "vw_tb_people_tb_orders_vehicles",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_people_tb_orders_vehicles_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "pessoa_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'person'"
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quotes_id": {
+          "name": "quotes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ssn": {
+          "name": "ssn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_people\".\"id\", \"tb_people\".\"name\", \"tb_people\".\"url_photo\", \"tb_people\".\"email\", \"tb_people\".\"note\", \"tb_people\".\"type\", \"tb_people\".\"company_id\", \"tb_people\".\"created_at\", \"tb_people\".\"updated_at\", \"tb_people\".\"deleted_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"quotes_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_orders_vehicles\".\"id\" as \"order_vehicle_id\", \"tb_orders_vehicles\".\"addresses_id\", \"tb_orders_vehicles\".\"created_at\" as \"order_vehicle_created_at\", \"tb_orders_vehicles\".\"deleted_at\" as \"order_vehicle_deleted_at\", \"tb_vehicles\".\"id\" as \"vehicle_id\", \"tb_vehicles\".\"vim\" as \"vehicle_vim\", \"tb_vehicles\".\"year\" as \"vehicle_year\", \"tb_vehicles\".\"make\" as \"vehicle_make\", \"tb_vehicles\".\"model\" as \"vehicle_model\", \"tb_vehicles\".\"trims\" as \"vehicle_trims\", \"tb_vehicles\".\"mileage\" as \"vehicle_mileage\", \"tb_vehicles\".\"fuel_type_primary\" as \"vehicle_fuel_type_primary\", \"tb_vehicles\".\"type\" as \"vehicle_type\", \"tb_vehicles\".\"note\" as \"vehicle_note\", \"tb_vehicles\".\"ownership\" as \"vehicle_ownership\", \"tb_vehicles\".\"title\" as \"vehicle_title\", \"tb_vehicles\".\"plate\" as \"vehicle_plate\", \"tb_vehicles\".\"company_id\" as \"vehicle_company_id\", \"tb_vehicles\".\"latitude\" as \"vehicle_latitude\", \"tb_vehicles\".\"longitude\" as \"vehicle_longitude\", \"tb_vehicles\".\"created_at\" as \"vehicle_created_at\", \"tb_vehicles\".\"updated_at\" as \"vehicle_updated_at\", \"tb_vehicles\".\"deleted_at\" as \"vehicle_deleted_at\", \"tb_people\".\"ssn\" from \"tb_people\" left join \"tb_orders\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\" inner join \"tb_orders_vehicles\" on \"tb_orders_vehicles\".\"orders_id\" = \"tb_orders\".\"id\" inner join \"tb_vehicles\" on \"tb_vehicles\".\"id\" = \"tb_orders_vehicles\".\"vehicles_id\"",
+      "name": "vw_tb_people_tb_orders_vehicles_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_makes\".\"description\" as \"make_description\", \"tb_quotes\".\"models_id\", \"tb_models\".\"description\" as \"model_description\", \"tb_quotes\".\"trims_id\", \"tb_trims\".\"description\" as \"trim_description\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_makes\".\"created_at\", \"tb_makes\".\"deleted_at\", \"tb_models\".\"created_at\", \"tb_models\".\"deleted_at\", \"tb_trims\".\"created_at\", \"tb_trims\".\"deleted_at\" from \"tb_quotes\" inner join \"tb_makes\" on \"tb_quotes\".\"make_id\" = \"tb_makes\".\"id\" inner join \"tb_models\" on \"tb_quotes\".\"models_id\" = \"tb_models\".\"id\" left join \"tb_trims\" on \"tb_quotes\".\"trims_id\" = \"tb_trims\".\"id\" where \"tb_quotes\".\"deleted_at\" is null",
+      "name": "vw_tb_quotes",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_all_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_makes\".\"description\" as \"make_description\", \"tb_quotes\".\"models_id\", \"tb_models\".\"description\" as \"model_description\", \"tb_quotes\".\"trims_id\", \"tb_trims\".\"description\" as \"trim_description\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_makes\".\"created_at\", \"tb_makes\".\"deleted_at\", \"tb_models\".\"created_at\", \"tb_models\".\"deleted_at\", \"tb_trims\".\"created_at\", \"tb_trims\".\"deleted_at\" from \"tb_quotes\" inner join \"tb_makes\" on \"tb_quotes\".\"make_id\" = \"tb_makes\".\"id\" inner join \"tb_models\" on \"tb_quotes\".\"models_id\" = \"tb_models\".\"id\" left join \"tb_trims\" on \"tb_quotes\".\"trims_id\" = \"tb_trims\".\"id\"",
+      "name": "vw_tb_quotes_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_photos": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_photos_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_quotes_photos\".\"id\" as \"photo_id\", \"tb_quotes_photos\".\"vehicle_id\", \"tb_quotes_photos\".\"url_photo\", \"tb_quotes_photos\".\"type\" as \"photo_type\", \"tb_quotes_photos\".\"created_at\" as \"photo_created_at\", \"tb_quotes_photos\".\"deleted_at\" as \"photo_deleted_at\" from \"tb_quotes\" left join \"tb_quotes_photos\" on \"tb_quotes_photos\".\"quotes_id\" = \"tb_quotes\".\"id\" where \"tb_quotes_photos\".\"deleted_at\" is null",
+      "name": "vw_tb_quotes_photos",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_photos_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_photos_all_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url_photo": {
+          "name": "url_photo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_quotes_photos\".\"id\" as \"photo_id\", \"tb_quotes_photos\".\"vehicle_id\", \"tb_quotes_photos\".\"url_photo\", \"tb_quotes_photos\".\"type\" as \"photo_type\", \"tb_quotes_photos\".\"created_at\" as \"photo_created_at\", \"tb_quotes_photos\".\"deleted_at\" as \"photo_deleted_at\" from \"tb_quotes\" left join \"tb_quotes_photos\" on \"tb_quotes_photos\".\"quotes_id\" = \"tb_quotes\".\"id\"",
+      "name": "vw_tb_quotes_photos_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_tb_orders": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_tb_orders_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_people\".\"id\" as \"people_id\", \"tb_people\".\"name\" as \"people_name\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_people\".\"url_photo\" as \"people_url_photo\", \"tb_people\".\"ssn\" as \"people_ssn\" from \"tb_quotes\" left join \"tb_orders\" on \"tb_orders\".\"quotes_id\" = \"tb_quotes\".\"id\" inner join \"tb_people\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\" where \"tb_orders\".\"dt_closed\" is null",
+      "name": "vw_tb_quotes_tb_orders",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_tb_orders_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_tb_orders_all_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_people\".\"id\" as \"people_id\", \"tb_people\".\"name\" as \"people_name\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_people\".\"url_photo\" as \"people_url_photo\", \"tb_people\".\"ssn\" as \"people_ssn\" from \"tb_quotes\" left join \"tb_orders\" on \"tb_orders\".\"quotes_id\" = \"tb_quotes\".\"id\" inner join \"tb_people\" on \"tb_orders\".\"people_id\" = \"tb_people\".\"id\"",
+      "name": "vw_tb_quotes_tb_orders_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_tb_orders_vehicles": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_tb_orders_vehicles_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "people_id": {
+          "name": "people_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"people_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_orders_vehicles\".\"id\" as \"order_vehicle_id\", \"tb_orders_vehicles\".\"addresses_id\", \"tb_orders_vehicles\".\"created_at\" as \"order_vehicle_created_at\", \"tb_orders_vehicles\".\"deleted_at\" as \"order_vehicle_deleted_at\", \"tb_vehicles\".\"id\" as \"vehicle_id\", \"tb_vehicles\".\"vim\" as \"vehicle_vim\", \"tb_vehicles\".\"year\" as \"vehicle_year\", \"tb_vehicles\".\"make\" as \"vehicle_make\", \"tb_vehicles\".\"model\" as \"vehicle_model\", \"tb_vehicles\".\"trims\" as \"vehicle_trims\", \"tb_vehicles\".\"mileage\" as \"vehicle_mileage\", \"tb_vehicles\".\"fuel_type_primary\" as \"vehicle_fuel_type_primary\", \"tb_vehicles\".\"type\" as \"vehicle_type\", \"tb_vehicles\".\"note\" as \"vehicle_note\", \"tb_vehicles\".\"ownership\" as \"vehicle_ownership\", \"tb_vehicles\".\"title\" as \"vehicle_title\", \"tb_vehicles\".\"plate\" as \"vehicle_plate\", \"tb_vehicles\".\"company_id\" as \"vehicle_company_id\", \"tb_vehicles\".\"latitude\" as \"vehicle_latitude\", \"tb_vehicles\".\"longitude\" as \"vehicle_longitude\", \"tb_vehicles\".\"created_at\" as \"vehicle_created_at\", \"tb_vehicles\".\"updated_at\" as \"vehicle_updated_at\", \"tb_vehicles\".\"deleted_at\" as \"vehicle_deleted_at\" from \"tb_quotes\" left join \"tb_orders\" on \"tb_orders\".\"quotes_id\" = \"tb_quotes\".\"id\" inner join \"tb_orders_vehicles\" on \"tb_orders_vehicles\".\"orders_id\" = \"tb_orders\".\"id\" inner join \"tb_vehicles\" on \"tb_vehicles\".\"id\" = \"tb_orders_vehicles\".\"vehicles_id\" where \"tb_orders_vehicles\".\"deleted_at\" is null",
+      "name": "vw_tb_quotes_tb_orders_vehicles",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_quotes_tb_orders_vehicles_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "vw_tb_quotes_tb_orders_vehicles_all_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10000",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make_id": {
+          "name": "make_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "models_id": {
+          "name": "models_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims_id": {
+          "name": "trims_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "origem_type": {
+          "name": "origem_type",
+          "type": "quote_origem_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "quote_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "people_id": {
+          "name": "people_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost": {
+          "name": "cost",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dt_towing": {
+          "name": "dt_towing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_open": {
+          "name": "dt_open",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "dt_processing": {
+          "name": "dt_processing",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dt_closed": {
+          "name": "dt_closed",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "addresses_id": {
+          "name": "addresses_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_quotes\".\"id\", \"tb_quotes\".\"year\", \"tb_quotes\".\"make_id\", \"tb_quotes\".\"models_id\", \"tb_quotes\".\"trims_id\", \"tb_quotes\".\"full_name\", \"tb_quotes\".\"zip_code\", \"tb_quotes\".\"phone\", \"tb_quotes\".\"description\", \"tb_quotes\".\"origem_type\", \"tb_quotes\".\"status\", \"tb_quotes\".\"value\", \"tb_quotes\".\"note\", \"tb_quotes\".\"created_at\", \"tb_orders\".\"id\" as \"order_id\", \"tb_orders\".\"people_id\", \"tb_orders\".\"cost\", \"tb_orders\".\"dt_towing\", \"tb_orders\".\"dt_open\", \"tb_orders\".\"dt_processing\", \"tb_orders\".\"dt_closed\", \"tb_orders_vehicles\".\"id\" as \"order_vehicle_id\", \"tb_orders_vehicles\".\"addresses_id\", \"tb_orders_vehicles\".\"created_at\" as \"order_vehicle_created_at\", \"tb_orders_vehicles\".\"deleted_at\" as \"order_vehicle_deleted_at\", \"tb_vehicles\".\"id\" as \"vehicle_id\", \"tb_vehicles\".\"vim\" as \"vehicle_vim\", \"tb_vehicles\".\"year\" as \"vehicle_year\", \"tb_vehicles\".\"make\" as \"vehicle_make\", \"tb_vehicles\".\"model\" as \"vehicle_model\", \"tb_vehicles\".\"trims\" as \"vehicle_trims\", \"tb_vehicles\".\"mileage\" as \"vehicle_mileage\", \"tb_vehicles\".\"fuel_type_primary\" as \"vehicle_fuel_type_primary\", \"tb_vehicles\".\"type\" as \"vehicle_type\", \"tb_vehicles\".\"note\" as \"vehicle_note\", \"tb_vehicles\".\"ownership\" as \"vehicle_ownership\", \"tb_vehicles\".\"title\" as \"vehicle_title\", \"tb_vehicles\".\"plate\" as \"vehicle_plate\", \"tb_vehicles\".\"company_id\" as \"vehicle_company_id\", \"tb_vehicles\".\"latitude\" as \"vehicle_latitude\", \"tb_vehicles\".\"longitude\" as \"vehicle_longitude\", \"tb_vehicles\".\"created_at\" as \"vehicle_created_at\", \"tb_vehicles\".\"updated_at\" as \"vehicle_updated_at\", \"tb_vehicles\".\"deleted_at\" as \"vehicle_deleted_at\" from \"tb_quotes\" left join \"tb_orders\" on \"tb_orders\".\"quotes_id\" = \"tb_quotes\".\"id\" inner join \"tb_orders_vehicles\" on \"tb_orders_vehicles\".\"orders_id\" = \"tb_orders\".\"id\" inner join \"tb_vehicles\" on \"tb_vehicles\".\"id\" = \"tb_orders_vehicles\".\"vehicles_id\"",
+      "name": "vw_tb_quotes_tb_orders_vehicles_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_systems": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"description\", \"created_at\", \"deleted_at\" from \"tb_systems\" where \"tb_systems\".\"deleted_at\" is null",
+      "name": "vw_tb_systems",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_systems_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"name\", \"description\", \"created_at\", \"deleted_at\" from \"tb_systems\"",
+      "name": "vw_tb_systems_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_systems_roles": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_roles\".\"id\", \"tb_systems\".\"id\" as \"systems_id\", \"tb_systems\".\"name\" as \"system_name\", \"tb_systems\".\"description\" as \"system_description\", \"tb_roles\".\"name\", \"tb_roles\".\"description\", \"tb_roles\".\"created_at\", \"tb_roles\".\"deleted_at\", \"tb_systems\".\"created_at\" as \"system_created_at\", \"tb_systems\".\"deleted_at\" as \"system_deleted_at\" from \"tb_systems\" left join \"tb_roles\" on \"tb_roles\".\"systems_id\" = \"tb_systems\".\"id\" where \"tb_roles\".\"deleted_at\" is null",
+      "name": "vw_tb_systems_roles",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_systems_roles_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_roles\".\"id\", \"tb_systems\".\"id\" as \"systems_id\", \"tb_systems\".\"name\" as \"system_name\", \"tb_systems\".\"description\" as \"system_description\", \"tb_roles\".\"name\", \"tb_roles\".\"description\", \"tb_roles\".\"created_at\", \"tb_roles\".\"deleted_at\", \"tb_systems\".\"created_at\" as \"system_created_at\", \"tb_systems\".\"deleted_at\" as \"system_deleted_at\" from \"tb_systems\" left join \"tb_roles\" on \"tb_roles\".\"systems_id\" = \"tb_systems\".\"id\"",
+      "name": "vw_tb_systems_roles_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_trims": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_trims\" where \"tb_trims\".\"deleted_at\" is null",
+      "name": "vw_tb_trims",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_trims_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"id\", \"description\", \"created_at\", \"deleted_at\" from \"tb_trims\"",
+      "name": "vw_tb_trims_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_vehicle_conditions": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vim": {
+          "name": "vim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims": {
+          "name": "trims",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_type_primary": {
+          "name": "fuel_type_primary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ownership": {
+          "name": "ownership",
+          "type": "vehicle_ownership",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "vehicle_title",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_vehicles\".\"id\", \"tb_vehicles\".\"vim\", \"tb_vehicles\".\"year\", \"tb_vehicles\".\"make\", \"tb_vehicles\".\"model\", \"tb_vehicles\".\"trims\", \"tb_vehicles\".\"mileage\", \"tb_vehicles\".\"fuel_type_primary\", \"tb_vehicles\".\"type\", \"tb_vehicles\".\"note\", \"tb_vehicles\".\"ownership\", \"tb_vehicles\".\"title\", \"tb_vehicles\".\"plate\", \"tb_vehicles\".\"company_id\", \"tb_vehicles\".\"latitude\", \"tb_vehicles\".\"longitude\", \"tb_vehicles\".\"created_at\", \"tb_vehicles\".\"updated_at\", \"tb_vehicles\".\"deleted_at\", \"tb_conditions\".\"id\" as \"condition_id\", \"tb_conditions\".\"description\" as \"condition_description\", \"tb_vehicle_conditions\".\"created_at\" as \"condition_created_at\", \"tb_vehicle_conditions\".\"deleted_at\" as \"condition_deleted_at\", \"tb_conditions\".\"created_at\" as \"condition_entity_created_at\", \"tb_conditions\".\"deleted_at\" as \"condition_entity_deleted_at\" from \"tb_vehicles\" left join \"tb_vehicle_conditions\" on \"tb_vehicle_conditions\".\"vehicle_id\" = \"tb_vehicles\".\"id\" inner join \"tb_conditions\" on \"tb_conditions\".\"id\" = \"tb_vehicle_conditions\".\"conditions_id\" where \"tb_vehicle_conditions\".\"deleted_at\" is null",
+      "name": "vw_tb_vehicle_conditions",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_vehicle_conditions_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vim": {
+          "name": "vim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims": {
+          "name": "trims",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_type_primary": {
+          "name": "fuel_type_primary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ownership": {
+          "name": "ownership",
+          "type": "vehicle_ownership",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "vehicle_title",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_vehicles\".\"id\", \"tb_vehicles\".\"vim\", \"tb_vehicles\".\"year\", \"tb_vehicles\".\"make\", \"tb_vehicles\".\"model\", \"tb_vehicles\".\"trims\", \"tb_vehicles\".\"mileage\", \"tb_vehicles\".\"fuel_type_primary\", \"tb_vehicles\".\"type\", \"tb_vehicles\".\"note\", \"tb_vehicles\".\"ownership\", \"tb_vehicles\".\"title\", \"tb_vehicles\".\"plate\", \"tb_vehicles\".\"company_id\", \"tb_vehicles\".\"latitude\", \"tb_vehicles\".\"longitude\", \"tb_vehicles\".\"created_at\", \"tb_vehicles\".\"updated_at\", \"tb_vehicles\".\"deleted_at\", \"tb_conditions\".\"id\" as \"condition_id\", \"tb_conditions\".\"description\" as \"condition_description\", \"tb_vehicle_conditions\".\"created_at\" as \"condition_created_at\", \"tb_vehicle_conditions\".\"deleted_at\" as \"condition_deleted_at\", \"tb_conditions\".\"created_at\" as \"condition_entity_created_at\", \"tb_conditions\".\"deleted_at\" as \"condition_entity_deleted_at\" from \"tb_vehicles\" left join \"tb_vehicle_conditions\" on \"tb_vehicle_conditions\".\"vehicle_id\" = \"tb_vehicles\".\"id\" inner join \"tb_conditions\" on \"tb_conditions\".\"id\" = \"tb_vehicle_conditions\".\"conditions_id\"",
+      "name": "vw_tb_vehicle_conditions_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_vehicles": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vim": {
+          "name": "vim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims": {
+          "name": "trims",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_type_primary": {
+          "name": "fuel_type_primary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ownership": {
+          "name": "ownership",
+          "type": "vehicle_ownership",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "vehicle_title",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_vehicles\".\"id\", \"tb_vehicles\".\"vim\", \"tb_vehicles\".\"year\", \"tb_vehicles\".\"make\", \"tb_vehicles\".\"model\", \"tb_vehicles\".\"trims\", \"tb_vehicles\".\"mileage\", \"tb_vehicles\".\"fuel_type_primary\", \"tb_vehicles\".\"type\", \"tb_vehicles\".\"note\", \"tb_vehicles\".\"ownership\", \"tb_vehicles\".\"title\", \"tb_vehicles\".\"plate\", \"tb_vehicles\".\"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_vehicles\".\"latitude\", \"tb_vehicles\".\"longitude\", \"tb_vehicles\".\"created_at\", \"tb_vehicles\".\"updated_at\", \"tb_vehicles\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\" from \"tb_vehicles\" inner join \"tb_companies\" on \"tb_vehicles\".\"company_id\" = \"tb_companies\".\"id\" where \"tb_vehicles\".\"deleted_at\" is null",
+      "name": "vw_tb_vehicles",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.vw_tb_vehicles_all": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vim": {
+          "name": "vim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trims": {
+          "name": "trims",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel_type_primary": {
+          "name": "fuel_type_primary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ownership": {
+          "name": "ownership",
+          "type": "vehicle_ownership",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "vehicle_title",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plate": {
+          "name": "plate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company_id": {
+          "name": "company_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "latitude": {
+          "name": "latitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "longitude": {
+          "name": "longitude",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "definition": "select \"tb_vehicles\".\"id\", \"tb_vehicles\".\"vim\", \"tb_vehicles\".\"year\", \"tb_vehicles\".\"make\", \"tb_vehicles\".\"model\", \"tb_vehicles\".\"trims\", \"tb_vehicles\".\"mileage\", \"tb_vehicles\".\"fuel_type_primary\", \"tb_vehicles\".\"type\", \"tb_vehicles\".\"note\", \"tb_vehicles\".\"ownership\", \"tb_vehicles\".\"title\", \"tb_vehicles\".\"plate\", \"tb_vehicles\".\"company_id\", \"tb_companies\".\"name\" as \"company_name\", \"tb_vehicles\".\"latitude\", \"tb_vehicles\".\"longitude\", \"tb_vehicles\".\"created_at\", \"tb_vehicles\".\"updated_at\", \"tb_vehicles\".\"deleted_at\", \"tb_companies\".\"created_at\" as \"company_created_at\", \"tb_companies\".\"deleted_at\" as \"company_deleted_at\" from \"tb_vehicles\" inner join \"tb_companies\" on \"tb_vehicles\".\"company_id\" = \"tb_companies\".\"id\"",
+      "name": "vw_tb_vehicles_all",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    }
+  },
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

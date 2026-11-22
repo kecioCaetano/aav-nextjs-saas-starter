@@ -1,0 +1,2 @@
+CREATE VIEW "public"."vw_tb_systems" AS (select "id", "name", "description", "created_at", "deleted_at" from "tb_systems" where "tb_systems"."deleted_at" is null);--> statement-breakpoint
+CREATE VIEW "public"."vw_tb_systems_all" AS (select "id", "name", "description", "created_at", "deleted_at" from "tb_systems");

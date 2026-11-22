@@ -51,15 +51,16 @@ test('invites a member and accepts the invitation through sign up', async ({ pag
     try {
       const [membership] = await verify`
         SELECT i.status, i.team_id AS invited_team, m.team_id AS joined_team,
-               m.role, u.role AS user_role
+               m.role, pr.roles_id
         FROM invitations i
-        JOIN users u ON u.email = i.email
-        JOIN team_members m ON m.user_id = u.id
+        JOIN tb_people p ON p.email = i.email
+        JOIN tb_people_roles pr ON pr.people_id = p.id AND pr.roles_id = 1
+        JOIN team_members m ON m.people_roles_id = pr.id
         WHERE i.id = ${invitation.id}
       `;
       expect(membership).toMatchObject({
         status: 'accepted', joined_team: membership.invited_team, role: 'member',
-        user_role: 'member'
+        roles_id: 1
       });
     } finally {
       await verify.end();
@@ -74,10 +75,12 @@ test('the invitation controls are disabled for a member', async ({ page }) => {
   await page.goto('/dashboard/team');
   const sql = postgres(process.env.E2E_DATABASE_URL, { max: 1 });
   try {
-    await sql`UPDATE users SET role = 'member' WHERE email = ${email}`;
     await sql`
       UPDATE team_members SET role = 'member'
-      WHERE user_id = (SELECT id FROM users WHERE email = ${email})
+      WHERE people_roles_id = (
+        SELECT pr.id FROM tb_people_roles pr JOIN tb_people p ON p.id = pr.people_id
+        WHERE p.email = ${email} AND pr.roles_id = 1 AND pr.deleted_at IS NULL
+      )
     `;
   } finally {
     await sql.end();
@@ -96,17 +99,23 @@ test('removes a team member and updates the member list', async ({ page }) => {
   const sql = postgres(process.env.E2E_DATABASE_URL, { max: 1 });
   try {
     const [team] = await sql`
-      SELECT m.team_id FROM team_members m JOIN users u ON u.id = m.user_id
-      WHERE u.email = ${ownerEmail}
+      SELECT m.team_id FROM team_members m
+      JOIN tb_people_roles pr ON pr.id = m.people_roles_id
+      JOIN tb_people p ON p.id = pr.people_id
+      WHERE p.email = ${ownerEmail}
     `;
     for (const email of [firstEmail, secondEmail]) {
-      const [user] = await sql`
-        INSERT INTO users (email, password_hash, role)
-        VALUES (${email}, 'unused', 'member') RETURNING id
+      const [person] = await sql`
+        INSERT INTO tb_people (email, password_hash)
+        VALUES (${email}, 'unused') RETURNING id
+      `;
+      const [role] = await sql`
+        INSERT INTO tb_people_roles (people_id, roles_id)
+        VALUES (${person.id}, 1) RETURNING id
       `;
       await sql`
-        INSERT INTO team_members (user_id, team_id, role)
-        VALUES (${user.id}, ${team.team_id}, 'member')
+        INSERT INTO team_members (people_roles_id, team_id, role)
+        VALUES (${role.id}, ${team.team_id}, 'member')
       `;
     }
     await page.reload();
@@ -119,8 +128,10 @@ test('removes a team member and updates the member list', async ({ page }) => {
     await expect(page.getByText(secondEmail, { exact: true })).toHaveCount(0);
     await expect(page.getByText(firstEmail, { exact: true })).toBeVisible();
     const [membership] = await sql`
-      SELECT count(*)::int AS count FROM team_members m JOIN users u ON u.id = m.user_id
-      WHERE u.email = ${secondEmail} AND m.team_id = ${team.team_id}
+      SELECT count(*)::int AS count FROM team_members m
+      JOIN tb_people_roles pr ON pr.id = m.people_roles_id
+      JOIN tb_people p ON p.id = pr.people_id
+      WHERE p.email = ${secondEmail} AND m.team_id = ${team.team_id}
     `;
     expect(membership.count).toBe(0);
   } finally {
@@ -136,7 +147,10 @@ test('a member cannot bypass disabled invitation controls', async ({ page }) => 
   try {
     await sql`
       UPDATE team_members SET role = 'member'
-      WHERE user_id = (SELECT id FROM users WHERE email = ${memberEmail})
+      WHERE people_roles_id = (
+        SELECT pr.id FROM tb_people_roles pr JOIN tb_people p ON p.id = pr.people_id
+        WHERE p.email = ${memberEmail} AND pr.roles_id = 1 AND pr.deleted_at IS NULL
+      )
     `;
     await page.reload();
     await expect(page.getByText('You must be a team owner to invite new members.')).toBeVisible();

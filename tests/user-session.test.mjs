@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { getUser } from '../lib/db/queries';
+import { getPublicUser, getUser } from '../lib/db/queries';
 
 const mocks = vi.hoisted(() => {
   const limit = vi.fn();
@@ -24,14 +24,17 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.cookies.mockResolvedValue({ get: mocks.get });
   mocks.select.mockImplementation(() => ({
-    from: () => ({ where: mocks.where })
+    from: () => {
+      const joined = { innerJoin: () => joined, where: mocks.where };
+      return joined;
+    }
   }));
   mocks.where.mockImplementation(() => ({ limit: mocks.limit }));
   mocks.get.mockReturnValue({ value: 'signed-token' });
   mocks.verifyToken.mockResolvedValue({
     user: { id: 12 }, expires: '2099-01-01T00:00:00.000Z'
   });
-  mocks.limit.mockResolvedValue([{ id: 12 }]);
+  mocks.limit.mockResolvedValue([{ id: 12, personId: 99, name: null, email: 'test@example.com', passwordHash: 'hash' }]);
 });
 
 describe('database-backed session lookup', () => {
@@ -55,9 +58,9 @@ describe('database-backed session lookup', () => {
   });
 
   it('returns the active user and filters out deleted accounts', async () => {
-    await expect(getUser()).resolves.toEqual({ id: 12 });
+    await expect(getUser()).resolves.toMatchObject({ id: 12, personId: 99 });
     const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[0][0]);
-    expect(query.params).toEqual([12]);
+    expect(query.params).toEqual([12, 1]);
     expect(query.sql).toContain('"deleted_at" is null');
     expect(mocks.limit).toHaveBeenCalledWith(1);
   });
@@ -65,6 +68,17 @@ describe('database-backed session lookup', () => {
   it('returns null if the active user no longer exists', async () => {
     mocks.limit.mockResolvedValue([]);
     await expect(getUser()).resolves.toBeNull();
+  });
+
+  it('rejects people without a password', async () => {
+    mocks.limit.mockResolvedValue([{ id: 12, personId: 99, passwordHash: null }]);
+    await expect(getUser()).resolves.toBeNull();
+  });
+
+  it('exposes only the public account fields', async () => {
+    await expect(getPublicUser()).resolves.toEqual({
+      id: 12, name: null, email: 'test@example.com'
+    });
   });
 
   it('propagates token verification errors', async () => {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { User } from "@/lib/db/schema";
+import type { PublicUser } from "@/lib/db/schema";
 import useSWR from "swr";
 import { ModeToggle } from "@/components/ui/modeToggle";
 import Image from "next/image";
@@ -15,7 +15,7 @@ const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 function UserLink() {
   const t = useTranslations("Header");
-  const { data: user } = useSWR<User | null>("/api/user", fetcher);
+  const { data: user } = useSWR<PublicUser | null>("/api/user", fetcher);
 
   if (user) return null;
 

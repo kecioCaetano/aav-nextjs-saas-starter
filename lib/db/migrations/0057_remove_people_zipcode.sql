@@ -1,0 +1,1 @@
+ALTER TABLE "tb_people" DROP COLUMN "zipcode";

@@ -1,10 +1,12 @@
 import { desc, and, eq, isNull } from 'drizzle-orm';
 import { db } from './drizzle';
-import { activityLogs, teamMembers, teams, users } from './schema';
+import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './schema';
+import type { PublicUser, User } from './schema';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth/session';
+import { ACCOUNT_ROLE_ID } from '@/lib/auth/constants';
 
-export async function getUser() {
+export async function getUser(): Promise<User | null> {
   const sessionCookie = (await cookies()).get('session');
   if (!sessionCookie || !sessionCookie.value) {
     return null;
@@ -23,17 +25,36 @@ export async function getUser() {
     return null;
   }
 
-  const user = await db
-    .select()
-    .from(users)
-    .where(and(eq(users.id, sessionData.user.id), isNull(users.deletedAt)))
+  const [user] = await db
+    .select({
+      id: peopleRoles.id,
+      personId: people.id,
+      name: people.name,
+      email: people.email,
+      passwordHash: people.passwordHash,
+    })
+    .from(peopleRoles)
+    .innerJoin(people, eq(peopleRoles.peopleId, people.id))
+    .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
+    .where(and(
+      eq(peopleRoles.id, sessionData.user.id),
+      eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
+      isNull(peopleRoles.deletedAt),
+      isNull(people.deletedAt),
+      isNull(roles.deletedAt),
+    ))
     .limit(1);
 
-  if (user.length === 0) {
+  if (!user || !user.passwordHash) {
     return null;
   }
 
-  return user[0];
+  return { ...user, passwordHash: user.passwordHash };
+}
+
+export async function getPublicUser(): Promise<PublicUser | null> {
+  const user = await getUser();
+  return user ? { id: user.id, name: user.name, email: user.email } : null;
 }
 
 export async function getTeamByStripeCustomerId(customerId: string) {
@@ -67,12 +88,12 @@ export async function updateTeamSubscription(
 export async function getUserWithTeam(userId: number) {
   const result = await db
     .select({
-      user: users,
+      user: peopleRoles,
       teamId: teamMembers.teamId
     })
-    .from(users)
-    .leftJoin(teamMembers, eq(users.id, teamMembers.userId))
-    .where(eq(users.id, userId))
+    .from(peopleRoles)
+    .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
+    .where(eq(peopleRoles.id, userId))
     .limit(1);
 
   return result[0];
@@ -90,11 +111,12 @@ export async function getActivityLogs() {
       action: activityLogs.action,
       timestamp: activityLogs.timestamp,
       ipAddress: activityLogs.ipAddress,
-      userName: users.name
+      userName: people.name
     })
     .from(activityLogs)
-    .leftJoin(users, eq(activityLogs.userId, users.id))
-    .where(eq(activityLogs.userId, user.id))
+    .leftJoin(peopleRoles, eq(activityLogs.peopleRolesId, peopleRoles.id))
+    .leftJoin(people, eq(peopleRoles.peopleId, people.id))
+    .where(eq(activityLogs.peopleRolesId, user.id))
     .orderBy(desc(activityLogs.timestamp))
     .limit(10);
 }
@@ -106,18 +128,14 @@ export async function getTeamForUser() {
   }
 
   const result = await db.query.teamMembers.findFirst({
-    where: eq(teamMembers.userId, user.id),
+    where: eq(teamMembers.peopleRolesId, user.id),
     with: {
       team: {
         with: {
           teamMembers: {
             with: {
               user: {
-                columns: {
-                  id: true,
-                  name: true,
-                  email: true
-                }
+                with: { person: { columns: { name: true, email: true } } }
               }
             }
           }
@@ -126,5 +144,12 @@ export async function getTeamForUser() {
     }
   });
 
-  return result?.team || null;
+  if (!result?.team) return null;
+  return {
+    ...result.team,
+    teamMembers: result.team.teamMembers.map((member) => ({
+      ...member,
+      user: { id: member.user.id, name: member.user.person.name, email: member.user.person.email },
+    })),
+  };
 }

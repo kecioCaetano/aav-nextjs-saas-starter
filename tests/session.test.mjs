@@ -34,7 +34,7 @@ describe('passwords', () => {
 
 describe('session tokens', () => {
   it('signs and verifies the user and expiry', async () => {
-    const payload = { user: { id: 42 }, expires: '2099-01-01T00:00:00.000Z' };
+    const payload = { identity: 'people-role', user: { id: 42 }, expires: '2099-01-01T00:00:00.000Z' };
     const token = await session.signToken(payload);
     expect(await session.verifyToken(token)).toMatchObject(payload);
   });
@@ -61,9 +61,16 @@ describe('session tokens', () => {
   });
 
   it('reads and verifies the session cookie', async () => {
-    const token = await session.signToken({ user: { id: 7 }, expires: '2099-01-01' });
+    const token = await session.signToken({ identity: 'people-role', user: { id: 7 }, expires: '2099-01-01' });
     mocks.get.mockReturnValue({ value: token });
     await expect(session.getSession()).resolves.toMatchObject({ user: { id: 7 } });
+  });
+
+  it('rejects legacy user-ID tokens', async () => {
+    const token = await new SignJWT({ user: { id: 7 }, expires: '2099-01-01' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .sign(new TextEncoder().encode(secret));
+    await expect(session.verifyToken(token)).rejects.toThrow('Invalid session payload');
   });
 
   it('sets an authenticated cookie with a signed user id', async () => {
