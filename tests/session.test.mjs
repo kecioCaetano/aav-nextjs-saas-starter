@@ -22,16 +22,6 @@ beforeEach(() => {
   mocks.cookies.mockResolvedValue({ get: mocks.get, set: mocks.set });
 });
 
-describe('passwords', () => {
-  it('hashes a password and verifies correct and incorrect passwords', async () => {
-    const password = 'correct-horse-battery';
-    const hashed = await session.hashPassword(password);
-    expect(hashed).not.toBe(password);
-    expect(await session.comparePasswords(password, hashed)).toBe(true);
-    expect(await session.comparePasswords('wrong-password', hashed)).toBe(false);
-  });
-});
-
 describe('session tokens', () => {
   it('signs and verifies the user and expiry', async () => {
     const payload = { identity: 'people-role', user: { id: 42 }, expires: '2099-01-01T00:00:00.000Z' };

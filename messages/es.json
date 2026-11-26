@@ -94,6 +94,37 @@
     "createAccount": "Crear una cuenta",
     "existingAccount": "Iniciar sesión en una cuenta existente"
   },
+  "SignupVerification": {
+    "title": "Completa tu registro",
+    "description": "Elige una contraseña para confirmar tu correo electrónico y crear tu cuenta.",
+    "invalidLink": "Este enlace de verificación no es válido. Inicia el registro de nuevo.",
+    "startAgain": "Iniciar el registro de nuevo (usa tu enlace de invitación si tienes uno)",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "loading": "Creando cuenta...",
+    "submit": "Crear cuenta"
+  },
+  "PasswordVisibility": {
+    "showField": "Mostrar {field}",
+    "hideField": "Ocultar {field}"
+  },
+  "PasswordPolicy": {
+    "title": "Requisitos de la contraseña",
+    "strength": "Seguridad de la contraseña",
+    "strengthNotRated": "Sin evaluar",
+    "strength0": "Muy débil",
+    "strength1": "Débil",
+    "strength2": "Aceptable",
+    "strength3": "Fuerte",
+    "strength4": "Muy fuerte",
+    "strengthHint": "Esta estimación no garantiza que se acepte la contraseña.",
+    "met": "Cumplido",
+    "notMet": "No cumplido",
+    "length": "Usa entre {min} y {max} caracteres.",
+    "match": "Las contraseñas deben coincidir.",
+    "commonCheck": "Las contraseñas comunes y algunas contraseñas comprometidas conocidas se comprueban con una lista local al enviar.",
+    "guidance": "Usa una frase de contraseña única. Se permiten espacios, Unicode y gestores de contraseñas."
+  },
   "General": {
     "title": "Configuración general",
     "accountInformation": "Información de la cuenta",
@@ -139,7 +170,7 @@
     "owner": "Propietario",
     "inviting": "Enviando invitación...",
     "inviteMember": "Invitar miembro",
-    "ownerRequired": "Debes ser propietario del equipo para invitar a nuevos miembros."
+    "ownerRequired": "Debes ser líder del equipo para invitar a nuevos miembros."
   },
   "Activity": {
     "title": "Registro de actividad",
@@ -189,6 +220,13 @@
     "invalid": "Comprueba los datos enviados."
   },
   "ActionMessages": {
+    "passwordLength": "Tu contraseña debe tener entre 15 y 128 caracteres válidos.",
+    "passwordTooCommon": "Esta contraseña es común o fácil de adivinar. Elige otra.",
+    "signupEmailSent": "Si este correo puede registrarse, se ha enviado un enlace de verificación. Revisa tu bandeja de entrada; puedes solicitar otro enlace en un minuto.",
+    "signupEmailFailed": "No se pudo enviar el correo de verificación. Inténtalo de nuevo.",
+    "signupEmailSubject": "Completa tu registro",
+    "signupEmailBody": "Para confirmar tu correo y elegir tu contraseña, abre este enlace: {url}\n\nEl enlace caduca en una hora. Si no lo solicitaste, ignora este correo.",
+    "invalidSignupToken": "Este enlace de verificación no es válido o ha caducado. Inicia el registro de nuevo.",
     "invalidCredentials": "Correo electrónico o contraseña incorrectos. Inténtalo de nuevo.",
     "createUserFailed": "No se pudo crear el usuario. Inténtalo de nuevo.",
     "invalidInvitation": "Invitación no válida o caducada.",
@@ -200,8 +238,8 @@
     "deleteIncorrectPassword": "Contraseña incorrecta. No se pudo eliminar la cuenta.",
     "accountUpdated": "Cuenta actualizada correctamente.",
     "noTeam": "El usuario no pertenece a ningún equipo.",
-    "ownerRequired": "Solo los propietarios del equipo pueden eliminar miembros.",
-    "inviteOwnerRequired": "Solo los propietarios del equipo pueden invitar miembros.",
+    "ownerRequired": "Solo los líderes del equipo pueden eliminar miembros.",
+    "inviteOwnerRequired": "Solo los líderes del equipo pueden invitar miembros.",
     "cannotRemoveSelf": "No puedes eliminarte del equipo.",
     "memberNotFound": "No se encontró al miembro del equipo.",
     "memberRemoved": "Miembro del equipo eliminado correctamente.",

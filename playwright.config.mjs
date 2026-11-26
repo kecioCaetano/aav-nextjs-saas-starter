@@ -29,7 +29,9 @@ export default defineConfig({
       POSTGRES_URL: process.env.E2E_DATABASE_URL,
       AUTH_SECRET: 'playwright-only-session-signing-secret',
       STRIPE_SECRET_KEY: 'sk_test_playwright_placeholder',
-      BASE_URL: baseURL
+      BASE_URL: baseURL,
+      EMAIL_TRANSPORT: 'mailpit',
+      MAILPIT_SMTP_PORT: process.env.MAILPIT_SMTP_PORT || '31125'
     }
   }
 });

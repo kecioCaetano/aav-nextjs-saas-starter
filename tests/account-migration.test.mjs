@@ -109,4 +109,50 @@ describe.skipIf(!databaseUrl)('account identity migration', () => {
     const [next] = await client`INSERT INTO tb_people (email) VALUES ('next@example.test') RETURNING id`;
     expect(next.id).toBeGreaterThan(person.id);
   });
+
+  it('migrates owners to Leader once, keeps members unchanged, and drops the team role', async () => {
+    await migrateAccounts();
+    await applyMigration('0068_rename_people_identifiers.sql');
+    const [owner] = await client`INSERT INTO tb_people (email) VALUES ('owner@example.test') RETURNING id`;
+    const [member] = await client`INSERT INTO tb_people (email) VALUES ('member@example.test') RETURNING id`;
+    const [ownerRole] = await client`INSERT INTO tb_people_roles (people_id, roles_id) VALUES (${owner.id}, 1) RETURNING id`;
+    const [memberRole] = await client`INSERT INTO tb_people_roles (people_id, roles_id) VALUES (${member.id}, 1) RETURNING id`;
+    const [team] = await client`INSERT INTO teams (name) VALUES ('Team') RETURNING id`;
+    await client`INSERT INTO team_members (people_roles_id, team_id, role) VALUES (${ownerRole.id}, ${team.id}, 'owner'), (${memberRole.id}, ${team.id}, 'member')`;
+    await applyMigration('0069_team_leader_roles.sql');
+    const leaders = await client`SELECT people_id FROM tb_people_roles WHERE roles_id=4 AND deleted_at IS NULL`;
+    expect(leaders).toEqual([expect.objectContaining({ people_id: owner.id })]);
+    const columns = await client`SELECT column_name FROM information_schema.columns WHERE table_schema=${schema} AND table_name='team_members' AND column_name='role'`;
+    expect(columns).toHaveLength(0);
+    const [next] = await client`INSERT INTO tb_roles (systems_id, name) VALUES (1, 'Next') RETURNING id`;
+    expect(next.id).toBeGreaterThan(4);
+  });
+
+  it('rejects a conflicting Leader role before changing team memberships', async () => {
+    await migrateAccounts();
+    await applyMigration('0068_rename_people_identifiers.sql');
+    await client`INSERT INTO tb_roles (id, systems_id, name) VALUES (4, 1, 'Other')`;
+    await expect(applyMigration('0069_team_leader_roles.sql')).rejects.toThrow('Role 4 is not the active Proller Leader role');
+    const columns = await client`SELECT column_name FROM information_schema.columns WHERE table_schema=${schema} AND table_name='team_members' AND column_name='role'`;
+    expect(columns).toHaveLength(1);
+  });
+
+  it('removes invitation roles while preserving pending invitations', async () => {
+    await migrateAccounts();
+    await applyMigration('0068_rename_people_identifiers.sql');
+    await applyMigration('0069_team_leader_roles.sql');
+    const [person] = await client`INSERT INTO tb_people (email) VALUES ('inviter@example.test') RETURNING id`;
+    const [role] = await client`INSERT INTO tb_people_roles (people_id, roles_id) VALUES (${person.id}, 1) RETURNING id`;
+    const [team] = await client`INSERT INTO teams (name) VALUES ('Team') RETURNING id`;
+    const [invitation] = await client`
+      INSERT INTO invitations (team_id, email, role, invited_by)
+      VALUES (${team.id}, 'invitee@example.test', 'owner', ${role.id}) RETURNING id
+    `;
+    await applyMigration('0070_silly_kang.sql');
+    const [stored] = await client`SELECT * FROM invitations WHERE id=${invitation.id}`;
+    expect(stored).toMatchObject({
+      team_id: team.id, email: 'invitee@example.test', invited_by: role.id, status: 'pending'
+    });
+    expect(stored).not.toHaveProperty('role');
+  });
 });

@@ -14,7 +14,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Text size')).toBeFocused();
     await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
-    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toHaveCount(0);
     await signup(page);
     if (viewport.width < 1024) {
       await page.getByRole('button', { name: 'Toggle sidebar' }).click();

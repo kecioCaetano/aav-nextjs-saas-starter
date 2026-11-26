@@ -9,7 +9,7 @@ This is a starter template for building a SaaS application using **Next.js** wit
 - Marketing landing page (`/`) with animated Terminal element
 - Pricing page (`/pricing`) which connects to Stripe Checkout
 - Dashboard pages with CRUD operations on users/teams
-- Basic RBAC with Owner and Member roles
+- Team management restricted to members with the Leader system role
 - Subscription management with Stripe Customer Portal
 - Email/password authentication with JWTs stored to cookies
 - Global middleware to protect logged-in routes
@@ -32,7 +32,14 @@ rollback; browser tests also exercise authorization at the action boundary.
 
 ### Browser tests
 
-Install Chromium once with `pnpm exec playwright install chromium`, then run:
+Install Chromium once with `pnpm exec playwright install chromium`. Start a
+dedicated local Mailpit instance for the browser tests:
+
+```bash
+mailpit --listen 127.0.0.1:31180 --smtp 127.0.0.1:31125
+```
+
+Then run:
 
 ```bash
 TEST_DATABASE_URL='postgres://user:password@localhost:5432/test_database' pnpm test:e2e
@@ -44,12 +51,61 @@ drops that schema after the tests. The database user needs permission to
 create and drop schemas. The server uses test-only authentication and Stripe
 credentials and does not exercise Stripe. The default port is 3199; set
 `E2E_PORT` to change it. Playwright arguments can follow the command, for
-example `pnpm test:e2e --grep "sign up"`.
+example `pnpm test:e2e --grep "sign up"`. For custom Mailpit ports, set
+`MAILPIT_SMTP_PORT` and `E2E_MAILPIT_URL` for the test runner. The browser
+server always uses Mailpit, never Resend.
 
 The suite covers authentication, preferences, account and invitation flows,
 and desktop/mobile keyboard navigation. The suite also checks that a member
 cannot bypass disabled invitation controls. Cross-team removal is checked in
 the database integration tests.
+
+### Local email testing
+
+Install [Mailpit](https://mailpit.axllent.org/docs/install/) and start it
+locally with:
+
+```bash
+mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
+```
+
+Open `http://127.0.0.1:8025` to inspect messages sent to SMTP at
+`127.0.0.1:1025`. The email delivery helper supports this local SMTP server
+when `EMAIL_TRANSPORT=mailpit` is set outside production. Set
+`MAILPIT_SMTP_PORT` to override port 1025. Otherwise it uses
+Resend and requires `RESEND_API_KEY`; it sends from
+`signin@contact.prollersolution.online`. Mailpit is disallowed in production.
+Signup sends a one-hour, single-use verification link. The recipient chooses
+their password after opening it; visiting the link alone does not create an
+account. Invitations are accepted only when signup is completed. Resending
+uses the signup form and is limited to one email per address per minute;
+the most recent link replaces the previous one. Email delivery is direct:
+there are no automatic retries, and failures are shown to the user. Protect
+the public signup endpoint with an appropriate edge rate limit or bot
+protection before production; the per-address cooldown alone cannot prevent
+bulk email abuse.
+
+Existing accounts are not yet required to verify email at sign-in, and email
+changes are still immediate. Do not treat this signup change as enforcement
+of verification for all accounts. Changing an account email clears its stored
+verification timestamp.
+
+New passwords must contain 15–128 Unicode code points after NFC normalization.
+Spaces and password managers are supported; no character-class mixture is
+required. Signup and password changes check the full password against the
+local `passwords-common` dictionary from `@zxcvbn-ts/language-common` and
+account-specific values. The package's notice attributes that dictionary to
+Mark Burnett's public-domain password corpus; review its notice and provenance
+when updating the package. This finite list does not detect every compromised
+password, and no password or password-derived value is sent to a third party.
+The password-strength meter is an on-device estimate, not an acceptance
+guarantee; the server's password policy remains authoritative. The bundled
+third-party data notices are in `THIRD_PARTY_NOTICES.txt`.
+See `THIRD_PARTY_NOTICES.txt` for package and dataset attribution.
+New passwords use Argon2id; existing bcrypt hashes remain usable until the
+user changes their password. Legacy bcrypt verification retains its 72-byte
+limit. Account-based sign-in rate limiting is not yet implemented and is
+needed for comprehensive password protection.
 
 The text-size selector scales the root font size to 100%, 112.5%, or 125% of
 the browser's default. Tailwind spacing and other `rem`-based dimensions scale
@@ -93,8 +149,10 @@ pnpm db:seed
 ```
 
 Account authentication uses active person-role records for role 1 (`User` in
-system 1, `Proller`); team owner/member permissions remain separate. The
-identity migration creates these system and role records on fresh databases
+system 1, `Proller`). Team creators also receive system role 4 (`Leader`);
+invitees receive role 1 only. Leaders can manage any team they belong to:
+the Leader role is system-wide, not scoped to a particular team. The
+identity migrations create these system and role records on fresh databases
 and refuses conflicting records or legacy account data requiring an explicit
 mapping. Existing sessions and in-flight checkout sessions issued before the
 identity change must be restarted.
@@ -153,6 +211,7 @@ In your Vercel project settings (or during deployment), add all the necessary en
 3. `STRIPE_WEBHOOK_SECRET`: Use the webhook secret from the production webhook you created in step 1.
 4. `POSTGRES_URL`: Set this to your production database URL.
 5. `AUTH_SECRET`: Set this to a random string. `openssl rand -base64 32` will generate one.
+6. `RESEND_API_KEY`: Use an API key from Resend for the verified sending domain.
 
 ## Other Templates
 

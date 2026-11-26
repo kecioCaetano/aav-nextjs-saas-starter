@@ -82,3 +82,24 @@ Create a MCP SERVER.
 Add System entity into the schema.
 
 Add to curriculum Data and Schema modeling.
+
+Current limitations: invitation emails and email verification are not implemented. Also, the form limits passwords to 100 characters, but the sign-up server validation does not enforce that maximum; sign-in does.
+
+Without an invitation, create a team and make the new account its owner.
+With an invitation, join the invited team using the invitation’s owner or member role.
+
+Wispr Flow
+
+---
+
+Trigger Add
+
+Claude gets a convention or command wrong twice Add it to CLAUDE.md
+You keep asking Claude to be shorter, explain more, or answer in the same format Set an output style
+You keep typing the same prompt to start a task Save it as a user-invocable skill
+You paste the same playbook or multi-step procedure into chat for the third time Capture it as a skill
+You keep copying data from a browser tab Claude can’t see Connect that system as an MCP server
+Claude reads many files to find where a symbol is defined or used Install a code intelligence plugin for your language
+A side task floods your conversation with output you won’t reference again Route it through a subagent
+You want something to happen every time without asking Write a hook
+A second repository needs the same setup Package it as a plugin

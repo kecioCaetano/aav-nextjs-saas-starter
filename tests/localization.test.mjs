@@ -45,7 +45,7 @@ test('translation catalogs have matching keys and valid messages', async () => {
         .map((match) => match[1])
         .sort();
       expect(argumentsUsed, `${locale} ${key} arguments`).toEqual(expectedArguments.get(key));
-      translate(key, { count: 2, plan: 'Base', interval: 'month', ip: '127.0.0.1' });
+      translate(key, { count: 2, min: 15, max: 128, plan: 'Base', interval: 'month', ip: '127.0.0.1', url: 'https://example.test', field: 'Password' });
     }
 
     expect(errors, `${locale} message formatting`).toEqual([]);

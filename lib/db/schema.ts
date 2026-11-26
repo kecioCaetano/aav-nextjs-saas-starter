@@ -36,6 +36,7 @@ export const people = pgTable('tb_people', {
   name: varchar('name', { length: 100 }),
   email: varchar('email', { length: 255 }).notNull(),
   passwordHash: text('password_hash'),
+  emailVerifiedAt: timestamp('email_verified_at'),
   urlPhoto: text('url_photo'),
   ssn: text('ssn'),
   birthDate: date('birth_date'),
@@ -1057,7 +1058,6 @@ export const teamMembers = pgTable('team_members', {
   teamId: integer('team_id')
     .notNull()
     .references(() => teams.id),
-  role: varchar('role', { length: 50 }).notNull(),
   joinedAt: timestamp('joined_at').notNull().defaultNow(),
 });
 
@@ -1078,13 +1078,23 @@ export const invitations = pgTable('invitations', {
     .notNull()
     .references(() => teams.id),
   email: varchar('email', { length: 255 }).notNull(),
-  role: varchar('role', { length: 50 }).notNull(),
   invitedBy: integer('invited_by')
     .notNull()
     .references(() => peopleRoles.id),
   invitedAt: timestamp('invited_at').notNull().defaultNow(),
   status: varchar('status', { length: 20 }).notNull().default('pending'),
 });
+
+export const signupVerifications = pgTable('signup_verifications', {
+  email: varchar('email', { length: 255 }).primaryKey(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull().unique(),
+  invitationId: integer('invitation_id'),
+  priceId: text('price_id'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  expiresAt: timestamp('expires_at').notNull(),
+}, (table) => [
+  index('signup_verifications_expires_at_idx').on(table.expiresAt),
+]);
 
 export const teamsRelations = relations(teams, ({ many }) => ({
   teamMembers: many(teamMembers),
@@ -1185,6 +1195,7 @@ export type NewActivityLog = typeof activityLogs.$inferInsert;
 export type Invitation = typeof invitations.$inferSelect;
 export type NewInvitation = typeof invitations.$inferInsert;
 export type TeamDataWithMembers = Team & {
+  isLeader: boolean;
   teamMembers: (TeamMember & {
     user: Pick<User, 'id' | 'name' | 'email'>;
   })[];

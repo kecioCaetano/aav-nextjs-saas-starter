@@ -40,13 +40,17 @@ vi.mock('@/lib/db/queries', () => ({
   getTeamForUser: vi.fn()
 }));
 vi.mock('@/lib/auth/session', () => ({
-  comparePasswords: mocks.comparePasswords,
-  hashPassword: mocks.hashPassword,
   setSession: mocks.setSession
+}));
+vi.mock('@/lib/auth/password', async (importOriginal) => ({
+  ...await importOriginal(),
+  comparePasswords: mocks.comparePasswords,
+  hashPassword: mocks.hashPassword
 }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: mocks.createCheckoutSession }));
+vi.mock('@/lib/email/send', () => ({ sendEmail: vi.fn() }));
 vi.mock('next-intl/server', () => ({
   getTranslations: mocks.getTranslations
 }));
@@ -60,8 +64,8 @@ function form(values) {
 const user = { id: 1, personId: 5, email: 'owner@example.com', passwordHash: 'stored-hash' };
 const passwordFields = {
   currentPassword: 'old-password',
-  newPassword: 'new-password',
-  confirmPassword: 'new-password'
+  newPassword: 'new-safe-password-123',
+  confirmPassword: 'new-safe-password-123'
 };
 
 beforeEach(() => {
@@ -99,7 +103,7 @@ describe('account actions', () => {
 
   it('rejects unknown sign-in email without establishing a session', async () => {
     expect(await signIn({}, form({ email: 'user@example.com', password: 'password' })))
-      .toMatchObject({ error: 'invalidCredentials' });
+      .toEqual({ error: 'invalidCredentials', email: 'user@example.com' });
     expect(mocks.comparePasswords).not.toHaveBeenCalled();
     expect(mocks.setSession).not.toHaveBeenCalled();
   });
@@ -134,7 +138,7 @@ describe('account actions', () => {
   it('hashes and saves a valid new password', async () => {
     mocks.getUserWithTeam.mockResolvedValue({ user, teamId: null });
     expect(await updatePassword({}, form(passwordFields))).toEqual({ success: 'passwordUpdated' });
-    expect(mocks.hashPassword).toHaveBeenCalledWith('new-password');
+    expect(mocks.hashPassword).toHaveBeenCalledWith('new-safe-password-123');
     expect(mocks.set).toHaveBeenCalledWith({ passwordHash: 'new-hash' });
     expect(new PgDialect().sqlToQuery(mocks.updateWhere.mock.calls[0][0]).params)
       .toEqual([user.personId]);
@@ -154,7 +158,7 @@ describe('account actions', () => {
     expect(await updateAccount({}, form(data)))
       .toEqual({ name: data.name, success: 'accountUpdated' });
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
-    expect(mocks.set).toHaveBeenCalledWith(data);
+    expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining(data));
     expect(mocks.db.insert).toHaveBeenCalledOnce();
   });
 
@@ -170,16 +174,6 @@ describe('account actions', () => {
     expect(deleteCookie).toHaveBeenCalledWith('session');
   });
 
-  it('rejects an invalid invitation before creating a user or session', async () => {
-    mocks.limit.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 1 }]);
-    mocks.returning.mockResolvedValueOnce([]);
-    expect(await signUp({}, form({
-      email: 'new@example.com', password: 'new-password', inviteId: '123'
-    }))).toMatchObject({ error: 'invalidInvitation' });
-    expect(mocks.db.insert).not.toHaveBeenCalled();
-    expect(mocks.setSession).not.toHaveBeenCalled();
-  });
-
   it.each(['abc', '1abc', '0', '-1', '2147483648'])(
     'rejects malformed invitation ID %s before starting a transaction', async (inviteId) => {
       expect(await signUp({}, form({
@@ -192,10 +186,11 @@ describe('account actions', () => {
 });
 
 describe('team invitations', () => {
-  const invite = { email: 'member@example.com', role: 'member' };
+  const invite = { email: 'member@example.com' };
 
   function allowOwner() {
-    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ role: 'owner' }]) });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 1 }]) });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 4 }]) });
     mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 10 }]) });
   }
 
@@ -211,7 +206,7 @@ describe('team invitations', () => {
     mocks.limit.mockResolvedValueOnce([{ user }]);
     expect(await inviteTeamMember({}, form(invite))).toEqual({ error: 'alreadyMember' });
     expect(mocks.db.insert).not.toHaveBeenCalled();
-    const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[2][0]);
+    const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[3][0]);
     expect(query.params).toEqual([invite.email, 10]);
   });
 
@@ -220,7 +215,7 @@ describe('team invitations', () => {
     mocks.limit.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 2 }]);
     expect(await inviteTeamMember({}, form(invite))).toEqual({ error: 'invitationExists' });
     expect(mocks.db.insert).not.toHaveBeenCalled();
-    const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[3][0]);
+    const query = new PgDialect().sqlToQuery(mocks.where.mock.calls[4][0]);
     expect(query.params).toEqual([invite.email, 10, 'pending']);
   });
 
@@ -237,23 +232,25 @@ describe('team invitations', () => {
     }));
   });
 
-  it.each([
-    { memberships: [{ role: 'member' }] },
-    { memberships: [] }
-  ])(
-    'rejects invitation when the current team membership is not owner',
-    async ({ memberships }) => {
-      const forUpdate = vi.fn().mockResolvedValue(memberships);
-      mocks.limit.mockReturnValue({ for: forUpdate });
-      expect(await inviteTeamMember({}, form(invite))).toEqual({ error: 'inviteOwnerRequired' });
-      expect(forUpdate).toHaveBeenCalledWith('update');
-      expect(mocks.db.insert).not.toHaveBeenCalled();
-    }
-  );
+  it('rejects invitations when the actor has no active leader role', async () => {
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 1 }]) });
+    const forShare = vi.fn().mockResolvedValue([]);
+    mocks.limit.mockReturnValueOnce({ for: forShare });
+    expect(await inviteTeamMember({}, form(invite))).toEqual({ error: 'inviteOwnerRequired' });
+    expect(forShare).toHaveBeenCalledWith('share');
+    expect(mocks.db.insert).not.toHaveBeenCalled();
+  });
+
+  it('rejects invitations without a current membership', async () => {
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([]) });
+    expect(await inviteTeamMember({}, form(invite))).toEqual({ error: 'inviteOwnerRequired' });
+    expect(mocks.db.insert).not.toHaveBeenCalled();
+  });
 
   it('accepts a FormData member ID and scopes the deletion to the team', async () => {
-    const forUpdate = vi.fn().mockResolvedValue([{ role: 'owner' }]);
+    const forUpdate = vi.fn().mockResolvedValue([{ id: 1 }]);
     mocks.limit.mockReturnValueOnce({ for: forUpdate });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 4 }]) });
     expect(await removeTeamMember({}, form({ memberId: '2' }))).toEqual({ success: 'memberRemoved' });
     expect(forUpdate).toHaveBeenCalledWith('update');
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
@@ -278,15 +275,17 @@ describe('team invitations', () => {
     expect(mocks.db.transaction).not.toHaveBeenCalled();
   });
 
-  it('does not remove a member when the actor is not an owner', async () => {
-    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ role: 'member' }]) });
+  it('does not remove a member when the actor is not a leader', async () => {
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 1 }]) });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([]) });
     expect(await removeTeamMember({}, form({ memberId: '2' }))).toEqual({ error: 'ownerRequired' });
     expect(mocks.db.delete).not.toHaveBeenCalled();
     expect(mocks.db.insert).not.toHaveBeenCalled();
   });
 
   it('reports an unknown member without logging a removal', async () => {
-    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ role: 'owner' }]) });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 1 }]) });
+    mocks.limit.mockReturnValueOnce({ for: vi.fn().mockResolvedValue([{ id: 4 }]) });
     mocks.returning.mockResolvedValueOnce([]);
     expect(await removeTeamMember({}, form({ memberId: '2' }))).toEqual({ error: 'memberNotFound' });
     expect(mocks.db.insert).not.toHaveBeenCalled();

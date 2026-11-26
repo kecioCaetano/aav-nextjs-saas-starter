@@ -94,6 +94,37 @@
     "createAccount": "Criar uma conta",
     "existingAccount": "Entrar em uma conta existente"
   },
+  "SignupVerification": {
+    "title": "Conclua seu cadastro",
+    "description": "Escolha uma senha para confirmar seu e-mail e criar sua conta.",
+    "invalidLink": "Este link de verificação é inválido. Inicie o cadastro novamente.",
+    "startAgain": "Iniciar cadastro novamente (use seu link de convite, se tiver um)",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "loading": "Criando conta...",
+    "submit": "Criar conta"
+  },
+  "PasswordVisibility": {
+    "showField": "Mostrar {field}",
+    "hideField": "Ocultar {field}"
+  },
+  "PasswordPolicy": {
+    "title": "Requisitos da senha",
+    "strength": "Força da senha",
+    "strengthNotRated": "Não avaliada",
+    "strength0": "Muito fraca",
+    "strength1": "Fraca",
+    "strength2": "Razoável",
+    "strength3": "Forte",
+    "strength4": "Muito forte",
+    "strengthHint": "Esta estimativa não garante que a senha será aceita.",
+    "met": "Atendido",
+    "notMet": "Não atendido",
+    "length": "Use de {min} a {max} caracteres.",
+    "match": "As senhas devem ser iguais.",
+    "commonCheck": "Senhas comuns e algumas senhas comprometidas conhecidas são verificadas em uma lista local ao enviar.",
+    "guidance": "Use uma frase-senha única. Espaços, caracteres Unicode e gerenciadores de senhas são permitidos."
+  },
   "General": {
     "title": "Configurações gerais",
     "accountInformation": "Informações da conta",
@@ -139,7 +170,7 @@
     "owner": "Proprietário",
     "inviting": "Enviando convite...",
     "inviteMember": "Convidar membro",
-    "ownerRequired": "Você precisa ser proprietário da equipe para convidar novos membros."
+    "ownerRequired": "Você precisa ser líder da equipe para convidar novos membros."
   },
   "Activity": {
     "title": "Registro de atividades",
@@ -189,6 +220,13 @@
     "invalid": "Verifique as informações enviadas."
   },
   "ActionMessages": {
+    "passwordLength": "Sua senha deve conter de 15 a 128 caracteres válidos.",
+    "passwordTooCommon": "Esta senha é comum ou fácil de adivinhar. Escolha outra.",
+    "signupEmailSent": "Se este e-mail puder ser cadastrado, um link de verificação foi enviado. Verifique sua caixa de entrada; você pode solicitar outro link em um minuto.",
+    "signupEmailFailed": "Não foi possível enviar o e-mail de verificação. Tente novamente.",
+    "signupEmailSubject": "Conclua seu cadastro",
+    "signupEmailBody": "Para confirmar seu e-mail e escolher sua senha, acesse este link: {url}\n\nO link expira em uma hora. Se você não fez esta solicitação, ignore este e-mail.",
+    "invalidSignupToken": "Este link de verificação é inválido ou expirou. Inicie o cadastro novamente.",
     "invalidCredentials": "E-mail ou senha inválidos. Tente novamente.",
     "createUserFailed": "Não foi possível criar o usuário. Tente novamente.",
     "invalidInvitation": "Convite inválido ou expirado.",
@@ -200,8 +238,8 @@
     "deleteIncorrectPassword": "Senha incorreta. A exclusão da conta falhou.",
     "accountUpdated": "Conta atualizada com sucesso.",
     "noTeam": "O usuário não faz parte de uma equipe.",
-    "ownerRequired": "Somente proprietários da equipe podem remover membros.",
-    "inviteOwnerRequired": "Somente proprietários da equipe podem convidar membros.",
+    "ownerRequired": "Somente líderes da equipe podem remover membros.",
+    "inviteOwnerRequired": "Somente líderes da equipe podem convidar membros.",
     "cannotRemoveSelf": "Você não pode remover a si mesmo da equipe.",
     "memberNotFound": "Membro da equipe não encontrado.",
     "memberRemoved": "Membro da equipe removido com sucesso.",

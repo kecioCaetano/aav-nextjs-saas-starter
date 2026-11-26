@@ -5,26 +5,27 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Lock, Trash2, Loader2 } from 'lucide-react';
-import { useActionState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
 import { useTranslations } from 'next-intl';
+import { hasValidPasswordLength, PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
+import { PasswordGuidance } from '@/src/components/password-guidance';
+import { PasswordInput } from '@/src/components/password-input';
 
 type PasswordState = {
-  currentPassword?: string;
-  newPassword?: string;
-  confirmPassword?: string;
   error?: string;
   success?: string;
 };
 
 type DeleteState = {
-  password?: string;
   error?: string;
   success?: string;
 };
 
 export default function SecurityPage() {
   const t = useTranslations('Security');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
   const [passwordState, passwordAction, isPasswordPending] = useActionState<
     PasswordState,
     FormData
@@ -34,6 +35,13 @@ export default function SecurityPage() {
     DeleteState,
     FormData
   >(deleteAccount, {});
+
+  useEffect(() => {
+    if (passwordState.success) {
+      setNewPassword('');
+      setConfirmation('');
+    }
+  }, [passwordState]);
 
   return (
     <section className="flex-1 p-4 lg:p-8">
@@ -57,41 +65,44 @@ export default function SecurityPage() {
                 autoComplete="current-password"
                 required
                 minLength={8}
-                maxLength={100}
-                defaultValue={passwordState.currentPassword}
+                maxLength={PASSWORD_MAX_INPUT_LENGTH}
               />
             </div>
             <div>
               <Label htmlFor="new-password" className="mb-2">
                 {t('newPassword')}
               </Label>
-              <Input
+              <PasswordInput
                 id="new-password"
                 name="newPassword"
-                type="password"
+                fieldLabel={t('newPassword')}
                 autoComplete="new-password"
                 required
-                minLength={8}
-                maxLength={100}
-                defaultValue={passwordState.newPassword}
+                maxLength={PASSWORD_MAX_INPUT_LENGTH}
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                aria-describedby="change-password-rules"
               />
             </div>
             <div>
               <Label htmlFor="confirm-password" className="mb-2">
                 {t('confirmNewPassword')}
               </Label>
-              <Input
+              <PasswordInput
                 id="confirm-password"
                 name="confirmPassword"
-                type="password"
+                fieldLabel={t('confirmNewPassword')}
+                autoComplete="new-password"
                 required
-                minLength={8}
-                maxLength={100}
-                defaultValue={passwordState.confirmPassword}
+                maxLength={PASSWORD_MAX_INPUT_LENGTH}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                aria-describedby="change-password-rules"
               />
             </div>
+            <PasswordGuidance id="change-password-rules" password={newPassword} confirmation={confirmation} />
             {passwordState.error && (
-              <p className="text-red-500 text-sm">{passwordState.error}</p>
+              <p role="alert" className="text-red-500 text-sm">{passwordState.error}</p>
             )}
             {passwordState.success && (
               <p className="text-green-500 text-sm">{passwordState.success}</p>
@@ -99,7 +110,7 @@ export default function SecurityPage() {
             <Button
               type="submit"
               className="bg-orange-500 hover:bg-orange-600 text-white"
-              disabled={isPasswordPending}
+              disabled={isPasswordPending || !hasValidPasswordLength(newPassword) || newPassword !== confirmation}
             >
               {isPasswordPending ? (
                 <>
@@ -136,8 +147,7 @@ export default function SecurityPage() {
                 type="password"
                 required
                 minLength={8}
-                maxLength={100}
-                defaultValue={deleteState.password}
+                maxLength={PASSWORD_MAX_INPUT_LENGTH}
               />
             </div>
             {deleteState.error && (

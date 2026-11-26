@@ -16,7 +16,6 @@ import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import useSWR from 'swr';
 import { Suspense } from 'react';
 import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -101,9 +100,7 @@ function TeamMembers() {
   const t = useTranslations('Team');
   const { data: teamData, mutate: refreshTeam } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
   const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
-  const isOwner = teamData?.teamMembers?.some(
-    (member) => member.peopleRolesId === user?.id && member.role === 'owner'
-  );
+  const isLeader = teamData?.isLeader;
   const [removeState, removeAction, isRemovePending] = useActionState<
     ActionState,
     FormData
@@ -161,12 +158,9 @@ function TeamMembers() {
                   <p className="font-medium">
                     {getUserDisplayName(member.user)}
                   </p>
-                  <p className="text-sm text-muted-foreground capitalize">
-                    {member.role === 'owner' ? t('owner') : member.role === 'member' ? t('member') : member.role}
-                  </p>
                 </div>
               </div>
-              {isOwner && member.peopleRolesId !== user?.id ? (
+              {isLeader && member.peopleRolesId !== user?.id ? (
                 <form action={removeAction}>
                   <input type="hidden" name="memberId" value={member.id} />
                   <Button
@@ -206,11 +200,8 @@ function InviteTeamMemberSkeleton() {
 
 function InviteTeamMember() {
   const t = useTranslations('Team');
-  const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
   const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
-  const isOwner = teamData?.teamMembers?.some(
-    (member) => member.peopleRolesId === user?.id && member.role === 'owner'
-  );
+  const isLeader = teamData?.isLeader;
   const [inviteState, inviteAction, isInvitePending] = useActionState<
     ActionState,
     FormData
@@ -233,26 +224,8 @@ function InviteTeamMember() {
               type="email"
               placeholder={t('emailPlaceholder')}
               required
-              disabled={!isOwner}
+              disabled={!isLeader}
             />
-          </div>
-          <div>
-            <Label>{t('role')}</Label>
-            <RadioGroup
-              defaultValue="member"
-              name="role"
-              className="flex space-x-4"
-              disabled={!isOwner}
-            >
-              <div className="flex items-center space-x-2 mt-2">
-                <RadioGroupItem value="member" id="member" />
-                <Label htmlFor="member">{t('member')}</Label>
-              </div>
-              <div className="flex items-center space-x-2 mt-2">
-                <RadioGroupItem value="owner" id="owner" />
-                <Label htmlFor="owner">{t('owner')}</Label>
-              </div>
-            </RadioGroup>
           </div>
           {inviteState?.error && (
             <p className="text-red-500">{inviteState.error}</p>
@@ -263,7 +236,7 @@ function InviteTeamMember() {
           <Button
             type="submit"
             className="bg-orange-500 hover:bg-orange-600 text-white"
-            disabled={isInvitePending || !isOwner}
+            disabled={isInvitePending || !isLeader}
           >
             {isInvitePending ? (
               <>
@@ -279,7 +252,7 @@ function InviteTeamMember() {
           </Button>
         </form>
       </CardContent>
-      {!isOwner && (
+      {!isLeader && (
         <CardFooter>
           <p className="text-sm text-muted-foreground">
             {t('ownerRequired')}

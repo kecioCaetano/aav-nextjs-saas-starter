@@ -4,7 +4,7 @@ import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './
 import type { PublicUser, User } from './schema';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth/session';
-import { ACCOUNT_ROLE_ID } from '@/lib/auth/constants';
+import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
 
 export async function getUser(): Promise<User | null> {
   const sessionCookie = (await cookies()).get('session');
@@ -145,8 +145,19 @@ export async function getTeamForUser() {
   });
 
   if (!result?.team) return null;
+  const [leader] = await db.select({ id: peopleRoles.id })
+    .from(peopleRoles)
+    .innerJoin(roles, eq(roles.id, peopleRoles.rolesId))
+    .where(and(
+      eq(peopleRoles.peopleId, user.personId),
+      eq(peopleRoles.rolesId, LEADER_ROLE_ID),
+      isNull(peopleRoles.deletedAt),
+      isNull(roles.deletedAt)
+    ))
+    .limit(1);
   return {
     ...result.team,
+    isLeader: !!leader,
     teamMembers: result.team.teamMembers.map((member) => ({
       ...member,
       user: { id: member.user.id, name: member.user.person.name, email: member.user.person.email },

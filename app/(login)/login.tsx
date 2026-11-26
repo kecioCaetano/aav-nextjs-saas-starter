@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -10,9 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { signIn, signUp } from "./actions";
 import { ActionState } from "@/lib/auth/middleware";
-import LanguageSwitcher from "@/src/components/languageSwitcher";
-import FontScaleSwitcher from "@/src/components/fontScaleSwitcher";
+import { AuthHeader } from "./auth-header";
 import { useTranslations } from "next-intl";
+import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
 
 export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
   const t = useTranslations("Login");
@@ -28,30 +27,7 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
   return (
     <div className="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-background">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] items-center gap-2 sm:gap-4 [&_select]:w-full">
-          <Link href="/" className="min-w-0">
-            <Image
-              src="/images/proller-logo.svg"
-              alt="Proller"
-              width={150}
-              height={32}
-              className="h-auto w-full max-w-[150px] dark:hidden"
-            />
-            <Image
-              src="/images/proller-logo-dark.svg"
-              alt="Proller"
-              width={150}
-              height={32}
-              className="hidden h-auto w-full max-w-[150px] dark:block"
-            />
-          </Link>
-          <div className="min-w-0 break-words">
-            <LanguageSwitcher />
-          </div>
-          <div className="min-w-0 break-words">
-            <FontScaleSwitcher />
-          </div>
-        </div>
+        <AuthHeader />
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-foreground">
           {mode === "signin" ? t("signInTitle") : t("signUpTitle")}
         </h2>
@@ -77,14 +53,14 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
                 autoComplete="email"
                 defaultValue={state.email}
                 required
-                maxLength={50}
+                maxLength={255}
                 className="appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-gray-900 dark:text-foreground focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm"
                 placeholder={t("emailPlaceholder")}
               />
             </div>
           </div>
 
-          <div>
+          {mode === "signin" && <div>
             <Label
               htmlFor="password"
               className="block text-sm font-medium text-gray-700 dark:text-foreground"
@@ -99,18 +75,20 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
                 autoComplete={
                   mode === "signin" ? "current-password" : "new-password"
                 }
-                defaultValue={state.password}
                 required
                 minLength={8}
-                maxLength={100}
+                maxLength={PASSWORD_MAX_INPUT_LENGTH}
                 className="appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-gray-900 dark:text-foreground focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm"
                 placeholder={t("passwordPlaceholder")}
               />
             </div>
-          </div>
+          </div>}
 
           {state?.error && (
             <div className="text-red-500 text-sm">{state.error}</div>
+          )}
+          {state?.success && (
+            <div className="text-green-600 text-sm" role="status">{state.success}</div>
           )}
 
           <div>
