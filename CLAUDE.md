@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Product decisions, feature status, and known gaps are maintained in `AGENTS.md` (imported below). Keep it accurate when behavior changes. `todo.md` and `schema.md` are user-maintained planning notes; don't rewrite them unless asked.
+
+@AGENTS.md
+
+## Commands
+
+Use pnpm. There is no lint script; `pnpm build` is the type check.
+
+```bash
+pnpm dev                                   # Next.js dev server (Turbopack)
+pnpm build                                 # production build + type checking
+pnpm test                                  # Vitest (everything except tests/e2e)
+pnpm test -- tests/session.test.mjs        # one test file
+pnpm test -- -t "test name"                # one test by name
+pnpm db:generate && pnpm db:migrate        # after editing lib/db/schema.ts
+pnpm db:seed                               # seeds test@test.com / admin123
+```
+
+- PostgreSQL integration tests (e.g. `tests/account-db.test.mjs`, `tests/account-migration.test.mjs`) run only when `TEST_DATABASE_URL` points at a dedicated database whose user can create/drop schemas. They migrate a uniquely named schema and drop it afterwards.
+- Browser tests: install Chromium once (`pnpm exec playwright install chromium`), start Mailpit with `mailpit --listen 127.0.0.1:31180 --smtp 127.0.0.1:31125`, then `TEST_DATABASE_URL=... pnpm test:e2e [--grep "sign up"]`. `tests/e2e/run.mjs` creates a schema, applies all migrations, and starts an isolated Next server on port 3199 (`E2E_PORT` to change). Don't run `playwright` directly; the config requires the runner's `E2E_DATABASE_URL`.
+- Never point test commands at production data.
+
+## Architecture
+
+- **Routes:** `app/(login)` holds public auth pages (sign-in, sign-up, complete-sign-up) and `app/(login)/actions.ts`, where all account/team Server Actions live (validation, authorization, activity logging, transactional writes). `app/(dashboard)` holds marketing, pricing, and `/dashboard/*` pages. `app/api/user` and `app/api/team` back SWR; the root layout supplies SWR fallbacks for those keys, so client code should read and invalidate using them.
+- **Sessions:** `proxy.ts` (the Next.js middleware) redirects unauthenticated `/dashboard` requests and re-signs the `session` cookie on GET. `lib/auth/session.ts` signs/verifies JWTs; `lib/db/queries.ts` (`getUser`, `getTeamForUser`) resolves the current person-role and team from the cookie. Use these rather than re-implementing session lookup.
+- **Server Action wrappers** (`lib/auth/middleware.ts`): `validatedAction`, `validatedActionWithUser`, and `withTeam`. Zod errors are translated through the `Validation` message namespace; actions return `{ error }` / `{ success }` state for forms.
+- **Passwords:** policy in `lib/auth/password-policy.ts` (server-authoritative), hashing in `lib/auth/password.ts` (Argon2id, legacy bcrypt verify), on-device zxcvbn estimate in `lib/auth/password-strength.ts`.
+- **Email:** `lib/email/send.ts` uses Resend, or Mailpit SMTP when `EMAIL_TRANSPORT=mailpit` (rejected in production).
+- **Billing:** Stripe server actions in `lib/payments`, checkout completion in `app/api/stripe/checkout/route.ts`, webhooks in `app/api/stripe/webhook/route.ts`; team subscription columns are the local billing state.
+- **i18n/preferences:** `src/i18n` (cookie-based locale; supported locales and default in `src/i18n/routing.ts`) and `src/font-scale` (validated cookie, exposed as `data-font-scale` on the root layout). Every message key must exist in all of `messages/en.json`, `pt.json`, `es.json` — `tests/localization.test.mjs` checks this.
+- **`@/*`** maps to the repository root.
+
+## Database and migrations
+
+- `lib/db/schema.ts` is canonical for both the SaaS domain (people/roles/teams/invitations/activity) and the vehicle/quote/order domain. Many tables use `tb_*` names and there are SQL views (`vw_*`) created in hand-written migrations.
+- Migrations in `lib/db/migrations` are applied in `meta/_journal.json` order. Hand-written SQL migrations must be registered in the journal, separate statements with `--> statement-breakpoint`, and qualify objects as `"public".` — the test harness (`tests/migrate-schema.mjs`) rewrites `"public".` to the isolated test schema. Keep migrations additive.
+- Preserve team scoping at the query level for membership/invitation operations; Leader-only operations lock team/membership rows inside a transaction before mutating, and activity entries use the `ActivityType` enum.
+
+## Tests
+
+- Unit tests are ESM `.mjs` files in `tests/` using Vitest with the `@/` alias; they mock database and framework boundaries.
+- E2E specs are `tests/e2e/*.spec.mjs`; use `tests/e2e/helpers.mjs` and force the `locale` cookie to `en` when asserting visible text.
