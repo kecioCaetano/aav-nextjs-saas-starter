@@ -19,7 +19,6 @@ training strategy for the towing drivers
 
 managing assets.
 
-check Effect TypeScript library, for future
 
 Connecticut Department of Energy and Environmental Protection (DEEP)
 
@@ -63,6 +62,8 @@ list pick cars business logic:
 
 deploy in different cloud free tier services like Azure, Google Cloud (friendly the others) and AWS
 
+check Effect TypeScript library, for future
+
 Refactor the app along new features creation.
 
 Create a MCP SERVER.
@@ -75,8 +76,6 @@ Current limitations: invitation emails and email verification are not implemente
 
 Without an invitation, create a team and make the new account its owner.
 With an invitation, join the invited team using the invitation’s owner or member role.
-
-Wispr Flow
 
 ---
 
@@ -92,66 +91,4 @@ A side task floods your conversation with output you won’t reference again Rou
 You want something to happen every time without asking Write a hook
 A second repository needs the same setup Package it as a plugin
 
-## make the existing accounts get email verified when sign in.
 
-Always format multi-part responses, plans, or options as sequential numbered lists so I can reference them by number.
-continue numbering sequentially across messages
-work in session based in Number and features descript.
-Always ask for a name and show me an Global id for the session.
-
-Reduce file reads with code intelligence
-/plugin install typescript-lsp@claude-plugins-official
-
-Terminal menu: run /config and select Output style to pick a style from a menu. Concise.
-
-Undo changes with checkpoints
-Claude Code snapshots the files Claude edits so you can restore those files. See checkpoint limitations. If something goes wrong, press Esc twice to rewind to a previous state, or ask Claude to undo.
-
-commands:
-/init
-/exit
-/diff
-/cost Alias for /usage
-/context [all]
-/config [key=value ...]
-/compact [instructions]
-/color [color|default]
-/clear [name]
-/cd <path>
-/btw [question]
-/branch [name]
-/background [prompt]
-/agents
-/effort
-/install-github-app
-/keybindings
-/mcp
-/login
-/logout
-/memory
-/mobile
-/model [model]
-/output-style [style]
-/radio
-/recap
-/reload-plugins
-/reload-skills
-/rename [name]
-/resume [session]
-/review
-/rewind
-/sandbox
-/skills
-/stats Alias for /usage
-/statusline
-/stop Stop the background session
-/teleport Pull a cloud session into this terminal
-/theme
-/vim Removed. use /config → Editor mode
-/voice [hold|tap|off]
-
----
-
-CLI reference
-
-check spelling: Install aspell, hunspell, or ispell
