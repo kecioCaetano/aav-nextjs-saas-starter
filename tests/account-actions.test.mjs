@@ -34,11 +34,16 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/db/drizzle', () => ({ db: mocks.db }));
-vi.mock('@/lib/db/queries', () => ({
-  getUser: mocks.getUser,
-  getUserWithTeam: mocks.getUserWithTeam,
-  getTeamForUser: vi.fn()
-}));
+vi.mock('@/lib/db/queries', async () => {
+  const { Effect } = await import('effect');
+  return {
+    getUser: mocks.getUser,
+    getUserEffect: Effect.promise(() => mocks.getUser()),
+    getUserWithTeam: mocks.getUserWithTeam,
+    getTeamForUser: vi.fn(),
+    getTeamForUserEffect: Effect.succeed(null)
+  };
+});
 vi.mock('@/lib/auth/session', () => ({
   setSession: mocks.setSession
 }));

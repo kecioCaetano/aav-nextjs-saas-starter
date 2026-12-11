@@ -8,10 +8,17 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   getTranslations: vi.fn()
 }));
-vi.mock('@/lib/db/queries', () => ({
-  getUser: mocks.getUser,
-  getTeamForUser: mocks.getTeamForUser
-}));
+vi.mock('@/lib/db/queries', async () => {
+  const { Effect } = await import('effect');
+  return {
+    getUserEffect: Effect.promise(() => mocks.getUser()),
+    getTeamForUserEffect: Effect.promise(() => mocks.getTeamForUser())
+  };
+});
+vi.mock('@/lib/effect/auth-layers', async () => {
+  const { Layer } = await import('effect');
+  return { AuthLive: Layer.empty };
+});
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('next-intl/server', () => ({ getTranslations: mocks.getTranslations }));
 

@@ -158,7 +158,7 @@ export async function getActivityLogs() {
   return runOrThrow(getActivityLogsEffect.pipe(Effect.provide(AuthLive)));
 }
 
-const getTeamForUserEffect = Effect.gen(function* () {
+export const getTeamForUserEffect = Effect.gen(function* () {
   const user = yield* getUserEffect;
   if (!user) {
     return null;

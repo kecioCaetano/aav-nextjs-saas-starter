@@ -1,4 +1,5 @@
 import { Data } from 'effect';
+import type { ZodIssue } from 'zod';
 
 /** Email transport is misconfigured (missing key, bad port, unsupported transport). */
 export class EmailConfigError extends Data.TaggedError('EmailConfigError')<{
@@ -39,4 +40,15 @@ export class StripeError extends Data.TaggedError('StripeError')<{
 /** Billing state in Stripe is not set up for the requested operation. */
 export class BillingConfigError extends Data.TaggedError('BillingConfigError')<{
   readonly message: string;
+}> {}
+
+/** The signed-in user has no team membership. */
+export class TeamNotFoundError extends Data.TaggedError('TeamNotFoundError')<{
+  readonly message: string;
+}> {}
+
+/** Submitted form data failed its Zod schema; `issue` is the first problem found. */
+export class ValidationError extends Data.TaggedError('ValidationError')<{
+  readonly message: string;
+  readonly issue: ZodIssue;
 }> {}
