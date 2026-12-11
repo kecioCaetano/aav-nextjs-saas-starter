@@ -1,18 +1,24 @@
 import { desc, and, eq, isNull } from 'drizzle-orm';
+import { Effect } from 'effect';
 import { db } from './drizzle';
 import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './schema';
 import type { PublicUser, User } from './schema';
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/auth/session';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
+import { AuthLive } from '@/lib/effect/auth-layers';
+import { UnauthenticatedError } from '@/lib/effect/errors';
+import { runOrThrow } from '@/lib/effect/run';
+import { Db, SessionStore } from '@/lib/effect/services';
 
-export async function getUser(): Promise<User | null> {
-  const sessionCookie = (await cookies()).get('session');
-  if (!sessionCookie || !sessionCookie.value) {
+export const getUserEffect = Effect.gen(function* () {
+  const sessions = yield* SessionStore;
+  const database = yield* Db;
+
+  const token = yield* sessions.readToken;
+  if (!token) {
     return null;
   }
 
-  const sessionData = await verifyToken(sessionCookie.value);
+  const sessionData = yield* sessions.verify(token);
   if (
     !sessionData ||
     !sessionData.user ||
@@ -25,31 +31,37 @@ export async function getUser(): Promise<User | null> {
     return null;
   }
 
-  const [user] = await db
-    .select({
-      id: peopleRoles.id,
-      personId: people.id,
-      name: people.name,
-      email: people.email,
-      passwordHash: people.passwordHash,
-    })
-    .from(peopleRoles)
-    .innerJoin(people, eq(peopleRoles.peopleId, people.id))
-    .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
-    .where(and(
-      eq(peopleRoles.id, sessionData.user.id),
-      eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
-      isNull(peopleRoles.deletedAt),
-      isNull(people.deletedAt),
-      isNull(roles.deletedAt),
-    ))
-    .limit(1);
+  const [user] = yield* database.use((d) =>
+    d
+      .select({
+        id: peopleRoles.id,
+        personId: people.id,
+        name: people.name,
+        email: people.email,
+        passwordHash: people.passwordHash,
+      })
+      .from(peopleRoles)
+      .innerJoin(people, eq(peopleRoles.peopleId, people.id))
+      .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
+      .where(and(
+        eq(peopleRoles.id, sessionData.user.id),
+        eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
+        isNull(peopleRoles.deletedAt),
+        isNull(people.deletedAt),
+        isNull(roles.deletedAt),
+      ))
+      .limit(1)
+  );
 
   if (!user || !user.passwordHash) {
     return null;
   }
 
-  return { ...user, passwordHash: user.passwordHash };
+  return { ...user, passwordHash: user.passwordHash } satisfies User;
+});
+
+export async function getUser(): Promise<User | null> {
+  return runOrThrow(getUserEffect.pipe(Effect.provide(AuthLive)));
 }
 
 export async function getPublicUser(): Promise<PublicUser | null> {
@@ -99,62 +111,75 @@ export async function getUserWithTeam(userId: number) {
   return result[0];
 }
 
-export async function getActivityLogs() {
-  const user = await getUser();
+const getActivityLogsEffect = Effect.gen(function* () {
+  const user = yield* getUserEffect;
   if (!user) {
-    throw new Error('User not authenticated');
+    return yield* new UnauthenticatedError({ message: 'User not authenticated' });
   }
 
-  return await db
-    .select({
-      id: activityLogs.id,
-      action: activityLogs.action,
-      timestamp: activityLogs.timestamp,
-      ipAddress: activityLogs.ipAddress,
-      userName: people.name
-    })
-    .from(activityLogs)
-    .leftJoin(peopleRoles, eq(activityLogs.peopleRolesId, peopleRoles.id))
-    .leftJoin(people, eq(peopleRoles.peopleId, people.id))
-    .where(eq(activityLogs.peopleRolesId, user.id))
-    .orderBy(desc(activityLogs.timestamp))
-    .limit(10);
+  const database = yield* Db;
+  return yield* database.use((d) =>
+    d
+      .select({
+        id: activityLogs.id,
+        action: activityLogs.action,
+        timestamp: activityLogs.timestamp,
+        ipAddress: activityLogs.ipAddress,
+        userName: people.name
+      })
+      .from(activityLogs)
+      .leftJoin(peopleRoles, eq(activityLogs.peopleRolesId, peopleRoles.id))
+      .leftJoin(people, eq(peopleRoles.peopleId, people.id))
+      .where(eq(activityLogs.peopleRolesId, user.id))
+      .orderBy(desc(activityLogs.timestamp))
+      .limit(10)
+  );
+});
+
+export async function getActivityLogs() {
+  return runOrThrow(getActivityLogsEffect.pipe(Effect.provide(AuthLive)));
 }
 
-export async function getTeamForUser() {
-  const user = await getUser();
+const getTeamForUserEffect = Effect.gen(function* () {
+  const user = yield* getUserEffect;
   if (!user) {
     return null;
   }
 
-  const result = await db.query.teamMembers.findFirst({
-    where: eq(teamMembers.peopleRolesId, user.id),
-    with: {
-      team: {
-        with: {
-          teamMembers: {
-            with: {
-              user: {
-                with: { person: { columns: { name: true, email: true } } }
+  const database = yield* Db;
+  const result = yield* database.use((d) =>
+    d.query.teamMembers.findFirst({
+      where: eq(teamMembers.peopleRolesId, user.id),
+      with: {
+        team: {
+          with: {
+            teamMembers: {
+              with: {
+                user: {
+                  with: { person: { columns: { name: true, email: true } } }
+                }
               }
             }
           }
         }
       }
-    }
-  });
+    })
+  );
 
   if (!result?.team) return null;
-  const [leader] = await db.select({ id: peopleRoles.id })
-    .from(peopleRoles)
-    .innerJoin(roles, eq(roles.id, peopleRoles.rolesId))
-    .where(and(
-      eq(peopleRoles.peopleId, user.personId),
-      eq(peopleRoles.rolesId, LEADER_ROLE_ID),
-      isNull(peopleRoles.deletedAt),
-      isNull(roles.deletedAt)
-    ))
-    .limit(1);
+  const [leader] = yield* database.use((d) =>
+    d
+      .select({ id: peopleRoles.id })
+      .from(peopleRoles)
+      .innerJoin(roles, eq(roles.id, peopleRoles.rolesId))
+      .where(and(
+        eq(peopleRoles.peopleId, user.personId),
+        eq(peopleRoles.rolesId, LEADER_ROLE_ID),
+        isNull(peopleRoles.deletedAt),
+        isNull(roles.deletedAt)
+      ))
+      .limit(1)
+  );
   return {
     ...result.team,
     isLeader: !!leader,
@@ -163,4 +188,8 @@ export async function getTeamForUser() {
       user: { id: member.user.id, name: member.user.person.name, email: member.user.person.email },
     })),
   };
+});
+
+export async function getTeamForUser() {
+  return runOrThrow(getTeamForUserEffect.pipe(Effect.provide(AuthLive)));
 }

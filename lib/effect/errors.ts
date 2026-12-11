@@ -12,3 +12,20 @@ export class EmailDeliveryError extends Data.TaggedError('EmailDeliveryError')<{
 }> {}
 
 export type EmailError = EmailConfigError | EmailDeliveryError;
+
+/** The session cookie token is malformed, tampered with, expired, or has an unexpected payload. */
+export class InvalidSessionError extends Data.TaggedError('InvalidSessionError')<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+/** A database query failed. `cause` holds the original driver error. */
+export class DbError extends Data.TaggedError('DbError')<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+/** An operation that requires a signed-in user ran without one. */
+export class UnauthenticatedError extends Data.TaggedError('UnauthenticatedError')<{
+  readonly message: string;
+}> {}

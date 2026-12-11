@@ -1,5 +1,7 @@
 import { Context, Effect } from 'effect';
-import type { EmailError } from './errors';
+import type { db } from '@/lib/db/drizzle';
+import type { SessionData } from '@/lib/auth/session';
+import type { DbError, EmailError, InvalidSessionError } from './errors';
 
 export type EmailMessage = {
   to: string;
@@ -11,3 +13,21 @@ export class Email extends Context.Service<
   Email,
   { readonly send: (message: EmailMessage) => Effect.Effect<void, EmailError> }
 >()('aav/effect/Email') {}
+
+type Database = typeof db;
+
+export class Db extends Context.Service<
+  Db,
+  {
+    /** Runs a query; driver failures become `DbError` (original error in `cause`). */
+    readonly use: <A>(f: (database: Database) => PromiseLike<A>) => Effect.Effect<A, DbError>;
+  }
+>()('aav/effect/Db') {}
+
+export class SessionStore extends Context.Service<
+  SessionStore,
+  {
+    readonly readToken: Effect.Effect<string | undefined>;
+    readonly verify: (token: string) => Effect.Effect<SessionData, InvalidSessionError>;
+  }
+>()('aav/effect/SessionStore') {}

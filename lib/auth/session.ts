@@ -1,8 +1,9 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import { InvalidSessionError } from '@/lib/effect/errors';
 
 const key = new TextEncoder().encode(process.env.AUTH_SECRET);
-type SessionData = {
+export type SessionData = {
   identity: 'people-role';
   user: { id: number };
   expires: string;
@@ -30,7 +31,7 @@ export async function verifyToken(input: string): Promise<SessionData> {
     payload.user.id <= 0 ||
     typeof payload.expires !== 'string'
   ) {
-    throw new Error('Invalid session payload');
+    throw new InvalidSessionError({ message: 'Invalid session payload' });
   }
   return { identity: 'people-role', user: { id: payload.user.id }, expires: payload.expires };
 }
