@@ -16,12 +16,15 @@ export class Email extends Context.Service<
 >()('aav/effect/Email') {}
 
 type Database = typeof db;
+export type DbTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 export class Db extends Context.Service<
   Db,
   {
     /** Runs a query; driver failures become `DbError` (original error in `cause`). */
     readonly use: <A>(f: (database: Database) => PromiseLike<A>) => Effect.Effect<A, DbError>;
+    /** Runs `f` in a transaction; it commits on resolve and rolls back on throw. */
+    readonly transaction: <A>(f: (tx: DbTransaction) => Promise<A>) => Effect.Effect<A, DbError>;
   }
 >()('aav/effect/Db') {}
 

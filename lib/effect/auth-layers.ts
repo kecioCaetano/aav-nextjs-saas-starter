@@ -8,14 +8,16 @@ import { Db, SessionStore } from './services';
 const messageOf = (cause: unknown, fallback: string) =>
   cause instanceof Error ? cause.message : fallback;
 
+const toDbError = (cause: unknown) =>
+  new DbError({ message: messageOf(cause, 'Database error'), cause });
+
 export const DbLive = Layer.succeed(
   Db,
   Db.of({
     use: (f) =>
-      Effect.tryPromise({
-        try: () => Promise.resolve(f(db)),
-        catch: (cause) => new DbError({ message: messageOf(cause, 'Database error'), cause })
-      })
+      Effect.tryPromise({ try: () => Promise.resolve(f(db)), catch: toDbError }),
+    transaction: (f) =>
+      Effect.tryPromise({ try: () => db.transaction((tx) => f(tx)), catch: toDbError })
   })
 );
 
