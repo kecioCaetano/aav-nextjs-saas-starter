@@ -4,7 +4,7 @@ import { db } from './drizzle';
 import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './schema';
 import type { PublicUser, User } from './schema';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
-import { AuthLive } from '@/lib/effect/auth-layers';
+import { AuthLive, DbLive } from '@/lib/effect/auth-layers';
 import { UnauthenticatedError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { Db, SessionStore } from '@/lib/effect/services';
@@ -69,32 +69,50 @@ export async function getPublicUser(): Promise<PublicUser | null> {
   return user ? { id: user.id, name: user.name, email: user.email } : null;
 }
 
-export async function getTeamByStripeCustomerId(customerId: string) {
-  const result = await db
-    .select()
-    .from(teams)
-    .where(eq(teams.stripeCustomerId, customerId))
-    .limit(1);
+export const getTeamByStripeCustomerIdEffect = (customerId: string) =>
+  Effect.gen(function* () {
+    const database = yield* Db;
+    const result = yield* database.use((d) =>
+      d
+        .select()
+        .from(teams)
+        .where(eq(teams.stripeCustomerId, customerId))
+        .limit(1)
+    );
 
-  return result.length > 0 ? result[0] : null;
+    return result.length > 0 ? result[0] : null;
+  });
+
+export async function getTeamByStripeCustomerId(customerId: string) {
+  return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(DbLive)));
 }
+
+type SubscriptionData = {
+  stripeSubscriptionId: string | null;
+  stripeProductId: string | null;
+  planName: string | null;
+  subscriptionStatus: string;
+};
+
+export const updateTeamSubscriptionEffect = (teamId: number, subscriptionData: SubscriptionData) =>
+  Effect.gen(function* () {
+    const database = yield* Db;
+    yield* database.use((d) =>
+      d
+        .update(teams)
+        .set({
+          ...subscriptionData,
+          updatedAt: new Date()
+        })
+        .where(eq(teams.id, teamId))
+    );
+  });
 
 export async function updateTeamSubscription(
   teamId: number,
-  subscriptionData: {
-    stripeSubscriptionId: string | null;
-    stripeProductId: string | null;
-    planName: string | null;
-    subscriptionStatus: string;
-  }
+  subscriptionData: SubscriptionData
 ) {
-  await db
-    .update(teams)
-    .set({
-      ...subscriptionData,
-      updatedAt: new Date()
-    })
-    .where(eq(teams.id, teamId));
+  await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(DbLive)));
 }
 
 export async function getUserWithTeam(userId: number) {

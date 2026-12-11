@@ -1,15 +1,61 @@
 import Stripe from 'stripe';
+import { Effect, Layer } from 'effect';
 import { redirect } from 'next/navigation';
-import { Team } from '@/lib/db/schema';
+import { DbLive } from '@/lib/effect/auth-layers';
+import { BillingConfigError, StripeError } from '@/lib/effect/errors';
+import { runOrThrow } from '@/lib/effect/run';
+import { StripeClient } from '@/lib/effect/services';
+import { Team, User } from '@/lib/db/schema';
 import {
-  getTeamByStripeCustomerId,
+  getTeamByStripeCustomerIdEffect,
   getUser,
-  updateTeamSubscription
+  updateTeamSubscriptionEffect
 } from '@/lib/db/queries';
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-04-30.basil'
 });
+
+export const StripeLive = Layer.succeed(
+  StripeClient,
+  StripeClient.of({
+    use: (f) =>
+      Effect.tryPromise({
+        try: () => Promise.resolve(f(stripe)),
+        catch: (cause) =>
+          new StripeError({
+            message: cause instanceof Error ? cause.message : 'Stripe request failed',
+            cause
+          })
+      })
+  })
+);
+
+const callStripe = <A>(f: (client: Stripe) => PromiseLike<A>) =>
+  StripeClient.use((service) => service.use(f));
+
+const checkoutSessionEffect = (team: Team, user: User, priceId: string) =>
+  callStripe((client) =>
+    client.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1
+        }
+      ],
+      mode: 'subscription',
+      success_url: `${process.env.BASE_URL}/api/stripe/checkout?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.BASE_URL}/pricing`,
+      customer: team.stripeCustomerId || undefined,
+      client_reference_id: user.id.toString(),
+      metadata: { identity: 'people-role' },
+      allow_promotion_codes: true,
+      subscription_data: {
+        trial_period_days: 14
+      }
+    })
+  );
 
 export async function createCheckoutSession({
   team,
@@ -24,135 +70,146 @@ export async function createCheckoutSession({
     redirect(`/sign-up?redirect=checkout&priceId=${priceId}`);
   }
 
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ['card'],
-    line_items: [
-      {
-        price: priceId,
-        quantity: 1
-      }
-    ],
-    mode: 'subscription',
-    success_url: `${process.env.BASE_URL}/api/stripe/checkout?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.BASE_URL}/pricing`,
-    customer: team.stripeCustomerId || undefined,
-    client_reference_id: user.id.toString(),
-    metadata: { identity: 'people-role' },
-    allow_promotion_codes: true,
-    subscription_data: {
-      trial_period_days: 14
-    }
-  });
+  const session = await runOrThrow(
+    checkoutSessionEffect(team, user, priceId).pipe(Effect.provide(StripeLive))
+  );
 
   redirect(session.url!);
 }
+
+const portalSessionEffect = (team: Team & { stripeCustomerId: string; stripeProductId: string }) =>
+  Effect.gen(function* () {
+    const stripeClient = yield* StripeClient;
+
+    let configuration: Stripe.BillingPortal.Configuration;
+    const configurations = yield* stripeClient.use((c) => c.billingPortal.configurations.list());
+
+    if (configurations.data.length > 0) {
+      configuration = configurations.data[0];
+    } else {
+      const product = yield* stripeClient.use((c) => c.products.retrieve(team.stripeProductId));
+      if (!product.active) {
+        return yield* new BillingConfigError({
+          message: "Team's product is not active in Stripe"
+        });
+      }
+
+      const prices = yield* stripeClient.use((c) =>
+        c.prices.list({ product: product.id, active: true })
+      );
+      if (prices.data.length === 0) {
+        return yield* new BillingConfigError({
+          message: "No active prices found for the team's product"
+        });
+      }
+
+      configuration = yield* stripeClient.use((c) =>
+        c.billingPortal.configurations.create({
+          business_profile: {
+            headline: 'Manage your subscription'
+          },
+          features: {
+            subscription_update: {
+              enabled: true,
+              default_allowed_updates: ['price', 'quantity', 'promotion_code'],
+              proration_behavior: 'create_prorations',
+              products: [
+                {
+                  product: product.id,
+                  prices: prices.data.map((price) => price.id)
+                }
+              ]
+            },
+            subscription_cancel: {
+              enabled: true,
+              mode: 'at_period_end',
+              cancellation_reason: {
+                enabled: true,
+                options: [
+                  'too_expensive',
+                  'missing_features',
+                  'switched_service',
+                  'unused',
+                  'other'
+                ]
+              }
+            },
+            payment_method_update: {
+              enabled: true
+            }
+          }
+        })
+      );
+    }
+
+    return yield* stripeClient.use((c) =>
+      c.billingPortal.sessions.create({
+        customer: team.stripeCustomerId,
+        return_url: `${process.env.BASE_URL}/dashboard`,
+        configuration: configuration.id
+      })
+    );
+  });
 
 export async function createCustomerPortalSession(team: Team) {
   if (!team.stripeCustomerId || !team.stripeProductId) {
     redirect('/pricing');
   }
 
-  let configuration: Stripe.BillingPortal.Configuration;
-  const configurations = await stripe.billingPortal.configurations.list();
-
-  if (configurations.data.length > 0) {
-    configuration = configurations.data[0];
-  } else {
-    const product = await stripe.products.retrieve(team.stripeProductId);
-    if (!product.active) {
-      throw new Error("Team's product is not active in Stripe");
-    }
-
-    const prices = await stripe.prices.list({
-      product: product.id,
-      active: true
-    });
-    if (prices.data.length === 0) {
-      throw new Error("No active prices found for the team's product");
-    }
-
-    configuration = await stripe.billingPortal.configurations.create({
-      business_profile: {
-        headline: 'Manage your subscription'
-      },
-      features: {
-        subscription_update: {
-          enabled: true,
-          default_allowed_updates: ['price', 'quantity', 'promotion_code'],
-          proration_behavior: 'create_prorations',
-          products: [
-            {
-              product: product.id,
-              prices: prices.data.map((price) => price.id)
-            }
-          ]
-        },
-        subscription_cancel: {
-          enabled: true,
-          mode: 'at_period_end',
-          cancellation_reason: {
-            enabled: true,
-            options: [
-              'too_expensive',
-              'missing_features',
-              'switched_service',
-              'unused',
-              'other'
-            ]
-          }
-        },
-        payment_method_update: {
-          enabled: true
-        }
-      }
-    });
-  }
-
-  return stripe.billingPortal.sessions.create({
-    customer: team.stripeCustomerId,
-    return_url: `${process.env.BASE_URL}/dashboard`,
-    configuration: configuration.id
-  });
+  return runOrThrow(
+    portalSessionEffect({
+      ...team,
+      stripeCustomerId: team.stripeCustomerId,
+      stripeProductId: team.stripeProductId
+    }).pipe(Effect.provide(StripeLive))
+  );
 }
 
-export async function handleSubscriptionChange(
-  subscription: Stripe.Subscription
-) {
-  const customerId = subscription.customer as string;
-  const subscriptionId = subscription.id;
-  const status = subscription.status;
+export const handleSubscriptionChangeEffect = (subscription: Stripe.Subscription) =>
+  Effect.gen(function* () {
+    const customerId = subscription.customer as string;
+    const subscriptionId = subscription.id;
+    const status = subscription.status;
 
-  const team = await getTeamByStripeCustomerId(customerId);
+    const team = yield* getTeamByStripeCustomerIdEffect(customerId);
 
-  if (!team) {
-    console.error('Team not found for Stripe customer:', customerId);
-    return;
-  }
+    if (!team) {
+      console.error('Team not found for Stripe customer:', customerId);
+      return;
+    }
 
-  if (status === 'active' || status === 'trialing') {
-    const plan = subscription.items.data[0]?.plan;
-    await updateTeamSubscription(team.id, {
-      stripeSubscriptionId: subscriptionId,
-      stripeProductId: plan?.product as string,
-      planName: (plan?.product as Stripe.Product).name,
-      subscriptionStatus: status
-    });
-  } else if (status === 'canceled' || status === 'unpaid') {
-    await updateTeamSubscription(team.id, {
-      stripeSubscriptionId: null,
-      stripeProductId: null,
-      planName: null,
-      subscriptionStatus: status
-    });
-  }
+    if (status === 'active' || status === 'trialing') {
+      const plan = subscription.items.data[0]?.plan;
+      yield* updateTeamSubscriptionEffect(team.id, {
+        stripeSubscriptionId: subscriptionId,
+        stripeProductId: plan?.product as string,
+        planName: (plan?.product as Stripe.Product).name,
+        subscriptionStatus: status
+      });
+    } else if (status === 'canceled' || status === 'unpaid') {
+      yield* updateTeamSubscriptionEffect(team.id, {
+        stripeSubscriptionId: null,
+        stripeProductId: null,
+        planName: null,
+        subscriptionStatus: status
+      });
+    }
+  });
+
+export async function handleSubscriptionChange(subscription: Stripe.Subscription) {
+  await runOrThrow(handleSubscriptionChangeEffect(subscription).pipe(Effect.provide(DbLive)));
 }
 
 export async function getStripePrices() {
-  const prices = await stripe.prices.list({
-    expand: ['data.product'],
-    active: true,
-    type: 'recurring'
-  });
+  const prices = await runOrThrow(
+    callStripe((c) =>
+      c.prices.list({
+        expand: ['data.product'],
+        active: true,
+        type: 'recurring'
+      })
+    ).pipe(Effect.provide(StripeLive))
+  );
 
   return prices.data.map((price) => ({
     id: price.id,
@@ -166,10 +223,14 @@ export async function getStripePrices() {
 }
 
 export async function getStripeProducts() {
-  const products = await stripe.products.list({
-    active: true,
-    expand: ['data.default_price']
-  });
+  const products = await runOrThrow(
+    callStripe((c) =>
+      c.products.list({
+        active: true,
+        expand: ['data.default_price']
+      })
+    ).pipe(Effect.provide(StripeLive))
+  );
 
   return products.data.map((product) => ({
     id: product.id,

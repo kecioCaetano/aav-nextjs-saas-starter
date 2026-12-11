@@ -1,7 +1,8 @@
 import { Context, Effect } from 'effect';
+import type Stripe from 'stripe';
 import type { db } from '@/lib/db/drizzle';
 import type { SessionData } from '@/lib/auth/session';
-import type { DbError, EmailError, InvalidSessionError } from './errors';
+import type { DbError, EmailError, InvalidSessionError, StripeError } from './errors';
 
 export type EmailMessage = {
   to: string;
@@ -31,3 +32,11 @@ export class SessionStore extends Context.Service<
     readonly verify: (token: string) => Effect.Effect<SessionData, InvalidSessionError>;
   }
 >()('aav/effect/SessionStore') {}
+
+export class StripeClient extends Context.Service<
+  StripeClient,
+  {
+    /** Runs a Stripe call; failures become `StripeError` (original error in `cause`). */
+    readonly use: <A>(f: (client: Stripe) => PromiseLike<A>) => Effect.Effect<A, StripeError>;
+  }
+>()('aav/effect/StripeClient') {}

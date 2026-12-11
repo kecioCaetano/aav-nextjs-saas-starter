@@ -29,3 +29,14 @@ export class DbError extends Data.TaggedError('DbError')<{
 export class UnauthenticatedError extends Data.TaggedError('UnauthenticatedError')<{
   readonly message: string;
 }> {}
+
+/** A Stripe API call failed. `cause` holds the original Stripe error. */
+export class StripeError extends Data.TaggedError('StripeError')<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+/** Billing state in Stripe is not set up for the requested operation. */
+export class BillingConfigError extends Data.TaggedError('BillingConfigError')<{
+  readonly message: string;
+}> {}
