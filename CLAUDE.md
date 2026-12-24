@@ -64,7 +64,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Commands
 
-Use pnpm. `pnpm lint` runs ESLint (Next + react-hooks rules; pre-existing issues are warnings); `pnpm build` is the type check.
+Use pnpm. `pnpm lint` runs ESLint (Next + react-hooks rules; pre-existing issues are warnings; file size, function length, nesting depth and `console.log` are errors, see `eslint.config.mjs`); `pnpm build` is the type check.
 
 ```bash
 pnpm dev                                   # Next.js dev server (Turbopack)
@@ -72,7 +72,7 @@ pnpm build                                 # production build + type checking
 pnpm test                                  # Vitest (everything except tests/e2e)
 pnpm test -- tests/session.test.mjs        # one test file
 pnpm test -- -t "test name"                # one test by name
-pnpm db:generate && pnpm db:migrate        # after editing lib/db/schema.ts
+pnpm db:generate && pnpm db:migrate        # after editing lib/db/schema/
 pnpm db:seed                               # seeds test@test.com / admin123
 ```
 
@@ -84,7 +84,7 @@ pnpm db:seed                               # seeds test@test.com / admin123
 
 - **Routes:** `app/(login)` holds public auth pages (sign-in, sign-up, complete-sign-up) and `app/(login)/actions.ts`, where all account/team Server Actions live (validation, authorization, activity logging, transactional writes). `app/(dashboard)` holds marketing, pricing, and `/dashboard/*` pages. `app/api/user` and `app/api/team` back SWR; the root layout supplies SWR fallbacks for those keys, so client code should read and invalidate using them.
 - **Sessions:** `proxy.ts` (the Next.js middleware) redirects unauthenticated `/dashboard` requests and re-signs the `session` cookie on GET. `lib/auth/session.ts` signs/verifies JWTs; `lib/db/queries.ts` (`getUser`, `getTeamForUser`) resolves the current person-role and team from the cookie. Use these rather than re-implementing session lookup.
-- **Effect:** `lib/effect` holds typed errors (`errors.ts`), services (`services.ts`: `Email`, `Db`, `SessionStore`, `StripeClient`), live layers (`layers.ts` for email, `auth-layers.ts` for DB/session; Stripe's layer lives in `lib/payments/stripe.ts`), and `runOrThrow` (`run.ts`). Business logic is written as Effects (`getUserEffect`, `sendEmailEffect`, `handleSubscriptionChangeEffect`) and the existing Promise functions (`getUser`, `sendEmail`, ...) are thin wrappers that provide layers and call `runOrThrow`, so callers and error messages are unchanged. `runOrThrow` unwraps `DbError`/`StripeError` to the original driver/SDK error. Call `redirect()` outside Effects. Test Effects by providing `Layer.succeed(Service, ...)` stubs (see `tests/effect-*.test.mjs`). Server Actions in `app/(login)/actions.ts` run their bodies as Effects through a local `run` helper (provides `DbLive`); multi-statement writes use `Db.transaction`, and `setSession`/`redirect`/`cookies()` stay outside the Effect. `lib/auth/middleware.ts` builds its wrappers from `parseFormEffect`, `requireUserEffect` and `requireTeamEffect` (failing with `ValidationError`, `UnauthenticatedError`, `TeamNotFoundError`); tests that import it mock `getUserEffect`/`getTeamForUserEffect` from `@/lib/db/queries`.
+- **Effect:** `lib/effect` holds typed errors (`errors.ts`), services (`services.ts`: `Email`, `Db`, `SessionStore`, `StripeClient`), live layers (`layers.ts` for email, `auth-layers.ts` for DB/session; Stripe's layer lives in `lib/payments/stripe.ts`), and `runOrThrow` (`run.ts`). Business logic is written as Effects (`getUserEffect`, `sendEmailEffect`, `handleSubscriptionChangeEffect`) and the existing Promise functions (`getUser`, `sendEmail`, ...) are thin wrappers that provide layers and call `runOrThrow`, so callers and error messages are unchanged. `runOrThrow` unwraps `DbError`/`StripeError` to the original driver/SDK error. Call `redirect()` outside Effects. Test Effects by providing `Layer.succeed(Service, ...)` stubs (see `tests/effect-*.test.mjs`). Server Actions in `app/(login)/actions.ts` run their bodies as Effects (`auth-effects.ts`, `account-effects.ts`, `team-effects.ts`) through the `run` helper in `action-support.ts` (provides `DbLive`); inline callbacks passed to the wrappers must stay `async` (Next rejects non-async Server Actions); multi-statement writes use `Db.transaction`, and `setSession`/`redirect`/`cookies()` stay outside the Effect. `lib/auth/middleware.ts` builds its wrappers from `parseFormEffect`, `requireUserEffect` and `requireTeamEffect` (failing with `ValidationError`, `UnauthenticatedError`, `TeamNotFoundError`); tests that import it mock `getUserEffect`/`getTeamForUserEffect` from `@/lib/db/queries`.
 - **Server Action wrappers** (`lib/auth/middleware.ts`): `validatedAction`, `validatedActionWithUser`, and `withTeam`. Zod errors are translated through the `Validation` message namespace; actions return `{ error }` / `{ success }` state for forms.
 - **Passwords:** policy in `lib/auth/password-policy.ts` (server-authoritative), hashing in `lib/auth/password.ts` (Argon2id, legacy bcrypt verify), on-device zxcvbn estimate in `lib/auth/password-strength.ts`.
 - **Email:** `lib/email/send.ts` uses Resend, or Mailpit SMTP when `EMAIL_TRANSPORT=mailpit` (rejected in production).
@@ -94,7 +94,7 @@ pnpm db:seed                               # seeds test@test.com / admin123
 
 ## Database and migrations
 
-- `lib/db/schema.ts` is canonical for both the SaaS domain (people/roles/teams/invitations/activity) and the vehicle/quote/order domain. Many tables use `tb_*` names and there are SQL views (`vw_*`) created in hand-written migrations.
+- `lib/db/schema/` is canonical, split by domain: `identity.ts` (people/roles/systems/menus/addresses), `vehicles.ts`, `quotes-orders.ts`, `saas.ts` (teams/invitations/activity, relations, `ActivityType`); import everything from `@/lib/db/schema`. Many tables use `tb_*` names and there are SQL views (`vw_*`) created in hand-written migrations.
 - Migrations in `lib/db/migrations` are applied in `meta/_journal.json` order. Hand-written SQL migrations must be registered in the journal, separate statements with `--> statement-breakpoint`, and qualify objects as `"public".` — the test harness (`tests/migrate-schema.mjs`) rewrites `"public".` to the isolated test schema. Keep migrations additive.
 - Preserve team scoping at the query level for membership/invitation operations; Leader-only operations lock team/membership rows inside a transaction before mutating, and activity entries use the `ActivityType` enum.
 

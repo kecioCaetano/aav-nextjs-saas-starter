@@ -5,7 +5,7 @@ This document describes the current implementation in the repository, the produc
 ## Architecture at a glance
 
 - **Web application:** Next.js App Router with server-rendered pages, client components where interaction is needed, and Server Actions for most form mutations.
-- **Database:** PostgreSQL accessed through Drizzle ORM. `lib/db/schema.ts` is the canonical schema; changes should be made through additive migrations.
+- **Database:** PostgreSQL accessed through Drizzle ORM. `lib/db/schema/` (re-exported from `index.ts`) is the canonical schema; changes should be made through additive migrations.
 - **Authentication and authorization:** Signed JWT session cookie, with the current account and team resolved from PostgreSQL. Zod schemas and shared action wrappers validate form submissions and require an authenticated user or team where appropriate.
 - **UI and preferences:** Tailwind/shadcn-style components, `next-intl` translations, cookie-selected locale and font scale, and persisted light/dark/system theme.
 - **External services:** Resend for production email, Mailpit for local/test SMTP capture, and Stripe for subscriptions and the billing portal.
@@ -91,5 +91,5 @@ This document describes the current implementation in the repository, the produc
 
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe as applicable. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
-- Use `pnpm lint` for ESLint (`eslint.config.mjs`; existing `any`/`prefer-const` issues are warnings), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
+- Use `pnpm lint` for ESLint (`eslint.config.mjs`; existing `any`/`prefer-const` issues are warnings; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4 and `no-console` are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
 - `todo.md` is separate user-maintained planning material; this architecture summary does not replace or rewrite it.
