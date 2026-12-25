@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { handleSubscriptionChange, stripe } from '@/lib/payments/stripe';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { apiError, apiSuccess } from '@/lib/api/response';
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
@@ -14,22 +15,25 @@ export async function POST(request: NextRequest) {
     event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
   } catch (err) {
     console.error('Webhook signature verification failed.', err);
-    return NextResponse.json(
-      { error: 'Webhook signature verification failed.' },
-      { status: 400 }
-    );
+    return apiError('Webhook signature verification failed.', 400);
   }
 
   switch (event.type) {
     case 'customer.subscription.updated':
     case 'customer.subscription.deleted':
       const subscription = event.data.object as Stripe.Subscription;
-      await handleSubscriptionChange(subscription);
+      try {
+        await handleSubscriptionChange(subscription);
+      } catch (error) {
+        console.error('Webhook processing failed.', error);
+        // Stripe retries only when the response is not 2xx.
+        return apiError('Webhook processing failed.', 500);
+      }
       break;
     default:
       // Other event types are intentionally ignored.
       break;
   }
 
-  return NextResponse.json({ received: true });
+  return apiSuccess({ received: true });
 }

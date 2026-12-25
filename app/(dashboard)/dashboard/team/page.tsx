@@ -14,6 +14,7 @@ import { useActionState, type ReactNode } from 'react';
 import type { TeamDataWithMembers, PublicUser } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import useSWR from 'swr';
+import { apiFetcher } from '@/lib/api/fetcher';
 import { Suspense } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,8 +25,6 @@ type ActionState = {
   error?: string;
   success?: string;
 };
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 function SubscriptionSkeleton() {
   const t = useTranslations('Team');
@@ -40,7 +39,7 @@ function SubscriptionSkeleton() {
 
 function ManageSubscription() {
   const t = useTranslations('Team');
-  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
+  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
 
   return (
     <Card className="mb-8">
@@ -171,8 +170,8 @@ function MemberRow({
 
 function TeamMembers() {
   const t = useTranslations('Team');
-  const { data: teamData, mutate: refreshTeam } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
-  const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
+  const { data: teamData, mutate: refreshTeam } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
+  const { data: user } = useSWR<PublicUser>('/api/user', apiFetcher);
   const isLeader = teamData?.isLeader;
   const [removeState, removeAction, isRemovePending] = useActionState<
     ActionState,
@@ -269,7 +268,7 @@ function InviteSubmitButton({ isPending, disabled }: { isPending: boolean; disab
 
 function InviteTeamMember() {
   const t = useTranslations('Team');
-  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', fetcher);
+  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
   const isLeader = teamData?.isLeader;
   const [inviteState, inviteAction, isInvitePending] = useActionState<
     ActionState,

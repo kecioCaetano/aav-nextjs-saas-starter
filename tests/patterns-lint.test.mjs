@@ -42,3 +42,22 @@ describe('data access goes through the repositories', () => {
     expect(await dataAccess(code, 'lib/effect/auth-layers.ts')).toHaveLength(0);
   }, 30_000);
 });
+
+describe('API routes answer with the envelope', () => {
+  const route = 'app/api/example/route.ts';
+  const envelope = (code) => violations(code, route, 'no-restricted-syntax');
+
+  it.each([
+    'export const GET = () => Response.json({ id: 1 });',
+    'export const GET = () => NextResponse.json({ id: 1 });'
+  ])('rejects %s', async (code) => {
+    expect(await envelope(code)).not.toHaveLength(0);
+  }, 30_000);
+
+  it.each([
+    'export const GET = () => apiSuccess({ id: 1 });',
+    "export const GET = () => NextResponse.redirect(new URL('https://example.test'));"
+  ])('allows %s', async (code) => {
+    expect(await envelope(code)).toHaveLength(0);
+  }, 30_000);
+});

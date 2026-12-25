@@ -57,6 +57,16 @@ const config = [
     }
   },
   {
+    // .claude/rules/common/patterns.md: every JSON response uses the ApiResponse envelope.
+    files: ['app/api/**/route.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'CallExpression[callee.property.name="json"][callee.object.name=/^(Next)?Response$/]',
+        message: 'Return JSON through apiSuccess, apiError or apiRoute (lib/api/response).'
+      }]
+    }
+  },
+  {
     // Tests may exceed size limits; the pgView builders are declarative SQL views.
     files: ['tests/**', 'lib/db/schema/quotes-orders.ts'],
     rules: { 'max-lines-per-function': 'off' }
