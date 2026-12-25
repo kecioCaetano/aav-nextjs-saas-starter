@@ -1,4 +1,4 @@
-import { and, eq, gt, isNotNull, isNull, lt, lte } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { Effect } from 'effect';
 import { createHash, randomBytes } from 'node:crypto';
 import {
@@ -7,7 +7,6 @@ import {
   people,
   peopleRoles,
   roles,
-  signupVerifications,
   teamMembers,
   teams,
   type Invitation,
@@ -26,7 +25,9 @@ import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/pas
 import { sendEmail } from '@/lib/email/send';
 import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { makeTeamRepository } from '@/lib/db/repositories/team';
-import { Db, type DbTransaction } from '@/lib/effect/services';
+import type { NewSignupVerification } from '@/lib/db/repositories';
+import { makeSignupVerificationRepository } from '@/lib/db/repositories/signup-verification';
+import { Db, Repositories, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, logActivityEffect, translations } from './action-support';
 
 class SignupUserAlreadyExists extends Error {}
@@ -110,30 +111,19 @@ function getSignupBaseUrl() {
 }
 
 /** Stores the pending verification; false while the per-address cooldown blocks a replacement. */
-const storeVerificationRequest = (values: typeof signupVerifications.$inferInsert, now: Date) =>
+const storeVerificationRequest = (values: NewSignupVerification, now: Date) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d.delete(signupVerifications).where(lt(signupVerifications.expiresAt, now))
+    const repositories = yield* Repositories;
+    yield* repositories.use(({ signupVerification }) => signupVerification.deleteExpired(now));
+    return yield* repositories.use(({ signupVerification }) =>
+      signupVerification.upsertIfCooledDown(values, new Date(now.getTime() - SIGNUP_COOLDOWN_MS))
     );
-    const [request] = yield* database.use((d) =>
-      d.insert(signupVerifications).values(values)
-        .onConflictDoUpdate({
-          target: signupVerifications.email,
-          set: values,
-          setWhere: lte(signupVerifications.createdAt, new Date(now.getTime() - SIGNUP_COOLDOWN_MS))
-        }).returning({ email: signupVerifications.email })
-    );
-    return !!request;
   });
 
 const discardVerificationRequest = (tokenHash: string) =>
-  Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d.delete(signupVerifications).where(eq(signupVerifications.tokenHash, tokenHash))
-    );
-  });
+  Effect.flatMap(Repositories, (repositories) =>
+    repositories.use(({ signupVerification }) => signupVerification.deleteByTokenHash(tokenHash))
+  );
 
 /** Sends the verification email; delivery failures are logged and reported as `false`. */
 const sendVerificationEmail = (message: { to: string; subject: string; text: string }) =>
@@ -277,11 +267,7 @@ async function createAccountFromVerification(
   tokenHash: string,
   passwordHash: string
 ) {
-  const [verification] = await tx.delete(signupVerifications)
-    .where(and(
-      eq(signupVerifications.tokenHash, tokenHash),
-      gt(signupVerifications.expiresAt, new Date())
-    )).returning();
+  const verification = await makeSignupVerificationRepository(tx).consume(tokenHash, new Date());
   if (!verification) return { invalidToken: true as const };
   const { email, invitationId, priceId } = verification;
   await assertAccountRoleExists(tx);
@@ -315,13 +301,9 @@ export const completeSignUpEffect = ({
     const database = yield* Db;
     const tokenHash = hashSignupToken(token);
 
-    const [pending] = yield* database.use((d) =>
-      d.select({ email: signupVerifications.email })
-        .from(signupVerifications)
-        .where(and(
-          eq(signupVerifications.tokenHash, tokenHash),
-          gt(signupVerifications.expiresAt, new Date())
-        )).limit(1)
+    const repositories = yield* Repositories;
+    const pending = yield* repositories.use(({ signupVerification }) =>
+      signupVerification.findValid(tokenHash, new Date())
     );
     if (!pending) return { state: { error: t('invalidSignupToken') } };
 
