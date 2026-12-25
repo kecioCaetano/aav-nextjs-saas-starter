@@ -5,6 +5,7 @@ This document describes the current implementation in the repository, the produc
 ## Architecture at a glance
 
 - **Web application:** Next.js App Router with server-rendered pages, client components where interaction is needed, and Server Actions for most form mutations.
+- **Data access:** Queries live in repositories (`lib/db/repositories`), reached through the `Repositories` Effect service. JSON API routes answer with a `{ success, data, error }` envelope. ESLint enforces both.
 - **Database:** PostgreSQL accessed through Drizzle ORM. `lib/db/schema/` (re-exported from `index.ts`) is the canonical schema; changes should be made through additive migrations.
 - **Authentication and authorization:** Signed JWT session cookie, with the current account and team resolved from PostgreSQL. Zod schemas and shared action wrappers validate form submissions and require an authenticated user or team where appropriate.
 - **UI and preferences:** Tailwind/shadcn-style components, `next-intl` translations, cookie-selected locale and font scale, and persisted light/dark/system theme.

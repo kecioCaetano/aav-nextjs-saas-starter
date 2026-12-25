@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Effect } from 'effect';
-import { TeamDataWithMembers, User } from '@/lib/db/schema';
+import type { TeamDataWithMembers, User } from '@/lib/db/schema';
 import { getTeamForUserEffect, getUserEffect } from '@/lib/db/queries';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';

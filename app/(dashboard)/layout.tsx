@@ -5,17 +5,16 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import type { PublicUser } from "@/lib/db/schema";
 import useSWR from "swr";
+import { apiFetcher } from "@/lib/api/fetcher";
 import { ModeToggle } from "@/components/ui/modeToggle";
 import Image from "next/image";
 import LanguageSwitcher from "@/src/components/languageSwitcher";
 import FontScaleSwitcher from "@/src/components/fontScaleSwitcher";
 import { useTranslations } from "next-intl";
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
-
 function UserLink() {
   const t = useTranslations("Header");
-  const { data: user } = useSWR<PublicUser | null>("/api/user", fetcher);
+  const { data: user } = useSWR<PublicUser | null>("/api/user", apiFetcher);
 
   if (user) return null;
 

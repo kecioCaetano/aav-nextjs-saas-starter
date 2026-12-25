@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders: nothing in lint, unit tests or the build connects to them.
+      POSTGRES_URL: postgres://ci:ci@127.0.0.1:5432/ci
+      AUTH_SECRET: ci-only-placeholder-secret
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          # /pricing is prerendered from Stripe, so the build needs a real test-mode key.
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}

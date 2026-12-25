@@ -13,7 +13,7 @@ import {
   validatedAction,
   validatedActionWithUser
 } from '@/lib/auth/middleware';
-import { logActivity, run } from './action-support';
+import { logActivityEffect, run } from './action-support';
 import { completeSignUpEffect, signInEffect, signUpEffect } from './auth-effects';
 import { deleteAccountEffect, updateAccountEffect, updatePasswordEffect } from './account-effects';
 import { inviteTeamMemberEffect, removeTeamMemberEffect } from './team-effects';
@@ -69,7 +69,7 @@ export async function signOut() {
   const user = await getUser();
   if (!user) throw new Error('User is not authenticated');
   const userWithTeam = await getUserWithTeam(user.id);
-  await logActivity(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT);
+  await run(logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT));
   (await cookies()).delete('session');
 }
 

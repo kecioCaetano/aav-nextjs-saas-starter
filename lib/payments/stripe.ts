@@ -1,11 +1,11 @@
 import Stripe from 'stripe';
 import { Effect, Layer } from 'effect';
 import { redirect } from 'next/navigation';
-import { DbLive } from '@/lib/effect/auth-layers';
+import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { BillingConfigError, StripeError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { StripeClient } from '@/lib/effect/services';
-import { Team, User } from '@/lib/db/schema';
+import type { Team, User } from '@/lib/db/schema';
 import {
   getTeamByStripeCustomerIdEffect,
   getUser,
@@ -194,7 +194,7 @@ export const handleSubscriptionChangeEffect = (subscription: Stripe.Subscription
   });
 
 export async function handleSubscriptionChange(subscription: Stripe.Subscription) {
-  await runOrThrow(handleSubscriptionChangeEffect(subscription).pipe(Effect.provide(DbLive)));
+  await runOrThrow(handleSubscriptionChangeEffect(subscription).pipe(Effect.provide(RepositoriesLive)));
 }
 
 export async function getStripePrices() {

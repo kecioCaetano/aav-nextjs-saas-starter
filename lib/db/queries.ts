@@ -1,19 +1,15 @@
-import { desc, and, eq, isNull } from 'drizzle-orm';
 import { Effect } from 'effect';
-import { db } from './drizzle';
-import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './schema';
+import type { TeamSubscription } from './repositories';
 import type { PublicUser, User } from './schema';
-import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
-import { AuthLive, DbLive } from '@/lib/effect/auth-layers';
+import { AuthLive, RepositoriesLive } from '@/lib/effect/auth-layers';
 import { UnauthenticatedError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
-import { Db, SessionStore } from '@/lib/effect/services';
+import { Repositories, SessionStore } from '@/lib/effect/services';
 
 const ACTIVITY_LOG_LIMIT = 10;
 
 export const getUserEffect = Effect.gen(function* () {
   const sessions = yield* SessionStore;
-  const database = yield* Db;
 
   const token = yield* sessions.readToken;
   if (!token) {
@@ -33,27 +29,9 @@ export const getUserEffect = Effect.gen(function* () {
     return null;
   }
 
-  const [user] = yield* database.use((d) =>
-    d
-      .select({
-        id: peopleRoles.id,
-        personId: people.id,
-        name: people.name,
-        email: people.email,
-        passwordHash: people.passwordHash,
-      })
-      .from(peopleRoles)
-      .innerJoin(people, eq(peopleRoles.peopleId, people.id))
-      .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
-      .where(and(
-        eq(peopleRoles.id, sessionData.user.id),
-        eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
-        isNull(peopleRoles.deletedAt),
-        isNull(people.deletedAt),
-        isNull(roles.deletedAt),
-      ))
-      .limit(1)
-  );
+  const repositories = yield* Repositories;
+  const personRoleId = sessionData.user.id;
+  const user = yield* repositories.use(({ account }) => account.findSessionUser(personRoleId));
 
   if (!user || !user.passwordHash) {
     return null;
@@ -73,62 +51,34 @@ export async function getPublicUser(): Promise<PublicUser | null> {
 
 export const getTeamByStripeCustomerIdEffect = (customerId: string) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    const result = yield* database.use((d) =>
-      d
-        .select()
-        .from(teams)
-        .where(eq(teams.stripeCustomerId, customerId))
-        .limit(1)
-    );
-
-    return result.length > 0 ? result[0] : null;
+    const repositories = yield* Repositories;
+    const found = yield* repositories.use(({ team }) => team.findByStripeCustomerId(customerId));
+    return found ?? null;
   });
 
 export async function getTeamByStripeCustomerId(customerId: string) {
-  return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(DbLive)));
+  return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(RepositoriesLive)));
 }
 
-type SubscriptionData = {
-  stripeSubscriptionId: string | null;
-  stripeProductId: string | null;
-  planName: string | null;
-  subscriptionStatus: string;
-};
-
-export const updateTeamSubscriptionEffect = (teamId: number, subscriptionData: SubscriptionData) =>
+export const updateTeamSubscriptionEffect = (teamId: number, subscription: TeamSubscription) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d
-        .update(teams)
-        .set({
-          ...subscriptionData,
-          updatedAt: new Date()
-        })
-        .where(eq(teams.id, teamId))
-    );
+    const repositories = yield* Repositories;
+    yield* repositories.use(({ team }) => team.updateSubscription(teamId, subscription));
   });
 
 export async function updateTeamSubscription(
   teamId: number,
-  subscriptionData: SubscriptionData
+  subscriptionData: TeamSubscription
 ) {
-  await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(DbLive)));
+  await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(RepositoriesLive)));
 }
 
 export async function getUserWithTeam(userId: number) {
-  const result = await db
-    .select({
-      user: peopleRoles,
-      teamId: teamMembers.teamId
-    })
-    .from(peopleRoles)
-    .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
-    .where(eq(peopleRoles.id, userId))
-    .limit(1);
-
-  return result[0];
+  return runOrThrow(
+    Effect.flatMap(Repositories, (repositories) =>
+      repositories.use(({ account }) => account.findWithTeam(userId))
+    ).pipe(Effect.provide(RepositoriesLive))
+  );
 }
 
 const getActivityLogsEffect = Effect.gen(function* () {
@@ -137,22 +87,9 @@ const getActivityLogsEffect = Effect.gen(function* () {
     return yield* new UnauthenticatedError({ message: 'User not authenticated' });
   }
 
-  const database = yield* Db;
-  return yield* database.use((d) =>
-    d
-      .select({
-        id: activityLogs.id,
-        action: activityLogs.action,
-        timestamp: activityLogs.timestamp,
-        ipAddress: activityLogs.ipAddress,
-        userName: people.name
-      })
-      .from(activityLogs)
-      .leftJoin(peopleRoles, eq(activityLogs.peopleRolesId, peopleRoles.id))
-      .leftJoin(people, eq(peopleRoles.peopleId, people.id))
-      .where(eq(activityLogs.peopleRolesId, user.id))
-      .orderBy(desc(activityLogs.timestamp))
-      .limit(ACTIVITY_LOG_LIMIT)
+  const repositories = yield* Repositories;
+  return yield* repositories.use(({ activity }) =>
+    activity.findRecentByPersonRole(user.id, ACTIVITY_LOG_LIMIT)
   );
 });
 
@@ -166,43 +103,14 @@ export const getTeamForUserEffect = Effect.gen(function* () {
     return null;
   }
 
-  const database = yield* Db;
-  const result = yield* database.use((d) =>
-    d.query.teamMembers.findFirst({
-      where: eq(teamMembers.peopleRolesId, user.id),
-      with: {
-        team: {
-          with: {
-            teamMembers: {
-              with: {
-                user: {
-                  with: { person: { columns: { name: true, email: true } } }
-                }
-              }
-            }
-          }
-        }
-      }
-    })
-  );
+  const repositories = yield* Repositories;
+  const result = yield* repositories.use(({ team }) => team.findForMember(user.id));
 
   if (!result?.team) return null;
-  const [leader] = yield* database.use((d) =>
-    d
-      .select({ id: peopleRoles.id })
-      .from(peopleRoles)
-      .innerJoin(roles, eq(roles.id, peopleRoles.rolesId))
-      .where(and(
-        eq(peopleRoles.peopleId, user.personId),
-        eq(peopleRoles.rolesId, LEADER_ROLE_ID),
-        isNull(peopleRoles.deletedAt),
-        isNull(roles.deletedAt)
-      ))
-      .limit(1)
-  );
+  const isLeader = yield* repositories.use(({ account }) => account.hasLeaderRole(user.personId));
   return {
     ...result.team,
-    isLeader: !!leader,
+    isLeader,
     teamMembers: result.team.teamMembers.map((member) => ({
       ...member,
       user: { id: member.user.id, name: member.user.person.name, email: member.user.person.email },

@@ -9,10 +9,9 @@ import { Loader2 } from 'lucide-react';
 import { updateAccount } from '@/app/(login)/actions';
 import type { PublicUser } from '@/lib/db/schema';
 import useSWR from 'swr';
+import { apiFetcher } from '@/lib/api/fetcher';
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
-
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 type ActionState = {
   name?: string;
@@ -64,7 +63,7 @@ function AccountForm({
 }
 
 function AccountFormWithData({ state }: { state: ActionState }) {
-  const { data: user } = useSWR<PublicUser>('/api/user', fetcher);
+  const { data: user } = useSWR<PublicUser>('/api/user', apiFetcher);
   return (
     <AccountForm
       state={state}

@@ -1,15 +1,7 @@
-import { and, eq, gt, isNotNull, isNull, lt, lte } from 'drizzle-orm';
 import { Effect } from 'effect';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   ActivityType,
-  invitations,
-  people,
-  peopleRoles,
-  roles,
-  signupVerifications,
-  teamMembers,
-  teams,
   type Invitation,
   type Team,
   type User
@@ -24,8 +16,9 @@ import {
 import { setSession } from '@/lib/auth/session';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
-import { Db, type DbTransaction } from '@/lib/effect/services';
-import { logActivity, translations } from './action-support';
+import type { NewSignupVerification, RepositorySet } from '@/lib/db/repositories';
+import { Repositories } from '@/lib/effect/services';
+import { logActivity, logActivityEffect, translations } from './action-support';
 
 class SignupUserAlreadyExists extends Error {}
 
@@ -34,36 +27,9 @@ function hashSignupToken(token: string) {
 }
 
 const findAccountWithTeam = (email: string) =>
-  Effect.gen(function* () {
-    const database = yield* Db;
-    const rows = yield* database.use((d) =>
-      d
-        .select({
-          user: {
-            id: peopleRoles.id,
-            personId: people.id,
-            name: people.name,
-            email: people.email,
-            passwordHash: people.passwordHash
-          },
-          team: teams
-        })
-        .from(peopleRoles)
-        .innerJoin(people, eq(peopleRoles.peopleId, people.id))
-        .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
-        .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
-        .leftJoin(teams, eq(teamMembers.teamId, teams.id))
-        .where(and(
-          eq(people.email, email),
-          eq(peopleRoles.rolesId, ACCOUNT_ROLE_ID),
-          isNull(people.deletedAt),
-          isNull(peopleRoles.deletedAt),
-          isNull(roles.deletedAt)
-        ))
-        .limit(1)
-    );
-    return rows[0] ?? null;
-  });
+  Effect.flatMap(Repositories, (repositories) =>
+    repositories.use(({ account }) => account.findForSignIn(email))
+  );
 
 export const signInEffect = ({ email, password }: { email: string; password: string }) =>
   Effect.gen(function* () {
@@ -77,11 +43,12 @@ export const signInEffect = ({ email, password }: { email: string; password: str
       : false;
     if (!isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
 
-    yield* Effect.promise(() =>
-      Promise.all([
-        setSession(foundUser),
-        logActivity(foundTeam?.id, foundUser.id, ActivityType.SIGN_IN)
-      ])
+    yield* Effect.all(
+      [
+        Effect.promise(async () => setSession(foundUser)),
+        logActivityEffect(foundTeam?.id, foundUser.id, ActivityType.SIGN_IN)
+      ],
+      { concurrency: 'unbounded' }
     );
 
     return { signedInTeam: foundTeam };
@@ -107,30 +74,19 @@ function getSignupBaseUrl() {
 }
 
 /** Stores the pending verification; false while the per-address cooldown blocks a replacement. */
-const storeVerificationRequest = (values: typeof signupVerifications.$inferInsert, now: Date) =>
+const storeVerificationRequest = (values: NewSignupVerification, now: Date) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d.delete(signupVerifications).where(lt(signupVerifications.expiresAt, now))
+    const repositories = yield* Repositories;
+    yield* repositories.use(({ signupVerification }) => signupVerification.deleteExpired(now));
+    return yield* repositories.use(({ signupVerification }) =>
+      signupVerification.upsertIfCooledDown(values, new Date(now.getTime() - SIGNUP_COOLDOWN_MS))
     );
-    const [request] = yield* database.use((d) =>
-      d.insert(signupVerifications).values(values)
-        .onConflictDoUpdate({
-          target: signupVerifications.email,
-          set: values,
-          setWhere: lte(signupVerifications.createdAt, new Date(now.getTime() - SIGNUP_COOLDOWN_MS))
-        }).returning({ email: signupVerifications.email })
-    );
-    return !!request;
   });
 
 const discardVerificationRequest = (tokenHash: string) =>
-  Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d.delete(signupVerifications).where(eq(signupVerifications.tokenHash, tokenHash))
-    );
-  });
+  Effect.flatMap(Repositories, (repositories) =>
+    repositories.use(({ signupVerification }) => signupVerification.deleteByTokenHash(tokenHash))
+  );
 
 /** Sends the verification email; delivery failures are logged and reported as `false`. */
 const sendVerificationEmail = (message: { to: string; subject: string; text: string }) =>
@@ -158,20 +114,14 @@ export const signUpEffect = (data: {
   Effect.gen(function* () {
     const { email, inviteId } = data;
     const t = yield* translations;
-    const database = yield* Db;
+    const repositories = yield* Repositories;
 
     if (inviteId && !isValidInvitationId(inviteId)) {
       return { error: t('invalidInvitation'), email };
     }
 
-    const existingUser = yield* database.use((d) =>
-      d
-        .select()
-        .from(people)
-        .where(and(eq(people.email, email), isNotNull(people.passwordHash)))
-        .limit(1)
-    );
-    if (existingUser.length > 0) return { success: t('signupEmailSent'), email };
+    const exists = yield* repositories.use(({ account }) => account.existsWithPassword(email));
+    if (exists) return { success: t('signupEmailSent'), email };
 
     const baseUrl = getSignupBaseUrl();
     const token = randomBytes(32).toString('hex');
@@ -202,40 +152,15 @@ export const signUpEffect = (data: {
     return { success: t('signupEmailSent'), email };
   });
 
-async function assertAccountRoleExists(tx: DbTransaction) {
-  const [accountRole] = await tx.select().from(roles)
-    .where(and(eq(roles.id, ACCOUNT_ROLE_ID), isNull(roles.deletedAt)))
-    .limit(1);
-  if (!accountRole) throw new Error('Account role not found or deleted');
+async function assertAccountRoleExists({ account }: RepositorySet) {
+  if (!await account.findActiveRole(ACCOUNT_ROLE_ID)) throw new Error('Account role not found or deleted');
 }
 
-async function acceptInvitation(tx: DbTransaction, invitationId: number, email: string) {
-  const [invitation] = await tx
-    .update(invitations)
-    .set({ status: 'accepted' })
-    .where(
-      and(
-        eq(invitations.id, invitationId),
-        eq(invitations.email, email),
-        eq(invitations.status, 'pending')
-      )
-    )
-    .returning();
-  return invitation;
-}
-
-async function createAccountUser(tx: DbTransaction, email: string, passwordHash: string): Promise<User> {
-  const [person] = await tx
-    .insert(people)
-    .values({ email, passwordHash, emailVerifiedAt: new Date() })
-    .onConflictDoNothing()
-    .returning();
+async function createAccountUser({ account }: RepositorySet, email: string, passwordHash: string): Promise<User> {
+  const person = await account.create(email, passwordHash);
   if (!person) throw new SignupUserAlreadyExists();
 
-  const [personRole] = await tx.insert(peopleRoles).values({
-    peopleId: person.id,
-    rolesId: ACCOUNT_ROLE_ID
-  }).returning();
+  const personRole = await account.addRole(person.id, ACCOUNT_ROLE_ID);
   if (!personRole) throw new Error('Failed to assign account role');
   return {
     id: personRole.id,
@@ -246,65 +171,47 @@ async function createAccountUser(tx: DbTransaction, email: string, passwordHash:
   };
 }
 
-async function joinInvitedTeam(tx: DbTransaction, invitation: Invitation, user: User): Promise<Team> {
-  const [team] = await tx
-    .select()
-    .from(teams)
-    .where(eq(teams.id, invitation.teamId))
-    .limit(1);
+async function joinInvitedTeam(repositories: RepositorySet, invitation: Invitation, user: User): Promise<Team> {
+  const team = await repositories.team.findById(invitation.teamId);
   if (!team) throw new Error('Invited team not found');
-  await logActivity(team.id, user.id, ActivityType.ACCEPT_INVITATION, undefined, tx);
+  await logActivity(repositories.activity, team.id, user.id, ActivityType.ACCEPT_INVITATION);
   return team;
 }
 
-async function createLeaderTeam(tx: DbTransaction, user: User): Promise<Team> {
-  const [leaderRole] = await tx.select({ id: roles.id }).from(roles)
-    .where(and(eq(roles.id, LEADER_ROLE_ID), isNull(roles.deletedAt)))
-    .limit(1);
-  if (!leaderRole) throw new Error('Leader role not found or deleted');
-  await tx.insert(peopleRoles).values({
-    peopleId: user.personId,
-    rolesId: LEADER_ROLE_ID
-  });
-  const [team] = await tx
-    .insert(teams)
-    .values({ name: `${user.email}'s Team` })
-    .returning();
+async function createLeaderTeam(repositories: RepositorySet, user: User): Promise<Team> {
+  if (!await repositories.account.findActiveRole(LEADER_ROLE_ID)) {
+    throw new Error('Leader role not found or deleted');
+  }
+  await repositories.account.addRole(user.personId, LEADER_ROLE_ID);
+  const team = await repositories.team.create(`${user.email}'s Team`);
   if (!team) throw new Error('Failed to create team');
-  await logActivity(team.id, user.id, ActivityType.CREATE_TEAM, undefined, tx);
+  await logActivity(repositories.activity, team.id, user.id, ActivityType.CREATE_TEAM);
   return team;
 }
 
 /** Creates the account, role, team membership and activity rows atomically. */
 async function createAccountFromVerification(
-  tx: DbTransaction,
+  repositories: RepositorySet,
   tokenHash: string,
   passwordHash: string
 ) {
-  const [verification] = await tx.delete(signupVerifications)
-    .where(and(
-      eq(signupVerifications.tokenHash, tokenHash),
-      gt(signupVerifications.expiresAt, new Date())
-    )).returning();
+  const verification = await repositories.signupVerification.consume(tokenHash, new Date());
   if (!verification) return { invalidToken: true as const };
   const { email, invitationId, priceId } = verification;
-  await assertAccountRoleExists(tx);
+  await assertAccountRoleExists(repositories);
 
   const invitation = invitationId === null
     ? undefined
-    : await acceptInvitation(tx, invitationId, email);
+    : await repositories.invitation.accept(invitationId, email);
   if (invitationId !== null && !invitation) return { invalidInvitation: true as const };
 
-  const createdUser = await createAccountUser(tx, email, passwordHash);
+  const createdUser = await createAccountUser(repositories, email, passwordHash);
   const createdTeam = invitation
-    ? await joinInvitedTeam(tx, invitation, createdUser)
-    : await createLeaderTeam(tx, createdUser);
+    ? await joinInvitedTeam(repositories, invitation, createdUser)
+    : await createLeaderTeam(repositories, createdUser);
 
-  await tx.insert(teamMembers).values({
-    peopleRolesId: createdUser.id,
-    teamId: createdTeam.id
-  });
-  await logActivity(createdTeam.id, createdUser.id, ActivityType.SIGN_UP, undefined, tx);
+  await repositories.team.addMember(createdUser.id, createdTeam.id);
+  await logActivity(repositories.activity, createdTeam.id, createdUser.id, ActivityType.SIGN_UP);
   return { createdUser, createdTeam, priceId };
 }
 
@@ -319,16 +226,11 @@ export const completeSignUpEffect = ({
 }) =>
   Effect.gen(function* () {
     const t = yield* translations;
-    const database = yield* Db;
     const tokenHash = hashSignupToken(token);
 
-    const [pending] = yield* database.use((d) =>
-      d.select({ email: signupVerifications.email })
-        .from(signupVerifications)
-        .where(and(
-          eq(signupVerifications.tokenHash, tokenHash),
-          gt(signupVerifications.expiresAt, new Date())
-        )).limit(1)
+    const repositories = yield* Repositories;
+    const pending = yield* repositories.use(({ signupVerification }) =>
+      signupVerification.findValid(tokenHash, new Date())
     );
     if (!pending) return { state: { error: t('invalidSignupToken') } };
 
@@ -336,8 +238,8 @@ export const completeSignUpEffect = ({
     if (passwordError) return { state: { error: t(passwordError) } };
 
     const passwordHash = yield* Effect.promise(() => hashPassword(password));
-    const created = yield* database
-      .transaction((tx) => createAccountFromVerification(tx, tokenHash, passwordHash))
+    const created = yield* repositories
+      .transaction((scoped) => createAccountFromVerification(scoped, tokenHash, passwordHash))
       .pipe(
         Effect.catchTag('DbError', (error) =>
           error.cause instanceof SignupUserAlreadyExists

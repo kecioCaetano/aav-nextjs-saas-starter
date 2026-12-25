@@ -5,6 +5,52 @@ import { fileURLToPath } from 'node:url';
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
+const sources = '**/*.{ts,tsx,js,jsx,mjs,cjs}';
+// The data layer itself, and tests, which mock or inspect it.
+const dataLayer = ['lib/db/**', 'lib/effect/**', 'tests/**'];
+
+const queryMessage = 'Query through the Repositories service (lib/db/repositories).';
+const extension = '(\\.[cm]?[jt]s)?';
+const modules = {
+  orm: '^drizzle-orm(/.*)?$',
+  client: '(^|/)db/drizzle' + extension + '$',
+  repositories: '(^|/)db/repositories(/.*)?$',
+  schema: '(^|/)db/schema(/.*)?$'
+};
+
+const restrictedImports = [
+  { regex: modules.orm, message: queryMessage },
+  { regex: modules.client, message: queryMessage },
+  {
+    regex: modules.repositories,
+    allowTypeImports: true,
+    message: 'Use the Repositories service; only types may be imported from here.'
+  },
+  {
+    regex: modules.schema,
+    allowTypeImports: true,
+    allowImportNames: ['ActivityType'],
+    message: 'Import schema types with "import type"; tables belong to the repositories.'
+  }
+];
+
+// no-restricted-imports does not see import() or require().
+const restrictedDynamicImports = Object.values(modules).flatMap((pattern) => {
+  const source = '/' + pattern.replaceAll('/', '\\u002F') + '/';
+  return [
+    'ImportExpression > Literal[value=' + source + ']',
+    'ImportExpression > TemplateLiteral > TemplateElement[value.raw=' + source + ']',
+    'CallExpression[callee.name="require"] > Literal[value=' + source + ']'
+  ].map((selector) => ({ selector, message: queryMessage }));
+});
+
+const envelopeMessage = 'Return JSON through apiSuccess, apiError or apiRoute (lib/api/response).';
+const rawResponses = [
+  'CallExpression[callee.property.name="json"][callee.object.name=/^(Next)?Response$/]',
+  // Any constructed body, however it was serialized; bodiless responses are fine.
+  'NewExpression[callee.name=/^(Next)?Response$/][arguments.length>0]:not([arguments.0.raw="null"])'
+].map((selector) => ({ selector, message: envelopeMessage }));
+
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -24,6 +70,23 @@ const config = [
       'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
       'max-depth': ['error', 4],
       'no-console': ['error', { allow: ['warn', 'error'] }]
+    }
+  },
+  {
+    // .claude/rules/common/patterns.md: business logic reaches data through the repositories.
+    files: [sources],
+    ignores: dataLayer,
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', { patterns: restrictedImports }],
+      'no-restricted-syntax': ['error', ...restrictedDynamicImports]
+    }
+  },
+  {
+    // Every JSON response uses the ApiResponse envelope. A later block replaces a rule's
+    // options, so the dynamic import selectors are repeated here.
+    files: ['app/api/**/' + sources.slice(3), 'app/**/route.{ts,tsx,js,jsx,mjs}'],
+    rules: {
+      'no-restricted-syntax': ['error', ...restrictedDynamicImports, ...rawResponses]
     }
   },
   {
