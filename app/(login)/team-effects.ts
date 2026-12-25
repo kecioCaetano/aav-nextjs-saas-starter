@@ -3,16 +3,14 @@ import { Effect } from 'effect';
 import {
   ActivityType,
   invitations,
-  people,
   peopleRoles,
   roles,
-  teamMembers,
-  teams,
   type User
 } from '@/lib/db/schema';
 import { LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { getUserWithTeam } from '@/lib/db/queries';
 import { makeActivityRepository } from '@/lib/db/repositories/activity';
+import { makeTeamRepository } from '@/lib/db/repositories/team';
 import { Db, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, translations } from './action-support';
 
@@ -33,12 +31,7 @@ async function hasLeaderRole(tx: DbTransaction, personId: number) {
 
 /** Locks the caller's membership row and returns it only if the caller is a Leader. */
 async function lockLeaderMembership(tx: DbTransaction, user: User, teamId: number) {
-  const [membership] = await tx
-    .select()
-    .from(teamMembers)
-    .where(and(eq(teamMembers.peopleRolesId, user.id), eq(teamMembers.teamId, teamId)))
-    .limit(1)
-    .for('update');
+  const membership = await makeTeamRepository(tx).lockMembership(user.id, teamId);
   return membership && await hasLeaderRole(tx, user.personId) ? membership : undefined;
 }
 
@@ -47,10 +40,7 @@ async function removeMember(tx: DbTransaction, user: User, teamId: number, membe
   if (!membership) return 'ownerRequired' as const;
   if (membership.id === memberId) return 'cannotRemoveSelf' as const;
 
-  const [removed] = await tx
-    .delete(teamMembers)
-    .where(and(eq(teamMembers.id, memberId), eq(teamMembers.teamId, teamId)))
-    .returning({ id: teamMembers.id });
+  const removed = await makeTeamRepository(tx).removeMember(memberId, teamId);
   if (!removed) return 'memberNotFound' as const;
 
   await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.REMOVE_TEAM_MEMBER);
@@ -80,17 +70,10 @@ async function createInvitation(tx: DbTransaction, user: User, teamId: number, e
   if (!await lockLeaderMembership(tx, user, teamId)) return 'inviteOwnerRequired' as const;
 
   // Serialize invitation checks for the team, including requests by different owners.
-  const [team] = await tx.select().from(teams).where(eq(teams.id, teamId)).limit(1).for('update');
+  const team = await makeTeamRepository(tx).lockById(teamId);
   if (!team) throw new Error('Team not found');
 
-  const existingMember = await tx
-    .select()
-    .from(people)
-    .innerJoin(peopleRoles, eq(peopleRoles.peopleId, people.id))
-    .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
-    .where(and(eq(people.email, email), eq(teamMembers.teamId, teamId)))
-    .limit(1);
-  if (existingMember.length > 0) return 'alreadyMember' as const;
+  if (await makeTeamRepository(tx).hasMemberWithEmail(teamId, email)) return 'alreadyMember' as const;
 
   const existingInvitation = await tx
     .select()

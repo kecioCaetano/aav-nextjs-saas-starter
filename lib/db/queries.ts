@@ -1,10 +1,11 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { Effect } from 'effect';
 import { db } from './drizzle';
-import { peopleRoles, people, roles, teamMembers, teams } from './schema';
+import { peopleRoles, people, roles, teamMembers } from './schema';
+import type { TeamSubscription } from './repositories';
 import type { PublicUser, User } from './schema';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
-import { AuthLive, DbLive } from '@/lib/effect/auth-layers';
+import { AuthLive, RepositoriesLive } from '@/lib/effect/auth-layers';
 import { UnauthenticatedError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { Db, Repositories, SessionStore } from '@/lib/effect/services';
@@ -73,48 +74,26 @@ export async function getPublicUser(): Promise<PublicUser | null> {
 
 export const getTeamByStripeCustomerIdEffect = (customerId: string) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    const result = yield* database.use((d) =>
-      d
-        .select()
-        .from(teams)
-        .where(eq(teams.stripeCustomerId, customerId))
-        .limit(1)
-    );
-
-    return result.length > 0 ? result[0] : null;
+    const repositories = yield* Repositories;
+    const found = yield* repositories.use(({ team }) => team.findByStripeCustomerId(customerId));
+    return found ?? null;
   });
 
 export async function getTeamByStripeCustomerId(customerId: string) {
-  return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(DbLive)));
+  return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(RepositoriesLive)));
 }
 
-type SubscriptionData = {
-  stripeSubscriptionId: string | null;
-  stripeProductId: string | null;
-  planName: string | null;
-  subscriptionStatus: string;
-};
-
-export const updateTeamSubscriptionEffect = (teamId: number, subscriptionData: SubscriptionData) =>
+export const updateTeamSubscriptionEffect = (teamId: number, subscription: TeamSubscription) =>
   Effect.gen(function* () {
-    const database = yield* Db;
-    yield* database.use((d) =>
-      d
-        .update(teams)
-        .set({
-          ...subscriptionData,
-          updatedAt: new Date()
-        })
-        .where(eq(teams.id, teamId))
-    );
+    const repositories = yield* Repositories;
+    yield* repositories.use(({ team }) => team.updateSubscription(teamId, subscription));
   });
 
 export async function updateTeamSubscription(
   teamId: number,
-  subscriptionData: SubscriptionData
+  subscriptionData: TeamSubscription
 ) {
-  await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(DbLive)));
+  await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(RepositoriesLive)));
 }
 
 export async function getUserWithTeam(userId: number) {
@@ -153,27 +132,11 @@ export const getTeamForUserEffect = Effect.gen(function* () {
     return null;
   }
 
-  const database = yield* Db;
-  const result = yield* database.use((d) =>
-    d.query.teamMembers.findFirst({
-      where: eq(teamMembers.peopleRolesId, user.id),
-      with: {
-        team: {
-          with: {
-            teamMembers: {
-              with: {
-                user: {
-                  with: { person: { columns: { name: true, email: true } } }
-                }
-              }
-            }
-          }
-        }
-      }
-    })
-  );
+  const repositories = yield* Repositories;
+  const result = yield* repositories.use(({ team }) => team.findForMember(user.id));
 
   if (!result?.team) return null;
+  const database = yield* Db;
   const [leader] = yield* database.use((d) =>
     d
       .select({ id: peopleRoles.id })

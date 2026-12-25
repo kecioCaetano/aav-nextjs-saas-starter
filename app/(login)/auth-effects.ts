@@ -25,6 +25,7 @@ import { setSession } from '@/lib/auth/session';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
 import { makeActivityRepository } from '@/lib/db/repositories/activity';
+import { makeTeamRepository } from '@/lib/db/repositories/team';
 import { Db, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, logActivityEffect, translations } from './action-support';
 
@@ -249,11 +250,7 @@ async function createAccountUser(tx: DbTransaction, email: string, passwordHash:
 }
 
 async function joinInvitedTeam(tx: DbTransaction, invitation: Invitation, user: User): Promise<Team> {
-  const [team] = await tx
-    .select()
-    .from(teams)
-    .where(eq(teams.id, invitation.teamId))
-    .limit(1);
+  const team = await makeTeamRepository(tx).findById(invitation.teamId);
   if (!team) throw new Error('Invited team not found');
   await logActivity(makeActivityRepository(tx), team.id, user.id, ActivityType.ACCEPT_INVITATION);
   return team;
@@ -268,10 +265,7 @@ async function createLeaderTeam(tx: DbTransaction, user: User): Promise<Team> {
     peopleId: user.personId,
     rolesId: LEADER_ROLE_ID
   });
-  const [team] = await tx
-    .insert(teams)
-    .values({ name: `${user.email}'s Team` })
-    .returning();
+  const team = await makeTeamRepository(tx).create(`${user.email}'s Team`);
   if (!team) throw new Error('Failed to create team');
   await logActivity(makeActivityRepository(tx), team.id, user.id, ActivityType.CREATE_TEAM);
   return team;
@@ -302,10 +296,7 @@ async function createAccountFromVerification(
     ? await joinInvitedTeam(tx, invitation, createdUser)
     : await createLeaderTeam(tx, createdUser);
 
-  await tx.insert(teamMembers).values({
-    peopleRolesId: createdUser.id,
-    teamId: createdTeam.id
-  });
+  await makeTeamRepository(tx).addMember(createdUser.id, createdTeam.id);
   await logActivity(makeActivityRepository(tx), createdTeam.id, createdUser.id, ActivityType.SIGN_UP);
   return { createdUser, createdTeam, priceId };
 }

@@ -1,6 +1,8 @@
-import { eq } from 'drizzle-orm';
-import { db } from '@/lib/db/drizzle';
-import { teams, teamMembers } from '@/lib/db/schema';
+import { Effect } from 'effect';
+import { RepositoriesLive } from '@/lib/effect/auth-layers';
+import { TeamNotFoundError } from '@/lib/effect/errors';
+import { runOrThrow } from '@/lib/effect/run';
+import { Repositories } from '@/lib/effect/services';
 import { setSession } from '@/lib/auth/session';
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/payments/stripe';
@@ -51,34 +53,27 @@ async function retrieveCheckoutDetails(sessionId: string) {
   };
 }
 
-async function saveTeamSubscription(
+const saveTeamSubscriptionEffect = (
   userId: number,
   details: Awaited<ReturnType<typeof retrieveCheckoutDetails>>
-) {
-  const userTeam = await db
-    .select({
-      teamId: teamMembers.teamId,
-    })
-    .from(teamMembers)
-    .where(eq(teamMembers.peopleRolesId, userId))
-    .limit(1);
+) =>
+  Effect.gen(function* () {
+    const repositories = yield* Repositories;
+    const membership = yield* repositories.use(({ team }) => team.findMembership(userId));
+    if (!membership) {
+      return yield* new TeamNotFoundError({ message: 'User is not associated with any team.' });
+    }
 
-  if (userTeam.length === 0) {
-    throw new Error('User is not associated with any team.');
-  }
-
-  await db
-    .update(teams)
-    .set({
-      stripeCustomerId: details.customerId,
-      stripeSubscriptionId: details.subscriptionId,
-      stripeProductId: details.productId,
-      planName: details.planName,
-      subscriptionStatus: details.subscriptionStatus,
-      updatedAt: new Date(),
-    })
-    .where(eq(teams.id, userTeam[0].teamId));
-}
+    yield* repositories.use(({ team }) =>
+      team.updateSubscription(membership.teamId, {
+        stripeCustomerId: details.customerId,
+        stripeSubscriptionId: details.subscriptionId,
+        stripeProductId: details.productId,
+        planName: details.planName,
+        subscriptionStatus: details.subscriptionStatus
+      })
+    );
+  });
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -97,7 +92,9 @@ export async function GET(request: NextRequest) {
       throw new Error('Checkout session does not match the authenticated person role.');
     }
 
-    await saveTeamSubscription(user.id, details);
+    await runOrThrow(
+      saveTeamSubscriptionEffect(user.id, details).pipe(Effect.provide(RepositoriesLive))
+    );
 
     await setSession(user);
     return NextResponse.redirect(new URL('/dashboard', request.url));

@@ -1,9 +1,10 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { Effect } from 'effect';
-import { ActivityType, people, teamMembers, type User } from '@/lib/db/schema';
+import { ActivityType, people, type User } from '@/lib/db/schema';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { getUserWithTeam } from '@/lib/db/queries';
 import { makeActivityRepository } from '@/lib/db/repositories/activity';
+import { makeTeamRepository } from '@/lib/db/repositories/team';
 import { Db, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, logActivityEffect, translations } from './action-support';
 
@@ -58,9 +59,7 @@ async function softDeleteAccount(tx: DbTransaction, user: User, teamId: number |
     .where(eq(people.id, user.personId));
 
   if (teamId) {
-    await tx
-      .delete(teamMembers)
-      .where(and(eq(teamMembers.peopleRolesId, user.id), eq(teamMembers.teamId, teamId)));
+    await makeTeamRepository(tx).removeMemberByPersonRole(user.id, teamId);
   }
 }
 
