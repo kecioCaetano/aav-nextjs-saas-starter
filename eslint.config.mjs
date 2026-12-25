@@ -5,6 +5,52 @@ import { fileURLToPath } from 'node:url';
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
+const sources = '**/*.{ts,tsx,js,jsx,mjs,cjs}';
+// The data layer itself, and tests, which mock or inspect it.
+const dataLayer = ['lib/db/**', 'lib/effect/**', 'tests/**'];
+
+const queryMessage = 'Query through the Repositories service (lib/db/repositories).';
+const extension = '(\\.[cm]?[jt]s)?';
+const modules = {
+  orm: '^drizzle-orm(/.*)?$',
+  client: '(^|/)db/drizzle' + extension + '$',
+  repositories: '(^|/)db/repositories(/.*)?$',
+  schema: '(^|/)db/schema(/.*)?$'
+};
+
+const restrictedImports = [
+  { regex: modules.orm, message: queryMessage },
+  { regex: modules.client, message: queryMessage },
+  {
+    regex: modules.repositories,
+    allowTypeImports: true,
+    message: 'Use the Repositories service; only types may be imported from here.'
+  },
+  {
+    regex: modules.schema,
+    allowTypeImports: true,
+    allowImportNames: ['ActivityType'],
+    message: 'Import schema types with "import type"; tables belong to the repositories.'
+  }
+];
+
+// no-restricted-imports does not see import() or require().
+const restrictedDynamicImports = Object.values(modules).flatMap((pattern) => {
+  const source = '/' + pattern.replaceAll('/', '\\u002F') + '/';
+  return [
+    'ImportExpression > Literal[value=' + source + ']',
+    'ImportExpression > TemplateLiteral > TemplateElement[value.raw=' + source + ']',
+    'CallExpression[callee.name="require"] > Literal[value=' + source + ']'
+  ].map((selector) => ({ selector, message: queryMessage }));
+});
+
+const envelopeMessage = 'Return JSON through apiSuccess, apiError or apiRoute (lib/api/response).';
+const rawResponses = [
+  'CallExpression[callee.property.name="json"][callee.object.name=/^(Next)?Response$/]',
+  // Any constructed body, however it was serialized; bodiless responses are fine.
+  'NewExpression[callee.name=/^(Next)?Response$/][arguments.length>0]:not([arguments.0.raw="null"])'
+].map((selector) => ({ selector, message: envelopeMessage }));
+
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -28,42 +74,19 @@ const config = [
   },
   {
     // .claude/rules/common/patterns.md: business logic reaches data through the repositories.
-    files: ['app/**', 'components/**', 'src/**', 'lib/**'],
-    ignores: ['lib/db/**', 'lib/effect/**'],
+    files: [sources],
+    ignores: dataLayer,
     rules: {
-      '@typescript-eslint/no-restricted-imports': ['error', {
-        patterns: [
-          {
-            group: ['drizzle-orm', 'drizzle-orm/*'],
-            message: 'Query through the Repositories service (lib/db/repositories).'
-          },
-          {
-            regex: '(^|/)db/drizzle$',
-            message: 'Query through the Repositories service (lib/db/repositories).'
-          },
-          {
-            regex: '(^|/)db/repositories(/.*)?$',
-            allowTypeImports: true,
-            message: 'Use the Repositories service; only types may be imported from here.'
-          },
-          {
-            regex: '(^|/)db/schema(/.*)?$',
-            allowTypeImports: true,
-            allowImportNames: ['ActivityType'],
-            message: 'Import schema types with "import type"; tables belong to the repositories.'
-          }
-        ]
-      }]
+      '@typescript-eslint/no-restricted-imports': ['error', { patterns: restrictedImports }],
+      'no-restricted-syntax': ['error', ...restrictedDynamicImports]
     }
   },
   {
-    // .claude/rules/common/patterns.md: every JSON response uses the ApiResponse envelope.
-    files: ['app/api/**/route.ts'],
+    // Every JSON response uses the ApiResponse envelope. A later block replaces a rule's
+    // options, so the dynamic import selectors are repeated here.
+    files: ['app/api/**/' + sources.slice(3), 'app/**/route.{ts,tsx,js,jsx,mjs}'],
     rules: {
-      'no-restricted-syntax': ['error', {
-        selector: 'CallExpression[callee.property.name="json"][callee.object.name=/^(Next)?Response$/]',
-        message: 'Return JSON through apiSuccess, apiError or apiRoute (lib/api/response).'
-      }]
+      'no-restricted-syntax': ['error', ...restrictedDynamicImports, ...rawResponses]
     }
   },
   {

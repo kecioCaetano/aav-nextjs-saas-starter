@@ -61,3 +61,46 @@ describe('API routes answer with the envelope', () => {
     expect(await envelope(code)).toHaveLength(0);
   }, 30_000);
 });
+
+describe('lint bypasses stay closed', () => {
+  const syntax = (code, filePath) => violations(code, filePath, 'no-restricted-syntax');
+
+  it('covers files outside the source folders', async () => {
+    const code = "import { db } from './lib/db/drizzle';";
+    expect(await dataAccess(code, 'proxy.ts')).not.toHaveLength(0);
+  }, 30_000);
+
+  it('covers imports written with a file extension', async () => {
+    expect(await dataAccess("import { db } from '@/lib/db/drizzle.ts';")).not.toHaveLength(0);
+  }, 30_000);
+
+  it.each([
+    "export const load = () => import('@/lib/db/drizzle');",
+    'export const load = () => import(`@/lib/db/repositories`);',
+    "export const orm = require('drizzle-orm');",
+    "export const load = () => import('../lib/db/schema');"
+  ])('rejects %s', async (code) => {
+    expect(await syntax(code, 'app/example.ts')).not.toHaveLength(0);
+    expect(await syntax(code, 'app/api/example/route.ts')).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows other dynamic imports', async () => {
+    const code = "export const load = () => import('@/lib/db/queries');";
+    expect(await syntax(code, 'app/example.ts')).toHaveLength(0);
+  }, 30_000);
+
+  it.each([
+    ['app/api/example/route.ts', 'export const GET = () => new Response(JSON.stringify({ id: 1 }));'],
+    ['app/api/example/route.ts', 'export const GET = (body) => new NextResponse(body);'],
+    ['app/api/example/route.js', 'export const GET = () => Response.json({ id: 1 });'],
+    ['app/api/example/helpers.ts', 'export const reply = () => Response.json({ id: 1 });'],
+    ['app/feed/route.ts', 'export const GET = () => Response.json({ id: 1 });']
+  ])('rejects a raw response in %s: %s', async (filePath, code) => {
+    expect(await syntax(code, filePath)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows a response without a body', async () => {
+    const code = 'export const DELETE = () => new Response(null, { status: 204 });';
+    expect(await syntax(code, 'app/api/example/route.ts')).toHaveLength(0);
+  }, 30_000);
+});
