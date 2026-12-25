@@ -1,11 +1,9 @@
-import { eq, sql } from 'drizzle-orm';
 import { Effect } from 'effect';
-import { ActivityType, people, type User } from '@/lib/db/schema';
+import { ActivityType, type User } from '@/lib/db/schema';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { getUserWithTeam } from '@/lib/db/queries';
-import { makeActivityRepository } from '@/lib/db/repositories/activity';
-import { makeTeamRepository } from '@/lib/db/repositories/team';
-import { Db, type DbTransaction } from '@/lib/effect/services';
+import type { RepositorySet } from '@/lib/db/repositories';
+import { Repositories } from '@/lib/effect/services';
 import { logActivity, logActivityEffect, translations } from './action-support';
 
 export const updatePasswordEffect = (
@@ -15,7 +13,7 @@ export const updatePasswordEffect = (
   Effect.gen(function* () {
     const { currentPassword, newPassword, confirmPassword } = data;
     const t = yield* translations;
-    const database = yield* Db;
+    const repositories = yield* Repositories;
 
     const isPasswordValid = yield* Effect.promise(() =>
       comparePasswords(currentPassword, user.passwordHash)
@@ -35,38 +33,30 @@ export const updatePasswordEffect = (
     const userWithTeam = yield* Effect.promise(() => getUserWithTeam(user.id));
 
     yield* Effect.all([
-      database.use((d) =>
-        d
-          .update(people)
-          .set({ passwordHash: newPasswordHash })
-          .where(eq(people.id, user.personId))
-      ),
+      repositories.use(({ account }) => account.updatePassword(user.personId, newPasswordHash)),
       logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD)
     ]);
 
     return { success: t('passwordUpdated') };
   });
 
-async function softDeleteAccount(tx: DbTransaction, user: User, teamId: number | null | undefined) {
-  await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.DELETE_ACCOUNT);
-
-  await tx
-    .update(people)
-    .set({
-      deletedAt: sql`CURRENT_TIMESTAMP`,
-      email: sql`CONCAT(email, '-', id, '-deleted')` // Ensure email uniqueness
-    })
-    .where(eq(people.id, user.personId));
+async function softDeleteAccount(
+  { account, activity, team }: RepositorySet,
+  user: User,
+  teamId: number | null | undefined
+) {
+  await logActivity(activity, teamId, user.id, ActivityType.DELETE_ACCOUNT);
+  await account.softDelete(user.personId);
 
   if (teamId) {
-    await makeTeamRepository(tx).removeMemberByPersonRole(user.id, teamId);
+    await team.removeMemberByPersonRole(user.id, teamId);
   }
 }
 
 export const deleteAccountEffect = (user: User, password: string) =>
   Effect.gen(function* () {
     const t = yield* translations;
-    const database = yield* Db;
+    const repositories = yield* Repositories;
 
     const isPasswordValid = yield* Effect.promise(() =>
       comparePasswords(password, user.passwordHash)
@@ -76,7 +66,7 @@ export const deleteAccountEffect = (user: User, password: string) =>
     }
 
     const userWithTeam = yield* Effect.promise(() => getUserWithTeam(user.id));
-    yield* database.transaction((tx) => softDeleteAccount(tx, user, userWithTeam?.teamId));
+    yield* repositories.transaction((scoped) => softDeleteAccount(scoped, user, userWithTeam?.teamId));
 
     return { deleted: true as const };
   });
@@ -85,16 +75,12 @@ export const updateAccountEffect = (user: User, data: { name: string; email: str
   Effect.gen(function* () {
     const { name, email } = data;
     const t = yield* translations;
-    const database = yield* Db;
+    const repositories = yield* Repositories;
     const userWithTeam = yield* Effect.promise(() => getUserWithTeam(user.id));
 
-    yield* database.transaction(async (tx) => {
-      await tx.update(people).set({
-        name,
-        email,
-        emailVerifiedAt: sql`case when ${people.email} = ${email} then ${people.emailVerifiedAt} else null end`
-      }).where(eq(people.id, user.personId));
-      await logActivity(makeActivityRepository(tx), userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT);
+    yield* repositories.transaction(async ({ account, activity }) => {
+      await account.updateProfile(user.personId, { name, email });
+      await logActivity(activity, userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT);
     });
 
     return { name, success: t('accountUpdated') };

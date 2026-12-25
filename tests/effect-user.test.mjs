@@ -6,7 +6,7 @@ vi.mock('@/lib/db/drizzle', () => ({ db: {} }));
 
 import { getUserEffect } from '../lib/db/queries';
 import { DbError, InvalidSessionError } from '../lib/effect/errors';
-import { Db, SessionStore } from '../lib/effect/services';
+import { Repositories, SessionStore } from '../lib/effect/services';
 
 const session = { identity: 'people-role', user: { id: 5 }, expires: '2099-01-01T00:00:00.000Z' };
 
@@ -16,7 +16,7 @@ const layers = ({ token = 'tok', verify, rows = [] } = {}) =>
       readToken: Effect.succeed(token),
       verify: verify ?? (() => Effect.succeed(session))
     }),
-    Layer.succeed(Db, { use: () => Effect.succeed(rows) })
+    Layer.succeed(Repositories, { use: () => Effect.succeed(rows[0]) })
   );
 
 const run = (provided) => Effect.runPromise(getUserEffect.pipe(Effect.provide(provided)));
@@ -42,7 +42,7 @@ describe('getUserEffect with test layers', () => {
 
     const brokenDb = Layer.mergeAll(
       Layer.succeed(SessionStore, { readToken: Effect.succeed('tok'), verify: () => Effect.succeed(session) }),
-      Layer.succeed(Db, { use: () => Effect.fail(new DbError({ message: 'down' })) })
+      Layer.succeed(Repositories, { use: () => Effect.fail(new DbError({ message: 'down' })) })
     );
     const exit2 = await Effect.runPromise(getUserEffect.pipe(Effect.flip, Effect.provide(brokenDb)));
     expect(exit2._tag).toBe('DbError');

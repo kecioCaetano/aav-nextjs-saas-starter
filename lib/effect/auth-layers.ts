@@ -4,23 +4,13 @@ import { verifyToken } from '@/lib/auth/session';
 import { db } from '@/lib/db/drizzle';
 import { makeRepositories } from '@/lib/db/repositories';
 import { DbError, InvalidSessionError } from './errors';
-import { Db, Repositories, SessionStore } from './services';
+import { Repositories, SessionStore } from './services';
 
 const messageOf = (cause: unknown, fallback: string) =>
   cause instanceof Error ? cause.message : fallback;
 
 const toDbError = (cause: unknown) =>
   new DbError({ message: messageOf(cause, 'Database error'), cause });
-
-export const DbLive = Layer.succeed(
-  Db,
-  Db.of({
-    use: (f) =>
-      Effect.tryPromise({ try: () => Promise.resolve(f(db)), catch: toDbError }),
-    transaction: (f) =>
-      Effect.tryPromise({ try: () => db.transaction((tx) => f(tx)), catch: toDbError })
-  })
-);
 
 export const RepositoriesLive = Layer.succeed(
   Repositories,
@@ -50,4 +40,4 @@ export const SessionStoreLive = Layer.succeed(
   })
 );
 
-export const AuthLive = Layer.mergeAll(DbLive, RepositoriesLive, SessionStoreLive);
+export const AuthLive = Layer.mergeAll(RepositoriesLive, SessionStoreLive);
