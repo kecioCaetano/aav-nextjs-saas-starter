@@ -2,8 +2,9 @@ import { Effect, Layer } from 'effect';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth/session';
 import { db } from '@/lib/db/drizzle';
+import { makeRepositories } from '@/lib/db/repositories';
 import { DbError, InvalidSessionError } from './errors';
-import { Db, SessionStore } from './services';
+import { Db, Repositories, SessionStore } from './services';
 
 const messageOf = (cause: unknown, fallback: string) =>
   cause instanceof Error ? cause.message : fallback;
@@ -18,6 +19,19 @@ export const DbLive = Layer.succeed(
       Effect.tryPromise({ try: () => Promise.resolve(f(db)), catch: toDbError }),
     transaction: (f) =>
       Effect.tryPromise({ try: () => db.transaction((tx) => f(tx)), catch: toDbError })
+  })
+);
+
+export const RepositoriesLive = Layer.succeed(
+  Repositories,
+  Repositories.of({
+    use: (f) =>
+      Effect.tryPromise({ try: () => Promise.resolve(f(makeRepositories(db))), catch: toDbError }),
+    transaction: (f) =>
+      Effect.tryPromise({
+        try: () => db.transaction((tx) => f(makeRepositories(tx))),
+        catch: toDbError
+      })
   })
 );
 
@@ -36,4 +50,4 @@ export const SessionStoreLive = Layer.succeed(
   })
 );
 
-export const AuthLive = Layer.mergeAll(DbLive, SessionStoreLive);
+export const AuthLive = Layer.mergeAll(DbLive, RepositoriesLive, SessionStoreLive);

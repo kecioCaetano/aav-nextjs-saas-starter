@@ -12,6 +12,7 @@ import {
 } from '@/lib/db/schema';
 import { LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { getUserWithTeam } from '@/lib/db/queries';
+import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { Db, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, translations } from './action-support';
 
@@ -52,7 +53,7 @@ async function removeMember(tx: DbTransaction, user: User, teamId: number, membe
     .returning({ id: teamMembers.id });
   if (!removed) return 'memberNotFound' as const;
 
-  await logActivity(teamId, user.id, ActivityType.REMOVE_TEAM_MEMBER, undefined, tx);
+  await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.REMOVE_TEAM_MEMBER);
   return 'memberRemoved' as const;
 }
 
@@ -111,7 +112,7 @@ async function createInvitation(tx: DbTransaction, user: User, teamId: number, e
     status: 'pending'
   });
 
-  await logActivity(teamId, user.id, ActivityType.INVITE_TEAM_MEMBER, undefined, tx);
+  await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.INVITE_TEAM_MEMBER);
   return 'invitationSent' as const;
 }
 

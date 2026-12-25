@@ -1,13 +1,13 @@
-import { desc, and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { Effect } from 'effect';
 import { db } from './drizzle';
-import { activityLogs, peopleRoles, people, roles, teamMembers, teams } from './schema';
+import { peopleRoles, people, roles, teamMembers, teams } from './schema';
 import type { PublicUser, User } from './schema';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { AuthLive, DbLive } from '@/lib/effect/auth-layers';
 import { UnauthenticatedError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
-import { Db, SessionStore } from '@/lib/effect/services';
+import { Db, Repositories, SessionStore } from '@/lib/effect/services';
 
 const ACTIVITY_LOG_LIMIT = 10;
 
@@ -137,22 +137,9 @@ const getActivityLogsEffect = Effect.gen(function* () {
     return yield* new UnauthenticatedError({ message: 'User not authenticated' });
   }
 
-  const database = yield* Db;
-  return yield* database.use((d) =>
-    d
-      .select({
-        id: activityLogs.id,
-        action: activityLogs.action,
-        timestamp: activityLogs.timestamp,
-        ipAddress: activityLogs.ipAddress,
-        userName: people.name
-      })
-      .from(activityLogs)
-      .leftJoin(peopleRoles, eq(activityLogs.peopleRolesId, peopleRoles.id))
-      .leftJoin(people, eq(peopleRoles.peopleId, people.id))
-      .where(eq(activityLogs.peopleRolesId, user.id))
-      .orderBy(desc(activityLogs.timestamp))
-      .limit(ACTIVITY_LOG_LIMIT)
+  const repositories = yield* Repositories;
+  return yield* repositories.use(({ activity }) =>
+    activity.findRecentByPersonRole(user.id, ACTIVITY_LOG_LIMIT)
   );
 });
 

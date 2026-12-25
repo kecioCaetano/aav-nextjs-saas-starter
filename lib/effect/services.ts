@@ -1,6 +1,7 @@
 import { Context, Effect } from 'effect';
 import type Stripe from 'stripe';
 import type { db } from '@/lib/db/drizzle';
+import type { RepositorySet } from '@/lib/db/repositories';
 import type { SessionData } from '@/lib/auth/session';
 import type { DbError, EmailError, InvalidSessionError, StripeError } from './errors';
 
@@ -27,6 +28,16 @@ export class Db extends Context.Service<
     readonly transaction: <A>(f: (tx: DbTransaction) => Promise<A>) => Effect.Effect<A, DbError>;
   }
 >()('aav/effect/Db') {}
+
+export class Repositories extends Context.Service<
+  Repositories,
+  {
+    /** Runs a repository call; driver failures become `DbError` (original error in `cause`). */
+    readonly use: <A>(f: (repositories: RepositorySet) => PromiseLike<A>) => Effect.Effect<A, DbError>;
+    /** Runs `f` in a transaction; it commits on resolve and rolls back on throw. */
+    readonly transaction: <A>(f: (repositories: RepositorySet) => Promise<A>) => Effect.Effect<A, DbError>;
+  }
+>()('aav/effect/Repositories') {}
 
 export class SessionStore extends Context.Service<
   SessionStore,

@@ -3,8 +3,9 @@ import { Effect } from 'effect';
 import { ActivityType, people, teamMembers, type User } from '@/lib/db/schema';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { getUserWithTeam } from '@/lib/db/queries';
+import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { Db, type DbTransaction } from '@/lib/effect/services';
-import { logActivity, translations } from './action-support';
+import { logActivity, logActivityEffect, translations } from './action-support';
 
 export const updatePasswordEffect = (
   user: User,
@@ -39,16 +40,14 @@ export const updatePasswordEffect = (
           .set({ passwordHash: newPasswordHash })
           .where(eq(people.id, user.personId))
       ),
-      Effect.promise(() =>
-        logActivity(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD)
-      )
+      logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD)
     ]);
 
     return { success: t('passwordUpdated') };
   });
 
 async function softDeleteAccount(tx: DbTransaction, user: User, teamId: number | null | undefined) {
-  await logActivity(teamId, user.id, ActivityType.DELETE_ACCOUNT, undefined, tx);
+  await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.DELETE_ACCOUNT);
 
   await tx
     .update(people)
@@ -96,7 +95,7 @@ export const updateAccountEffect = (user: User, data: { name: string; email: str
         email,
         emailVerifiedAt: sql`case when ${people.email} = ${email} then ${people.emailVerifiedAt} else null end`
       }).where(eq(people.id, user.personId));
-      await logActivity(userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT, undefined, tx);
+      await logActivity(makeActivityRepository(tx), userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT);
     });
 
     return { name, success: t('accountUpdated') };

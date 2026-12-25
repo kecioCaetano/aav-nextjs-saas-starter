@@ -24,8 +24,9 @@ import {
 import { setSession } from '@/lib/auth/session';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
+import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { Db, type DbTransaction } from '@/lib/effect/services';
-import { logActivity, translations } from './action-support';
+import { logActivity, logActivityEffect, translations } from './action-support';
 
 class SignupUserAlreadyExists extends Error {}
 
@@ -77,11 +78,12 @@ export const signInEffect = ({ email, password }: { email: string; password: str
       : false;
     if (!isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
 
-    yield* Effect.promise(() =>
-      Promise.all([
-        setSession(foundUser),
-        logActivity(foundTeam?.id, foundUser.id, ActivityType.SIGN_IN)
-      ])
+    yield* Effect.all(
+      [
+        Effect.promise(async () => setSession(foundUser)),
+        logActivityEffect(foundTeam?.id, foundUser.id, ActivityType.SIGN_IN)
+      ],
+      { concurrency: 'unbounded' }
     );
 
     return { signedInTeam: foundTeam };
@@ -253,7 +255,7 @@ async function joinInvitedTeam(tx: DbTransaction, invitation: Invitation, user: 
     .where(eq(teams.id, invitation.teamId))
     .limit(1);
   if (!team) throw new Error('Invited team not found');
-  await logActivity(team.id, user.id, ActivityType.ACCEPT_INVITATION, undefined, tx);
+  await logActivity(makeActivityRepository(tx), team.id, user.id, ActivityType.ACCEPT_INVITATION);
   return team;
 }
 
@@ -271,7 +273,7 @@ async function createLeaderTeam(tx: DbTransaction, user: User): Promise<Team> {
     .values({ name: `${user.email}'s Team` })
     .returning();
   if (!team) throw new Error('Failed to create team');
-  await logActivity(team.id, user.id, ActivityType.CREATE_TEAM, undefined, tx);
+  await logActivity(makeActivityRepository(tx), team.id, user.id, ActivityType.CREATE_TEAM);
   return team;
 }
 
@@ -304,7 +306,7 @@ async function createAccountFromVerification(
     peopleRolesId: createdUser.id,
     teamId: createdTeam.id
   });
-  await logActivity(createdTeam.id, createdUser.id, ActivityType.SIGN_UP, undefined, tx);
+  await logActivity(makeActivityRepository(tx), createdTeam.id, createdUser.id, ActivityType.SIGN_UP);
   return { createdUser, createdTeam, priceId };
 }
 
