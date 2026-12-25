@@ -27,6 +27,36 @@ const config = [
     }
   },
   {
+    // .claude/rules/common/patterns.md: business logic reaches data through the repositories.
+    files: ['app/**', 'components/**', 'src/**', 'lib/**'],
+    ignores: ['lib/db/**', 'lib/effect/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [
+          {
+            group: ['drizzle-orm', 'drizzle-orm/*'],
+            message: 'Query through the Repositories service (lib/db/repositories).'
+          },
+          {
+            regex: '(^|/)db/drizzle$',
+            message: 'Query through the Repositories service (lib/db/repositories).'
+          },
+          {
+            regex: '(^|/)db/repositories(/.*)?$',
+            allowTypeImports: true,
+            message: 'Use the Repositories service; only types may be imported from here.'
+          },
+          {
+            regex: '(^|/)db/schema(/.*)?$',
+            allowTypeImports: true,
+            allowImportNames: ['ActivityType'],
+            message: 'Import schema types with "import type"; tables belong to the repositories.'
+          }
+        ]
+      }]
+    }
+  },
+  {
     // Tests may exceed size limits; the pgView builders are declarative SQL views.
     files: ['tests/**', 'lib/db/schema/quotes-orders.ts'],
     rules: { 'max-lines-per-function': 'off' }
