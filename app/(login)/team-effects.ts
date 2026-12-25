@@ -2,7 +2,6 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { Effect } from 'effect';
 import {
   ActivityType,
-  invitations,
   peopleRoles,
   roles,
   type User
@@ -11,6 +10,7 @@ import { LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { getUserWithTeam } from '@/lib/db/queries';
 import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { makeTeamRepository } from '@/lib/db/repositories/team';
+import { makeInvitationRepository } from '@/lib/db/repositories/invitation';
 import { Db, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, translations } from './action-support';
 
@@ -75,25 +75,10 @@ async function createInvitation(tx: DbTransaction, user: User, teamId: number, e
 
   if (await makeTeamRepository(tx).hasMemberWithEmail(teamId, email)) return 'alreadyMember' as const;
 
-  const existingInvitation = await tx
-    .select()
-    .from(invitations)
-    .where(
-      and(
-        eq(invitations.email, email),
-        eq(invitations.teamId, teamId),
-        eq(invitations.status, 'pending')
-      )
-    )
-    .limit(1);
-  if (existingInvitation.length > 0) return 'invitationExists' as const;
+  const invitation = makeInvitationRepository(tx);
+  if (await invitation.findPending(teamId, email)) return 'invitationExists' as const;
 
-  await tx.insert(invitations).values({
-    teamId,
-    email,
-    invitedBy: user.id,
-    status: 'pending'
-  });
+  await invitation.create({ teamId, email, invitedBy: user.id, status: 'pending' });
 
   await logActivity(makeActivityRepository(tx), teamId, user.id, ActivityType.INVITE_TEAM_MEMBER);
   return 'invitationSent' as const;

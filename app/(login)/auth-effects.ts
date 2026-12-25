@@ -3,7 +3,6 @@ import { Effect } from 'effect';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   ActivityType,
-  invitations,
   people,
   peopleRoles,
   roles,
@@ -27,6 +26,7 @@ import { makeActivityRepository } from '@/lib/db/repositories/activity';
 import { makeTeamRepository } from '@/lib/db/repositories/team';
 import type { NewSignupVerification } from '@/lib/db/repositories';
 import { makeSignupVerificationRepository } from '@/lib/db/repositories/signup-verification';
+import { makeInvitationRepository } from '@/lib/db/repositories/invitation';
 import { Db, Repositories, type DbTransaction } from '@/lib/effect/services';
 import { logActivity, logActivityEffect, translations } from './action-support';
 
@@ -202,21 +202,6 @@ async function assertAccountRoleExists(tx: DbTransaction) {
   if (!accountRole) throw new Error('Account role not found or deleted');
 }
 
-async function acceptInvitation(tx: DbTransaction, invitationId: number, email: string) {
-  const [invitation] = await tx
-    .update(invitations)
-    .set({ status: 'accepted' })
-    .where(
-      and(
-        eq(invitations.id, invitationId),
-        eq(invitations.email, email),
-        eq(invitations.status, 'pending')
-      )
-    )
-    .returning();
-  return invitation;
-}
-
 async function createAccountUser(tx: DbTransaction, email: string, passwordHash: string): Promise<User> {
   const [person] = await tx
     .insert(people)
@@ -274,7 +259,7 @@ async function createAccountFromVerification(
 
   const invitation = invitationId === null
     ? undefined
-    : await acceptInvitation(tx, invitationId, email);
+    : await makeInvitationRepository(tx).accept(invitationId, email);
   if (invitationId !== null && !invitation) return { invalidInvitation: true as const };
 
   const createdUser = await createAccountUser(tx, email, passwordHash);
