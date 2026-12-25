@@ -1,11 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import LanguageSwitcher from '@/src/components/languageSwitcher';
-import FontScaleSwitcher from '@/src/components/fontScaleSwitcher';
+import LanguageSwitcher from '@/components/preferences/languageSwitcher';
+import FontScaleSwitcher from '@/components/preferences/fontScaleSwitcher';
 
 export function AuthHeader() {
   return (
-    <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] items-center gap-2 sm:gap-4 [&_select]:w-full">
+    <header className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] items-center gap-2 sm:gap-4 [&_select]:w-full">
       <Link href="/" className="min-w-0">
         <Image
           src="/images/proller-logo.svg"
@@ -28,6 +28,6 @@ export function AuthHeader() {
       <div className="min-w-0 break-words">
         <FontScaleSwitcher />
       </div>
-    </div>
+    </header>
   );
 }

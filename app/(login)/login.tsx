@@ -14,7 +14,7 @@ import { useTranslations } from "next-intl";
 import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
 
 const inputClassName =
-  "appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-gray-900 dark:text-foreground focus:outline-none focus:ring-orange-500 focus:border-orange-500 focus:z-10 sm:text-sm";
+  "appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-heading focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm";
 
 function LoginField({
   id,
@@ -25,7 +25,7 @@ function LoginField({
     <div>
       <Label
         htmlFor={id}
-        className="block text-sm font-medium text-gray-700 dark:text-foreground"
+        className="block text-sm font-medium text-label"
       >
         {label}
       </Label>
@@ -41,7 +41,7 @@ function SubmitButton({ pending, mode }: { pending: boolean; mode: "signin" | "s
   return (
     <Button
       type="submit"
-      className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-sm shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+      className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-sm shadow-sm text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
       disabled={pending}
     >
       {pending ? (
@@ -72,10 +72,10 @@ function ModeSwitch({
     <div className="mt-6">
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300 dark:border-border" />
+          <div className="w-full border-t border-field-border" />
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-gray-50 dark:bg-background text-gray-500 dark:text-muted-foreground">
+          <span className="px-2 bg-gray-50 dark:bg-background text-hint">
             {mode === "signin" ? t("newUser") : t("existingUser")}
           </span>
         </div>
@@ -86,7 +86,7 @@ function ModeSwitch({
           href={`${mode === "signin" ? "/sign-up" : "/sign-in"}${
             redirect ? `?redirect=${redirect}` : ""
           }${priceId ? `&priceId=${priceId}` : ""}`}
-          className="w-full flex justify-center py-2 px-4 border border-gray-300 dark:border-border rounded-sm shadow-sm text-sm font-medium text-gray-700 dark:text-foreground bg-white dark:bg-card hover:bg-gray-50 dark:hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+          className="w-full flex justify-center py-2 px-4 border border-field-border rounded-sm shadow-sm text-sm font-medium text-label bg-white dark:bg-card hover:bg-gray-50 dark:hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
         >
           {mode === "signin" ? t("createAccount") : t("existingAccount")}
         </Link>
@@ -99,7 +99,7 @@ function FormMessages({ state }: { state: ActionState }) {
   return (
     <>
       {state?.error && (
-        <div className="text-red-500 text-sm">{state.error}</div>
+        <div className="text-danger text-sm">{state.error}</div>
       )}
       {state?.success && (
         <div className="text-green-600 text-sm" role="status">{state.success}</div>
@@ -172,12 +172,12 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
   );
 
   return (
-    <div className="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-background">
+    <main className="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-background">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <AuthHeader />
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-foreground">
+        <h1 className="mt-6 text-center text-3xl font-extrabold text-heading">
           {mode === "signin" ? t("signInTitle") : t("signUpTitle")}
-        </h2>
+        </h1>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
@@ -190,6 +190,6 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
         />
         <ModeSwitch mode={mode} redirect={redirect} priceId={priceId} />
       </div>
-    </div>
+    </main>
   );
 }

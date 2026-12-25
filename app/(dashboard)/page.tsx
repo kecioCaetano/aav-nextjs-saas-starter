@@ -1,4 +1,4 @@
-import { WelcomeContent } from "@/components/welcome-content";
+import { WelcomeContent } from "@/components/welcome/welcome-content";
 
 export default function HomePage() {
   return (

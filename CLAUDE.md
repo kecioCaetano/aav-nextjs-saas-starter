@@ -91,6 +91,7 @@ pnpm db:seed                               # seeds test@test.com / admin123
 - **Email:** `lib/email/send.ts` uses Resend, or Mailpit SMTP when `EMAIL_TRANSPORT=mailpit` (rejected in production).
 - **Billing:** Stripe server actions in `lib/payments`, checkout completion in `app/api/stripe/checkout/route.ts`, webhooks in `app/api/stripe/webhook/route.ts`; team subscription columns are the local billing state.
 - **i18n/preferences:** `src/i18n` (cookie-based locale; supported locales and default in `src/i18n/routing.ts`) and `src/font-scale` (validated cookie, exposed as `data-font-scale` on the root layout). Every message key must exist in all of `messages/en.json`, `pt.json`, `es.json` — `tests/localization.test.mjs` checks this.
+- **Frontend:** components live in feature folders under `components/` (`ui/` holds primitives). Stylesheets live in `styles/` (`global.css` entry, `tokens.css`, `typography.css`); use the `brand-*`, role (`text-heading`, `text-body-copy`, `border-hairline`, ...) and status tokens instead of repeating palette classes. `tests/web-style.test.mjs` guards `.claude/rules/web/coding-style.md`.
 - **`@/*`** maps to the repository root.
 
 ## Database and migrations

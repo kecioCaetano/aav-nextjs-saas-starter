@@ -9,8 +9,8 @@ import { useActionState, useEffect, useState, type ComponentProps } from 'react'
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
 import { useTranslations } from 'next-intl';
 import { hasValidPasswordLength, PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
-import { PasswordGuidance } from '@/src/components/password-guidance';
-import { PasswordInput } from '@/src/components/password-input';
+import { PasswordGuidance } from '@/components/password/password-guidance';
+import { PasswordInput } from '@/components/password/password-input';
 
 type PasswordState = {
   error?: string;
@@ -161,13 +161,13 @@ function ChangePasswordCard() {
             onConfirmationChange={setConfirmation}
           />
           {passwordState.error && (
-            <p role="alert" className="text-red-500 text-sm">{passwordState.error}</p>
+            <p role="alert" className="text-danger text-sm">{passwordState.error}</p>
           )}
           {passwordState.success && (
-            <p className="text-green-500 text-sm">{passwordState.success}</p>
+            <p className="text-success text-sm">{passwordState.success}</p>
           )}
           <PendingButton
-            className="bg-orange-500 hover:bg-orange-600 text-white"
+            className="bg-brand-500 hover:bg-brand-600 text-white"
             disabled={isPasswordPending || !hasValidPasswordLength(newPassword) || newPassword !== confirmation}
             isPending={isPasswordPending}
             pendingLabel={t('updating')}
@@ -193,7 +193,7 @@ function DeleteAccountCard() {
         <CardTitle>{t('deleteAccount')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-gray-500 dark:text-muted-foreground mb-4">
+        <p className="text-sm text-hint mb-4">
           {t('deleteWarning')}
         </p>
         <form action={deleteAction} className="space-y-4">
@@ -211,7 +211,7 @@ function DeleteAccountCard() {
             />
           </div>
           {deleteState.error && (
-            <p className="text-red-500 text-sm">{deleteState.error}</p>
+            <p className="text-danger text-sm">{deleteState.error}</p>
           )}
           <PendingButton
             variant="destructive"
@@ -233,7 +233,7 @@ export default function SecurityPage() {
 
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium bold text-gray-900 dark:text-foreground mb-6">
+      <h1 className="text-lg lg:text-2xl font-medium bold text-heading mb-6">
         {t('title')}
       </h1>
       <ChangePasswordCard />

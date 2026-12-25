@@ -140,13 +140,13 @@ function Sidebar({
   const t = useTranslations("Menu");
   return (
     <aside
-      className={`w-64 bg-white lg:bg-gray-50 dark:bg-background lg:dark:bg-background border-r border-gray-200 dark:border-border lg:block ${
+      className={`w-64 bg-white lg:bg-gray-50 dark:bg-background lg:dark:bg-background border-r border-hairline lg:block ${
         isOpen ? "block" : "hidden"
       } lg:relative absolute inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      <nav className="h-full overflow-y-auto p-4">
+      <nav aria-label={t("sidebarNavigation")} className="h-full overflow-y-auto p-4">
         <NavLink
           href="/dashboard"
           icon={House}
@@ -188,7 +188,7 @@ export default function DashboardLayout({
   return (
     <div className="flex flex-col min-h-[calc(100dvh-68px)] max-w-7xl mx-auto w-full">
       {/* Mobile header */}
-      <div className="lg:hidden flex items-center justify-between bg-white dark:bg-background border-b border-gray-200 dark:border-border p-4">
+      <div className="lg:hidden flex items-center justify-between bg-white dark:bg-background border-b border-hairline p-4">
         <div className="flex items-center">
           <span className="font-medium">
             {pathname === "/dashboard"

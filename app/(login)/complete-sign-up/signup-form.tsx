@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { ActionState } from '@/lib/auth/middleware';
 import { hasValidPasswordLength, PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
-import { PasswordGuidance } from '@/src/components/password-guidance';
-import { PasswordInput } from '@/src/components/password-input';
+import { PasswordGuidance } from '@/components/password/password-guidance';
+import { PasswordInput } from '@/components/password/password-input';
 
 export function CompleteSignupForm() {
   const t = useTranslations('SignupVerification');
@@ -41,7 +41,7 @@ export function CompleteSignupForm() {
       </div>
       <PasswordGuidance id="signup-password-rules" password={password} confirmation={confirmation} />
       {(state.error || (token !== null && !/^[a-f0-9]{64}$/.test(token))) && (
-        <p role="alert" className="text-red-500">{state.error || t('invalidLink')}</p>
+        <p role="alert" className="text-danger">{state.error || t('invalidLink')}</p>
       )}
       <Button type="submit" disabled={pending || !token || !/^[a-f0-9]{64}$/.test(token) ||
         !hasValidPasswordLength(password) || password !== confirmation}>
