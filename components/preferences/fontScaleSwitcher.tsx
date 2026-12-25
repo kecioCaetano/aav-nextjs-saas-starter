@@ -46,7 +46,7 @@ export default function FontScaleSwitcher() {
         <option value="large">{t('large')}</option>
         <option value="extra-large">{t('extraLarge')}</option>
       </select>
-      {error && <p role="alert" className="text-sm text-red-500">{t('error')}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{t('error')}</p>}
     </div>
   );
 }

@@ -1,9 +1,9 @@
-import "./globals.css";
+import "@/styles/global.css";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { getPublicUser, getTeamForUser } from "@/lib/db/queries";
 import { SWRConfig } from "swr";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/preferences/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";

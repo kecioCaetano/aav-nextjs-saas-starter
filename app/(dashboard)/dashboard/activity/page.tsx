@@ -46,11 +46,11 @@ function getRelativeTime(date: Date, locale: string) {
 function EmptyActivity({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-12">
-      <AlertCircle className="h-12 w-12 text-orange-500 mb-4" />
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-foreground mb-2">
+      <AlertCircle className="h-12 w-12 text-brand-500 mb-4" />
+      <h3 className="text-lg font-semibold text-heading mb-2">
         {title}
       </h3>
-      <p className="text-sm text-gray-500 dark:text-muted-foreground max-w-sm">
+      <p className="text-sm text-hint max-w-sm">
         {description}
       </p>
     </div>
@@ -64,7 +64,7 @@ export default async function ActivityPage() {
 
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium text-gray-900 dark:text-foreground mb-6">
+      <h1 className="text-lg lg:text-2xl font-medium text-heading mb-6">
         {t('title')}
       </h1>
       <Card>
@@ -81,15 +81,15 @@ export default async function ActivityPage() {
 
                 return (
                   <li key={log.id} className="flex items-center space-x-4">
-                    <div className="bg-orange-100 rounded-full p-2">
-                      <Icon className="w-5 h-5 text-orange-600" />
+                    <div className="bg-brand-100 rounded-full p-2">
+                      <Icon className="w-5 h-5 text-brand-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-foreground">
+                      <p className="text-sm font-medium text-heading">
                         {formattedAction}
                         {log.ipAddress && t('fromIp', { ip: log.ipAddress })}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-muted-foreground">
+                      <p className="text-xs text-hint">
                         {getRelativeTime(new Date(log.timestamp), locale)}
                       </p>
                     </div>

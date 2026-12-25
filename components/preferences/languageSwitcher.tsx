@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { setLocale } from "../i18n/actions";
+import { setLocale } from "@/src/i18n/actions";
 
 export default function LanguageSwitcher() {
   const locale = useLocale();
@@ -40,7 +40,7 @@ export default function LanguageSwitcher() {
         <option value="es">🇪🇸 Spanish</option>
       </select>
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-danger">
           {t("error")}
         </p>
       )}

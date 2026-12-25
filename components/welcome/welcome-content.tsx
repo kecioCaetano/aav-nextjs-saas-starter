@@ -23,24 +23,25 @@ function HeroCopy({ dashboard }: SectionProps) {
   const intro = useTranslations("Introduction");
   return (
     <div>
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
+      <p className="text-sm font-semibold uppercase tracking-eyebrow text-eyebrow">
         {intro("eyebrow")}
       </p>
       <h1
-        className={`mt-5 text-4xl font-bold tracking-tight text-gray-900 dark:text-foreground sm:text-5xl ${
+        id="hero-heading"
+        className={`mt-5 text-4xl font-bold tracking-tight text-heading sm:text-5xl ${
           dashboard ? "" : "lg:text-6xl"
         }`}
       >
         {intro("headline")}
-        <span className="block text-orange-500">
+        <span className="block text-brand-500">
           {intro("headlineAccent")}
         </span>
       </h1>
-      <p className="mt-6 max-w-xl text-lg leading-8 text-gray-600 dark:text-muted-foreground">
+      <p className="mt-6 max-w-xl text-lg leading-8 text-body-copy">
         {intro("lead")}
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <GetStartedButton className="rounded-sm bg-orange-600 px-6 text-white hover:bg-orange-700" />
+        <GetStartedButton className="rounded-sm bg-brand-600 px-6 text-white hover:bg-brand-700" />
         <Button
           asChild
           size="lg"
@@ -59,7 +60,7 @@ function HeroImage({ dashboard }: SectionProps) {
   return (
     <div className="relative">
       <div
-        className="absolute -inset-4 rounded-[2rem] bg-orange-100/70 dark:bg-orange-950/30"
+        className="absolute -inset-4 rounded-[2rem] bg-brand-100/70 dark:bg-brand-950/30"
         aria-hidden="true"
       />
       <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
@@ -78,10 +79,10 @@ function HeroImage({ dashboard }: SectionProps) {
         />
         <div className="flex items-center gap-3 p-5">
           <span
-            className="h-2.5 w-2.5 rounded-full bg-orange-500"
+            className="h-2.5 w-2.5 rounded-full bg-brand-500"
             aria-hidden="true"
           />
-          <p className="text-sm font-medium text-gray-700 dark:text-foreground">
+          <p className="text-sm font-medium text-label">
             {intro("imageCaption")}
           </p>
         </div>
@@ -92,7 +93,7 @@ function HeroImage({ dashboard }: SectionProps) {
 
 function HeroSection({ dashboard }: SectionProps) {
   return (
-    <section
+    <section aria-labelledby="hero-heading"
       className={
         dashboard
           ? "overflow-hidden py-8 sm:py-10"
@@ -142,7 +143,7 @@ function StoryPhotos() {
 function StorySection({ dashboard }: SectionProps) {
   const intro = useTranslations("Introduction");
   return (
-    <section
+    <section aria-labelledby="story-heading"
       id="story"
       className={`bg-white dark:bg-card ${
         dashboard ? "py-8 sm:py-10" : "py-16 sm:py-24"
@@ -157,16 +158,16 @@ function StorySection({ dashboard }: SectionProps) {
       >
         <StoryPhotos />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
+          <p className="text-sm font-semibold uppercase tracking-eyebrow text-eyebrow">
             {intro("storyEyebrow")}
           </p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-card-foreground sm:text-4xl">
+          <h2 id="story-heading" className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
             {intro("storyTitle")}
           </h2>
-          <p className="mt-6 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+          <p className="mt-6 text-base leading-7 text-body-copy">
             {intro("storyFirst")}
           </p>
-          <p className="mt-4 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+          <p className="mt-4 text-base leading-7 text-body-copy">
             {intro("storySecond")}
           </p>
         </div>
@@ -178,21 +179,21 @@ function StorySection({ dashboard }: SectionProps) {
 function CtaSection({ dashboard }: SectionProps) {
   const intro = useTranslations("Introduction");
   return (
-    <section className={dashboard ? "py-8 sm:py-10" : "py-16 sm:py-24"}>
+    <section aria-labelledby="cta-heading" className={dashboard ? "py-8 sm:py-10" : "py-16 sm:py-24"}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-orange-200 bg-orange-50 p-8 dark:border-orange-900 dark:bg-orange-950/30 sm:p-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
+        <div className="rounded-3xl border border-brand-200 bg-brand-50 p-8 dark:border-brand-900 dark:bg-brand-950/30 sm:p-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">
+            <p className="text-sm font-semibold uppercase tracking-eyebrow text-brand-700 dark:text-brand-400">
               {intro("ctaEyebrow")}
             </p>
-            <h2 className="mt-4 break-words text-3xl font-bold tracking-tight text-gray-900 dark:text-foreground sm:text-4xl">
+            <h2 id="cta-heading" className="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">
               {intro("ctaTitle")}
             </h2>
-            <p className="mt-4 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+            <p className="mt-4 text-base leading-7 text-body-copy">
               {intro("ctaDescription")}
             </p>
           </div>
-          <GetStartedButton className="mt-8 rounded-sm bg-orange-600 px-6 text-white hover:bg-orange-700 lg:mt-0" />
+          <GetStartedButton className="mt-8 rounded-sm bg-brand-600 px-6 text-white hover:bg-brand-700 lg:mt-0" />
         </div>
       </div>
     </section>

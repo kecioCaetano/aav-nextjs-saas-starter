@@ -102,16 +102,16 @@ function IntroSlide() {
   return (
     <div className="grid items-center gap-6">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
+        <p className="text-sm font-semibold uppercase tracking-eyebrow text-eyebrow">
           {t("eyebrow")}
         </p>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-foreground sm:text-4xl">
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
           {t("headline")}
-          <span className="block text-orange-500">
+          <span className="block text-brand-500">
             {t("headlineAccent")}
           </span>
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-7 text-gray-600 dark:text-muted-foreground">
+        <p className="mt-5 max-w-2xl text-base leading-7 text-body-copy">
           {t("lead")}
         </p>
       </div>
@@ -125,9 +125,9 @@ function IntroSlide() {
           sizes="(min-width: 1024px) 44rem, 80vw"
           className="aspect-[16/9] w-full object-cover"
         />
-        <figcaption className="flex items-center gap-3 p-5 text-sm font-medium text-gray-700 dark:text-foreground">
+        <figcaption className="flex items-center gap-3 p-5 text-sm font-medium text-label">
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500"
+            className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-500"
             aria-hidden="true"
           />
           {t("imageCaption")}
@@ -164,16 +164,16 @@ function StorySlide() {
         </figure>
       </div>
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
+        <p className="text-sm font-semibold uppercase tracking-eyebrow text-eyebrow">
           {t("storyEyebrow")}
         </p>
-        <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-foreground sm:text-4xl">
+        <h2 className="mt-4 text-3xl font-bold tracking-tight text-heading sm:text-4xl">
           {t("storyTitle")}
         </h2>
-        <p className="mt-5 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+        <p className="mt-5 text-base leading-7 text-body-copy">
           {t("storyFirst")}
         </p>
-        <p className="mt-4 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+        <p className="mt-4 text-base leading-7 text-body-copy">
           {t("storySecond")}
         </p>
       </div>
@@ -185,14 +185,14 @@ function CtaSlide() {
   const t = useTranslations("Introduction");
   return (
     <div className="flex min-h-[25.6rem] items-center">
-      <div className="w-full rounded-3xl border border-orange-200 bg-orange-50 p-6 dark:border-orange-900 dark:bg-orange-950/30 sm:p-9">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700 dark:text-orange-400">
+      <div className="w-full rounded-3xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-900 dark:bg-brand-950/30 sm:p-9">
+        <p className="text-sm font-semibold uppercase tracking-eyebrow text-brand-700 dark:text-brand-400">
           {t("ctaEyebrow")}
         </p>
-        <h2 className="mt-4 break-words text-3xl font-bold tracking-tight text-gray-900 dark:text-foreground sm:text-4xl">
+        <h2 className="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">
           {t("ctaTitle")}
         </h2>
-        <p className="mt-5 text-base leading-7 text-gray-600 dark:text-muted-foreground">
+        <p className="mt-5 text-base leading-7 text-body-copy">
           {t("ctaDescription")}
         </p>
       </div>
@@ -219,9 +219,9 @@ function SlideDots({
           onClick={() => emblaApi?.scrollTo(index)}
           aria-label={`${t("slideLabel")} ${index + 1}`}
           aria-current={selectedIndex === index ? "true" : undefined}
-          className={`h-2.5 rounded-full transition-all ${
+          className={`h-2.5 rounded-full transition-colors ${
             selectedIndex === index
-              ? "w-6 bg-orange-600 dark:bg-orange-400"
+              ? "w-6 bg-brand-600 dark:bg-brand-400"
               : "w-2.5 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500"
           }`}
         />

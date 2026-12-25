@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import type { PublicUser } from "@/lib/db/schema";
 import useSWR from "swr";
 import { apiFetcher } from "@/lib/api/fetcher";
-import { ModeToggle } from "@/components/ui/modeToggle";
+import { ModeToggle } from "@/components/preferences/modeToggle";
 import Image from "next/image";
-import LanguageSwitcher from "@/src/components/languageSwitcher";
-import FontScaleSwitcher from "@/src/components/fontScaleSwitcher";
+import LanguageSwitcher from "@/components/preferences/languageSwitcher";
+import FontScaleSwitcher from "@/components/preferences/fontScaleSwitcher";
 import { useTranslations } from "next-intl";
 
 function UserLink() {
@@ -26,8 +26,9 @@ function UserLink() {
 }
 
 function Header() {
+  const t = useTranslations("Header");
   return (
-    <header className="border-b border-gray-200 dark:border-border">
+    <header className="border-b border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-4">
         <Link href="/" className="flex items-center">
           <Image
@@ -45,14 +46,14 @@ function Header() {
             className="hidden dark:block"
           />
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
+        <nav aria-label={t("mainNavigation")} className="flex flex-wrap items-center gap-3">
           <FontScaleSwitcher />
           <LanguageSwitcher />
           <ModeToggle />
           <Suspense fallback={<div className="h-9" />}>
             <UserLink />
           </Suspense>
-        </div>
+        </nav>
       </div>
     </header>
   );
@@ -60,9 +61,9 @@ function Header() {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <section className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen">
       <Header />
       {children}
-    </section>
+    </div>
   );
 }

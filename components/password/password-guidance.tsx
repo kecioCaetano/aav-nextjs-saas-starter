@@ -11,7 +11,7 @@ import { estimatePasswordStrength } from '@/lib/auth/password-strength';
 
 const strengthColors = [
   'bg-red-600',
-  'bg-orange-500',
+  'bg-brand-500',
   'bg-yellow-500',
   'bg-blue-600',
   'bg-green-600'
@@ -45,8 +45,8 @@ export function PasswordGuidance({
         className="h-2 w-full overflow-hidden rounded-full bg-muted"
       >
         <div
-          className={`h-full rounded-full transition-all ${strength === null ? '' : strengthColors[strength]}`}
-          style={{ width: `${strength === null ? 0 : (strength + 1) * 20}%` }}
+          className={`h-full w-full rounded-full transition-[transform,background-color] ${strength === null ? '' : strengthColors[strength]}`}
+          style={{ transform: `translateX(-${strength === null ? 100 : 100 - (strength + 1) * 20}%)` }}
         />
       </div>
       <p>{t('strengthHint')}</p>

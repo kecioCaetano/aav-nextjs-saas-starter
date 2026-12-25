@@ -51,7 +51,8 @@
     "settings": "Configuración",
     "admin": "Admin",
     "menus": "Menús",
-    "toggleSidebar": "Alternar barra lateral"
+    "toggleSidebar": "Alternar barra lateral",
+    "sidebarNavigation": "Navegación del panel"
   },
   "FontScale": {
     "label": "Tamaño del texto",
@@ -71,7 +72,8 @@
     "pricing": "Precios",
     "signUp": "Registrarse",
     "dashboard": "Panel",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "mainNavigation": "Navegación principal"
   },
   "Theme": {
     "toggle": "Cambiar tema",
@@ -206,7 +208,8 @@
     "earlyAccess": "Acceso anticipado a nuevas funciones",
     "slackSupport": "Soporte 24/7 y acceso a Slack",
     "loading": "Cargando...",
-    "getStarted": "Empezar"
+    "getStarted": "Empezar",
+    "title": "Precios"
   },
   "NotFound": {
     "title": "Página no encontrada",

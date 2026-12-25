@@ -51,7 +51,8 @@
     "settings": "Settings",
     "admin": "Admin",
     "menus": "Menus",
-    "toggleSidebar": "Toggle sidebar"
+    "toggleSidebar": "Toggle sidebar",
+    "sidebarNavigation": "Dashboard navigation"
   },
   "FontScale": {
     "label": "Text size",
@@ -69,7 +70,8 @@
     "pricing": "Pricing",
     "signUp": "Sign Up",
     "dashboard": "Dashboard",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "mainNavigation": "Main navigation"
   },
   "Theme": {
     "toggle": "Toggle theme",
@@ -204,7 +206,8 @@
     "earlyAccess": "Early Access to New Features",
     "slackSupport": "24/7 Support + Slack Access",
     "loading": "Loading...",
-    "getStarted": "Get Started"
+    "getStarted": "Get Started",
+    "title": "Pricing"
   },
   "NotFound": {
     "title": "Page Not Found",
