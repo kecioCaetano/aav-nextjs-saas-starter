@@ -60,14 +60,15 @@ function SubmitButton({ pending, mode }: { pending: boolean; mode: "signin" | "s
 
 function ModeSwitch({
   mode,
-  redirect,
-  priceId,
+  params,
 }: {
   mode: "signin" | "signup";
-  redirect: string | null;
-  priceId: string | null;
+  params: Record<string, string | null>;
 }) {
   const t = useTranslations("Login");
+  const query = new URLSearchParams(
+    Object.entries(params).filter((entry): entry is [string, string] => !!entry[1]),
+  ).toString();
   return (
     <div className="mt-6">
       <div className="relative">
@@ -83,9 +84,7 @@ function ModeSwitch({
 
       <div className="mt-6">
         <Link
-          href={`${mode === "signin" ? "/sign-up" : "/sign-in"}${
-            redirect ? `?redirect=${redirect}` : ""
-          }${priceId ? `&priceId=${priceId}` : ""}`}
+          href={`${mode === "signin" ? "/sign-up" : "/sign-in"}${query ? `?${query}` : ""}`}
           className="w-full flex justify-center py-2 px-4 border border-field-border rounded-sm shadow-sm text-sm font-medium text-label bg-white dark:bg-card hover:bg-gray-50 dark:hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
         >
           {mode === "signin" ? t("createAccount") : t("existingAccount")}
@@ -188,7 +187,7 @@ export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
           pending={pending}
           hidden={{ redirect, priceId, inviteId }}
         />
-        <ModeSwitch mode={mode} redirect={redirect} priceId={priceId} />
+        <ModeSwitch mode={mode} params={{ redirect, priceId, inviteId }} />
       </div>
     </main>
   );

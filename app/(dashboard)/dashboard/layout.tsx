@@ -22,6 +22,8 @@ export default function DashboardLayout({
   async function handleSignOut() {
     await signOut();
     mutate("/api/user");
+    // null, not a cleared key, so the previous account's server fallback is not shown again.
+    mutate("/api/team", null, { revalidate: false });
     router.push("/");
   }
 
