@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Pause, Play, type LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
 import { Button } from "@/components/ui/button";
@@ -73,16 +73,26 @@ function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, suspended: b
   return reducedMotion;
 }
 
-function Slide({
-  position,
-  selectedIndex,
-  children,
-}: {
-  position: number;
+type CarouselState = {
+  emblaApi: EmblaApi;
   selectedIndex: number;
-  children: ReactNode;
-}) {
+  snapCount: number;
+  paused: boolean;
+  showPause: boolean;
+  togglePause: () => void;
+};
+
+const CarouselContext = createContext<CarouselState | null>(null);
+
+function useCarousel() {
+  const state = useContext(CarouselContext);
+  if (!state) throw new Error("useCarousel must be used within the carousel");
+  return state;
+}
+
+function Slide({ position, children }: { position: number; children: ReactNode }) {
   const t = useTranslations("Introduction");
+  const { selectedIndex } = useCarousel();
   return (
     <article
       role="group"
@@ -199,16 +209,9 @@ function CtaSlide() {
   );
 }
 
-function SlideDots({
-  emblaApi,
-  selectedIndex,
-  snapCount,
-}: {
-  emblaApi: EmblaApi;
-  selectedIndex: number;
-  snapCount: number;
-}) {
+function SlideDots() {
   const t = useTranslations("Introduction");
+  const { emblaApi, selectedIndex, snapCount } = useCarousel();
   return (
     <div className="flex items-center gap-2">
       {Array.from({ length: snapCount }, (_, index) => (
@@ -254,22 +257,9 @@ function StepButton({
   );
 }
 
-function CarouselControls({
-  emblaApi,
-  selectedIndex,
-  snapCount,
-  paused,
-  showPause,
-  onTogglePause,
-}: {
-  emblaApi: EmblaApi;
-  selectedIndex: number;
-  snapCount: number;
-  paused: boolean;
-  showPause: boolean;
-  onTogglePause: () => void;
-}) {
+function CarouselControls() {
   const t = useTranslations("Introduction");
+  const { emblaApi, selectedIndex, snapCount, paused, showPause, togglePause } = useCarousel();
   return (
     <div className="mt-6 flex items-center justify-between gap-4">
       {showPause && (
@@ -277,7 +267,7 @@ function CarouselControls({
           type="button"
           variant="outline"
           size="icon"
-          onClick={onTogglePause}
+          onClick={togglePause}
           aria-label={paused ? t("carouselResume") : t("carouselPause")}
         >
           {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -289,7 +279,7 @@ function CarouselControls({
         label={t("carouselPrevious")}
         icon={ArrowLeft}
       />
-      <SlideDots emblaApi={emblaApi} selectedIndex={selectedIndex} snapCount={snapCount} />
+      <SlideDots />
       <StepButton
         onClick={() => emblaApi?.scrollNext()}
         disabled={selectedIndex === snapCount - 1}
@@ -311,41 +301,44 @@ export function DashboardWelcomeCarousel() {
   const [focused, setFocused] = useState(false);
   const { selectedIndex, snapCount } = useCarouselSelection(emblaApi);
   const reducedMotion = useAutoRotation(emblaApi, selectedIndex, paused || hovered || focused);
+  const carousel: CarouselState = {
+    emblaApi,
+    selectedIndex,
+    snapCount,
+    paused,
+    showPause: !reducedMotion,
+    togglePause: () => setPaused((value) => !value),
+  };
 
   return (
-    <section
-      aria-label={t("eyebrow")}
-      aria-roledescription={t("carouselDescription")}
-      className="mx-auto w-4/5 max-w-[44.8rem] px-4 py-6 sm:px-6 sm:py-8"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}
-    >
-      <div className="overflow-hidden" ref={emblaRef} onTouchStart={() => setPaused(true)}>
-        <div className="flex touch-pan-y">
-          <Slide position={1} selectedIndex={selectedIndex}>
-            <IntroSlide />
-          </Slide>
-          <Slide position={2} selectedIndex={selectedIndex}>
-            <StorySlide />
-          </Slide>
-          <Slide position={3} selectedIndex={selectedIndex}>
-            <CtaSlide />
-          </Slide>
+    <CarouselContext.Provider value={carousel}>
+      <section
+        aria-label={t("eyebrow")}
+        aria-roledescription={t("carouselDescription")}
+        className="mx-auto w-4/5 max-w-[44.8rem] px-4 py-6 sm:px-6 sm:py-8"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        }}
+      >
+        <div className="overflow-hidden" ref={emblaRef} onTouchStart={() => setPaused(true)}>
+          <div className="flex touch-pan-y">
+            <Slide position={1}>
+              <IntroSlide />
+            </Slide>
+            <Slide position={2}>
+              <StorySlide />
+            </Slide>
+            <Slide position={3}>
+              <CtaSlide />
+            </Slide>
+          </div>
         </div>
-      </div>
 
-      <CarouselControls
-        emblaApi={emblaApi}
-        selectedIndex={selectedIndex}
-        snapCount={snapCount}
-        paused={paused}
-        showPause={!reducedMotion}
-        onTogglePause={() => setPaused((value) => !value)}
-      />
-    </section>
+        <CarouselControls />
+      </section>
+    </CarouselContext.Provider>
   );
 }
