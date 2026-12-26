@@ -17,11 +17,7 @@ import { Suspense } from 'react';
 import { InviteForm } from '@/components/team/invite-form';
 import { SubscriptionCard } from '@/components/team/subscription-card';
 import { useTranslations } from 'next-intl';
-
-type ActionState = {
-  error?: string;
-  success?: string;
-};
+import type { ActionState } from '@/lib/auth/middleware';
 
 function SubscriptionSkeleton() {
   const t = useTranslations('Team');
@@ -67,7 +63,9 @@ function getUserDisplayName(user: PublicUser, unknownLabel: string) {
   return user.name || user.email || unknownLabel;
 }
 
-function MembersCard({ children }: { children: ReactNode }) {
+type MembersCardProps = { children: ReactNode };
+
+function MembersCard({ children }: MembersCardProps) {
   const t = useTranslations('Team');
   return (
     <Card className="mb-8">
@@ -79,17 +77,19 @@ function MembersCard({ children }: { children: ReactNode }) {
   );
 }
 
+type MemberRowProps = {
+  member: TeamMember;
+  canRemove: boolean;
+  removeAction: (formData: FormData) => void;
+  isRemovePending: boolean;
+};
+
 function MemberRow({
   member,
   canRemove,
   removeAction,
   isRemovePending
-}: {
-  member: TeamMember;
-  canRemove: boolean;
-  removeAction: (formData: FormData) => void;
-  isRemovePending: boolean;
-}) {
+}: MemberRowProps) {
   const t = useTranslations('Team');
   const displayName = getUserDisplayName(member.user, t('unknownUser'));
 

@@ -5,7 +5,7 @@ import { SESSION_DURATION_MS } from '@/lib/auth/constants';
 
 const protectedRoutes = '/dashboard';
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
   const sessionCookie = request.cookies.get('session');
   const isProtectedRoute = pathname.startsWith(protectedRoutes);

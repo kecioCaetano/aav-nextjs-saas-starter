@@ -73,3 +73,15 @@ describe('session tokens', () => {
     await expect(session.verifyToken(token)).resolves.toMatchObject({ user: { id: 7 } });
   });
 });
+
+describe('session configuration', () => {
+  it('names the missing secret', async () => {
+    vi.stubEnv('AUTH_SECRET', '');
+    try {
+      const payload = { identity: 'people-role', user: { id: 1 }, expires: '2099-01-01T00:00:00.000Z' };
+      await expect(session.signToken(payload)).rejects.toThrow('AUTH_SECRET is not configured');
+    } finally {
+      vi.stubEnv('AUTH_SECRET', secret);
+    }
+  });
+});

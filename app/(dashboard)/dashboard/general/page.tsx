@@ -12,11 +12,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { apiFetcher } from '@/lib/api/fetcher';
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
-
-type ActionState = {
-  error?: string;
-  success?: string;
-};
+import type { ActionState } from '@/lib/auth/middleware';
 
 type AccountFormProps = {
   nameValue?: string;

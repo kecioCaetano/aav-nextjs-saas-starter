@@ -3,7 +3,8 @@ import { ActivityType, type User } from '@/lib/db/schema';
 import { getUserWithTeam } from '@/lib/db/queries';
 import type { RepositorySet } from '@/lib/db/repositories';
 import { Repositories } from '@/lib/effect/services';
-import { logActivity, translations } from './action-support';
+import type { ActionState } from '@/lib/auth/middleware';
+import { logActivity, translations, type ActionEffect } from './action-support';
 
 /** Locks the caller's membership row and returns it only if the caller is a Leader. */
 async function lockLeaderMembership({ account, team }: RepositorySet, user: User, teamId: number) {
@@ -23,7 +24,7 @@ async function removeMember(repositories: RepositorySet, user: User, teamId: num
   return 'memberRemoved' as const;
 }
 
-export const removeTeamMemberEffect = (user: User, memberId: number) =>
+export const removeTeamMemberEffect = (user: User, memberId: number): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const t = yield* translations;
     const repositories = yield* Repositories;
@@ -58,7 +59,7 @@ async function createInvitation(repositories: RepositorySet, user: User, teamId:
   return 'invitationSent' as const;
 }
 
-export const inviteTeamMemberEffect = (user: User, email: string) =>
+export const inviteTeamMemberEffect = (user: User, email: string): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const t = yield* translations;
     const repositories = yield* Repositories;

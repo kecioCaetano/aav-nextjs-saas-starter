@@ -15,17 +15,19 @@ import {
 
 const NavigateContext = createContext<() => void>(() => {});
 
+type NavLinkProps = {
+  href: string;
+  icon: ComponentType<{ className?: string }>;
+  className?: string;
+  children: ReactNode;
+};
+
 function NavLink({
   href,
   icon: Icon,
   className = "",
   children,
-}: {
-  href: string;
-  icon: ComponentType<{ className?: string }>;
-  className?: string;
-  children: ReactNode;
-}) {
+}: NavLinkProps) {
   const isActive = usePathname() === href;
   const onNavigate = useContext(NavigateContext);
   return (
@@ -51,11 +53,13 @@ function NavLink({
 const accordionTriggerClassName =
   "px-3 hover:no-underline hover:bg-gray-100 dark:hover:bg-secondary";
 
+type SettingsMenuProps = {
+  onSignOut: () => Promise<void>;
+};
+
 function SettingsMenu({
   onSignOut,
-}: {
-  onSignOut: () => Promise<void>;
-}) {
+}: SettingsMenuProps) {
   const t = useTranslations("Menu");
   const header = useTranslations("Header");
   const navItems = [
@@ -113,15 +117,17 @@ function AdminMenu() {
   );
 }
 
+type SidebarProps = {
+  isOpen: boolean;
+  onNavigate: () => void;
+  onSignOut: () => Promise<void>;
+};
+
 export function Sidebar({
   isOpen,
   onNavigate,
   onSignOut,
-}: {
-  isOpen: boolean;
-  onNavigate: () => void;
-  onSignOut: () => Promise<void>;
-}) {
+}: SidebarProps) {
   const t = useTranslations("Menu");
   const pathname = usePathname();
   return (

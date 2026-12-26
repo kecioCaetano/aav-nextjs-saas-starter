@@ -16,11 +16,15 @@ import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
 const inputClassName =
   "appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-heading focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm";
 
+type AuthMode = "signin" | "signup";
+
+type LoginFieldProps = { id: string; label: string } & ComponentProps<typeof Input>;
+
 function LoginField({
   id,
   label,
   ...inputProps
-}: { id: string; label: string } & ComponentProps<typeof Input>) {
+}: LoginFieldProps) {
   return (
     <div>
       <Label
@@ -36,7 +40,9 @@ function LoginField({
   );
 }
 
-function SubmitButton({ pending, mode }: { pending: boolean; mode: "signin" | "signup" }) {
+type SubmitButtonProps = { pending: boolean; mode: AuthMode };
+
+function SubmitButton({ pending, mode }: SubmitButtonProps) {
   const t = useTranslations("Login");
   return (
     <Button
@@ -58,13 +64,15 @@ function SubmitButton({ pending, mode }: { pending: boolean; mode: "signin" | "s
   );
 }
 
+type ModeSwitchProps = {
+  mode: AuthMode;
+  params: Record<string, string | null>;
+};
+
 function ModeSwitch({
   mode,
   params,
-}: {
-  mode: "signin" | "signup";
-  params: Record<string, string | null>;
-}) {
+}: ModeSwitchProps) {
   const t = useTranslations("Login");
   const query = new URLSearchParams(
     Object.entries(params).filter((entry): entry is [string, string] => !!entry[1]),
@@ -94,7 +102,9 @@ function ModeSwitch({
   );
 }
 
-function FormMessages({ state }: { state: ActionState }) {
+type FormMessagesProps = { state: ActionState };
+
+function FormMessages({ state }: FormMessagesProps) {
   return (
     <>
       {state?.error && (
@@ -107,19 +117,21 @@ function FormMessages({ state }: { state: ActionState }) {
   );
 }
 
+type LoginFormProps = {
+  mode: AuthMode;
+  state: ActionState;
+  formAction: (formData: FormData) => void;
+  pending: boolean;
+  hidden: { redirect: string | null; priceId: string | null; inviteId: string | null };
+};
+
 function LoginForm({
   mode,
   state,
   formAction,
   pending,
   hidden,
-}: {
-  mode: "signin" | "signup";
-  state: ActionState;
-  formAction: (formData: FormData) => void;
-  pending: boolean;
-  hidden: { redirect: string | null; priceId: string | null; inviteId: string | null };
-}) {
+}: LoginFormProps) {
   const t = useTranslations("Login");
   return (
     <form className="space-y-6" action={formAction}>
@@ -159,7 +171,9 @@ function LoginForm({
   );
 }
 
-export function Login({ mode = "signin" }: { mode?: "signin" | "signup" }) {
+type LoginProps = { mode?: AuthMode };
+
+export function Login({ mode = "signin" }: LoginProps) {
   const t = useTranslations("Login");
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");

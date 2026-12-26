@@ -34,7 +34,7 @@ async function checkStripeCLI() {
     try {
       await execAsync('stripe config --list');
       console.log('Stripe CLI is authenticated.');
-    } catch (error) {
+    } catch {
       console.log(
         'Stripe CLI is not authenticated or the authentication has expired.'
       );
@@ -53,14 +53,14 @@ async function checkStripeCLI() {
       try {
         await execAsync('stripe config --list');
         console.log('Stripe CLI authentication confirmed.');
-      } catch (error) {
+      } catch {
         console.error(
           'Failed to verify Stripe CLI authentication. Please try again.'
         );
         process.exit(1);
       }
     }
-  } catch (error) {
+  } catch {
     console.error(
       'Stripe CLI is not installed. Please install it and try again.'
     );
@@ -101,6 +101,7 @@ async function setupLocalPostgres() {
     await execAsync('docker --version');
     console.log('Docker is installed.');
   } catch (error) {
+    console.error(error);
     console.error(
       'Docker is not installed. Please install Docker and try again.'
     );
@@ -140,6 +141,7 @@ volumes:
     await execAsync('docker compose up -d');
     console.log('Docker container started successfully.');
   } catch (error) {
+    console.error(error);
     console.error(
       'Failed to start Docker container. Please check your Docker installation and try again.'
     );

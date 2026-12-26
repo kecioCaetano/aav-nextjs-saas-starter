@@ -41,7 +41,9 @@ function getRelativeTime(date: Date, locale: string) {
   return date.toLocaleDateString(locale);
 }
 
-function EmptyActivity({ title, description }: { title: string; description: string }) {
+type EmptyActivityProps = { title: string; description: string };
+
+function EmptyActivity({ title, description }: EmptyActivityProps) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-12">
       <AlertCircle className="h-12 w-12 text-brand-500 mb-4" />
@@ -55,15 +57,17 @@ function EmptyActivity({ title, description }: { title: string; description: str
   );
 }
 
+type ActivityListProps = {
+  logs: Awaited<ReturnType<typeof getActivityLogs>>;
+  locale: string;
+  t: (key: string, values?: Record<string, string>) => string;
+};
+
 export function ActivityList({
   logs,
   locale,
   t
-}: {
-  logs: Awaited<ReturnType<typeof getActivityLogs>>;
-  locale: string;
-  t: (key: string, values?: Record<string, string>) => string;
-}) {
+}: ActivityListProps) {
   return logs.length > 0 ? (
     <ul className="space-y-4">
       {logs.map((log) => {

@@ -24,6 +24,7 @@ let webhook;
 beforeAll(async () => {
   ({ GET: getUserRoute } = await import('../app/api/user/route'));
   ({ GET: getTeamRoute } = await import('../app/api/team/route'));
+  vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test');
   ({ POST: webhook } = await import('../app/api/stripe/webhook/route'));
 });
 

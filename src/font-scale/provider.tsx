@@ -5,13 +5,15 @@ import type { FontScale } from './config';
 
 const FontScaleContext = createContext<FontScale | null>(null);
 
+type FontScaleProviderProps = {
+  scale: FontScale;
+  children: React.ReactNode;
+};
+
 export function FontScaleProvider({
   scale,
   children
-}: {
-  scale: FontScale;
-  children: React.ReactNode;
-}) {
+}: FontScaleProviderProps) {
   return (
     <FontScaleContext.Provider value={scale}>
       {children}

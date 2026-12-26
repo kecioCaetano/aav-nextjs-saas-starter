@@ -2,24 +2,26 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { InvalidSessionError } from '@/lib/effect/errors';
 import { SESSION_DURATION_MS } from '@/lib/auth/constants';
+import { requireEnv } from '@/lib/env';
 
-const key = new TextEncoder().encode(process.env.AUTH_SECRET);
+const sessionKey = (): Uint8Array => new TextEncoder().encode(requireEnv('AUTH_SECRET'));
+
 export type SessionData = {
   identity: 'people-role';
   user: { id: number };
   expires: string;
 };
 
-export async function signToken(payload: SessionData) {
+export async function signToken(payload: SessionData): Promise<string> {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1 day from now')
-    .sign(key);
+    .sign(sessionKey());
 }
 
 export async function verifyToken(input: string): Promise<SessionData> {
-  const { payload } = await jwtVerify(input, key, {
+  const { payload } = await jwtVerify(input, sessionKey(), {
     algorithms: ['HS256'],
   });
   if (
@@ -37,13 +39,13 @@ export async function verifyToken(input: string): Promise<SessionData> {
   return { identity: 'people-role', user: { id: payload.user.id }, expires: payload.expires };
 }
 
-export async function getSession() {
+export async function getSession(): Promise<SessionData | null> {
   const session = (await cookies()).get('session')?.value;
   if (!session) return null;
   return await verifyToken(session);
 }
 
-export async function setSession(user: { id: number }) {
+export async function setSession(user: { id: number }): Promise<void> {
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
   const session: SessionData = {
     identity: 'people-role',

@@ -17,15 +17,17 @@ const strengthColors = [
   'bg-green-600'
 ];
 
+type PasswordGuidanceProps = {
+  id: string;
+  password: string;
+  confirmation: string;
+};
+
 export function PasswordGuidance({
   id,
   password,
   confirmation
-}: {
-  id: string;
-  password: string;
-  confirmation: string;
-}) {
+}: PasswordGuidanceProps) {
   const t = useTranslations('PasswordPolicy');
   const lengthValid = hasValidPasswordLength(password);
   const matches = !!password && password === confirmation;

@@ -53,6 +53,15 @@ export default async function PricingPage() {
   );
 }
 
+type PricingCardProps = {
+  name: string;
+  price: number;
+  interval: string;
+  trialDays: number;
+  features: string[];
+  priceId?: string;
+};
+
 async function PricingCard({
   name,
   price,
@@ -60,14 +69,7 @@ async function PricingCard({
   trialDays,
   features,
   priceId,
-}: {
-  name: string;
-  price: number;
-  interval: string;
-  trialDays: number;
-  features: string[];
-  priceId?: string;
-}) {
+}: PricingCardProps) {
   const t = await getTranslations('Pricing');
   const translatedInterval =
     interval === 'day' ? t('day') :

@@ -297,3 +297,21 @@ describe('team invitations', () => {
   });
 
 });
+
+describe('sign-in checkout parameters', () => {
+  const credentials = { email: user.email, password: 'valid-password', redirect: 'checkout' };
+
+  beforeEach(() => {
+    mocks.limit.mockResolvedValue([{ user, team: { id: 10 } }]);
+  });
+
+  it('rejects an oversized price before signing in', async () => {
+    expect(await signIn({}, form({ ...credentials, priceId: 'p'.repeat(256) }))).toEqual({ error: 'tooLong' });
+    expect(mocks.setSession).not.toHaveBeenCalled();
+  });
+
+  it('goes to the dashboard when checkout has no price', async () => {
+    await expect(signIn({}, form(credentials))).rejects.toThrow('redirect:/dashboard');
+    expect(mocks.createCheckoutSession).not.toHaveBeenCalled();
+  });
+});

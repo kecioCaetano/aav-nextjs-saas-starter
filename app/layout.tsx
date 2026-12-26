@@ -23,11 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const manrope = Manrope({ subsets: ["latin"] });
 
+type RootLayoutProps = {
+  children: React.ReactNode;
+};
+
 export default async function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: RootLayoutProps) {
   const locale = await getLocale();
   const savedScale = (await cookies()).get("font-scale")?.value;
   const fontScale = savedScale && isFontScale(savedScale) ? savedScale : DEFAULT_FONT_SCALE;

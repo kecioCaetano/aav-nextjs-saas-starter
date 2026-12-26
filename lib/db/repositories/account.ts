@@ -8,6 +8,8 @@ export type PersonRole = typeof peopleRoles.$inferSelect;
 export type Role = typeof roles.$inferSelect;
 export type AccountRow = Omit<User, 'passwordHash'> & { passwordHash: string | null };
 
+export type ProfileFields = { name: string; email: string };
+
 export interface AccountRepository {
   /** The active account behind a session's person-role id. */
   findSessionUser(peopleRolesId: number): Promise<AccountRow | undefined>;
@@ -23,7 +25,7 @@ export interface AccountRepository {
   lockLeaderRole(personId: number): Promise<boolean>;
   updatePassword(personId: number, passwordHash: string): Promise<void>;
   /** Changing the address clears its verification. */
-  updateProfile(personId: number, profile: { name: string; email: string }): Promise<void>;
+  updateProfile(personId: number, profile: ProfileFields): Promise<void>;
   softDelete(personId: number): Promise<void>;
 }
 
@@ -126,7 +128,7 @@ const accountWrites = (executor: Executor) => ({
   updatePassword: async (personId: number, passwordHash: string) => {
     await executor.update(people).set({ passwordHash }).where(eq(people.id, personId));
   },
-  updateProfile: async (personId: number, { name, email }: { name: string; email: string }) => {
+  updateProfile: async (personId: number, { name, email }: ProfileFields) => {
     await executor.update(people).set({
       name,
       email,

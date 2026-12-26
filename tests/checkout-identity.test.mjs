@@ -75,3 +75,11 @@ describe('checkout identity', () => {
     expect(mocks.setSession).toHaveBeenCalledWith({ id: 12, personId: 99 });
   });
 });
+
+describe('checkout session id', () => {
+  it('rejects a malformed id without calling Stripe', async () => {
+    const url = 'https://example.test/api/stripe/checkout?session_id=../customers';
+    expect(await GET({ url, nextUrl: new URL(url) })).toBe('/pricing');
+    expect(mocks.retrieveCheckout).not.toHaveBeenCalled();
+  });
+});

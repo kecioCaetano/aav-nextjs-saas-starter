@@ -2,10 +2,10 @@ import Stripe from 'stripe';
 import { handleSubscriptionChange, stripe } from '@/lib/payments/stripe';
 import { NextRequest } from 'next/server';
 import { apiError, apiSuccess } from '@/lib/api/response';
+import { requireEnv } from '@/lib/env';
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
-
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest): Promise<Response> {
+  const webhookSecret = requireEnv('STRIPE_WEBHOOK_SECRET');
   const payload = await request.text();
   const signature = request.headers.get('stripe-signature') as string;
 

@@ -14,11 +14,14 @@ import {
   SIGNUP_TOKEN_TTL_MS
 } from '@/lib/auth/constants';
 import { setSession } from '@/lib/auth/session';
+import { requireEnv } from '@/lib/env';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
 import type { NewSignupVerification, RepositorySet } from '@/lib/db/repositories';
-import { Repositories } from '@/lib/effect/services';
-import { logActivity, logActivityEffect, translations } from './action-support';
+import { Repositories, type EmailMessage } from '@/lib/effect/services';
+import type { ActionState } from '@/lib/auth/middleware';
+import { logActivity, logActivityEffect, translations, type ActionEffect } from './action-support';
+import type { CompleteSignUpInput, SignInInput, SignUpInput } from './schemas';
 
 class SignupUserAlreadyExists extends Error {}
 
@@ -31,7 +34,11 @@ const findAccountWithTeam = (email: string) =>
     repositories.use(({ account }) => account.findForSignIn(email))
   );
 
-export const signInEffect = ({ email, password }: { email: string; password: string }) =>
+type SignInOutcome =
+  | { state: ActionState; signedInTeam?: undefined }
+  | { signedInTeam: Team | null; state?: undefined };
+
+export const signInEffect = ({ email, password }: SignInInput): ActionEffect<SignInOutcome> =>
   Effect.gen(function* () {
     const t = yield* translations;
     const found = yield* findAccountWithTeam(email);
@@ -59,10 +66,7 @@ function isValidInvitationId(inviteId: string) {
 }
 
 function getSignupBaseUrl() {
-  if (!process.env.BASE_URL) {
-    throw new Error('BASE_URL is not configured');
-  }
-  const baseUrl = new URL(process.env.BASE_URL);
+  const baseUrl = new URL(requireEnv('BASE_URL'));
   const isLocalDevelopment =
     process.env.NODE_ENV !== 'production' &&
     baseUrl.protocol === 'http:' &&
@@ -89,7 +93,7 @@ const discardVerificationRequest = (tokenHash: string) =>
   );
 
 /** Sends the verification email; delivery failures are logged and reported as `false`. */
-const sendVerificationEmail = (message: { to: string; subject: string; text: string }) =>
+const sendVerificationEmail = (message: EmailMessage) =>
   Effect.tryPromise({
     try: () => sendEmail(message),
     catch: (cause) => cause
@@ -105,12 +109,7 @@ const sendVerificationEmail = (message: { to: string; subject: string; text: str
     )
   );
 
-export const signUpEffect = (data: {
-  email: string;
-  inviteId?: string;
-  redirect?: string;
-  priceId?: string;
-}) =>
+export const signUpEffect = (data: SignUpInput): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const { email, inviteId } = data;
     const t = yield* translations;
@@ -215,15 +214,17 @@ async function createAccountFromVerification(
   return { createdUser, createdTeam, priceId };
 }
 
+type CreatedAccount = { createdUser: User; createdTeam: Team; priceId: string | null };
+
+type CompleteSignUpOutcome =
+  | { state: ActionState; created?: undefined }
+  | { created: CreatedAccount; state?: undefined };
+
 export const completeSignUpEffect = ({
   token,
   password,
   confirmPassword
-}: {
-  token: string;
-  password: string;
-  confirmPassword: string;
-}) =>
+}: CompleteSignUpInput): ActionEffect<CompleteSignUpOutcome> =>
   Effect.gen(function* () {
     const t = yield* translations;
     const tokenHash = hashSignupToken(token);
