@@ -4,7 +4,7 @@ import { Effect, Layer } from 'effect';
 vi.mock('next/headers', () => ({ cookies: vi.fn() }));
 vi.mock('@/lib/db/drizzle', () => ({ db: {} }));
 
-import { getUserEffect } from '../lib/db/queries';
+import { getTeamForUserEffect, getUserEffect } from '../lib/db/queries';
 import { DbError, InvalidSessionError } from '../lib/effect/errors';
 import { Repositories, SessionStore } from '../lib/effect/services';
 
@@ -46,5 +46,30 @@ describe('getUserEffect with test layers', () => {
     );
     const exit2 = await Effect.runPromise(getUserEffect.pipe(Effect.flip, Effect.provide(brokenDb)));
     expect(exit2._tag).toBe('DbError');
+  });
+});
+
+describe('getTeamForUserEffect', () => {
+  it('starts the team and Leader queries before either resolves', async () => {
+    const started = [];
+    const pending = (name) => () => {
+      started.push(name);
+      return new Promise(() => {});
+    };
+    const repos = {
+      account: {
+        findSessionUser: async () => ({ id: 5, personId: 1, passwordHash: 'h' }),
+        hasLeaderRole: pending('leader')
+      },
+      team: { findForMember: pending('team') }
+    };
+    const provided = Layer.mergeAll(
+      Layer.succeed(SessionStore, { readToken: Effect.succeed('tok'), verify: () => Effect.succeed(session) }),
+      Layer.succeed(Repositories, { use: (query) => Effect.promise(() => query(repos)) })
+    );
+
+    Effect.runPromise(getTeamForUserEffect.pipe(Effect.provide(provided)));
+
+    await vi.waitFor(() => expect(started).toEqual(['team', 'leader']));
   });
 });

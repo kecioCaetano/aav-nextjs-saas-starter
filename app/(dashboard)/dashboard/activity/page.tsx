@@ -58,9 +58,11 @@ function EmptyActivity({ title, description }: { title: string; description: str
 }
 
 export default async function ActivityPage() {
-  const logs = await getActivityLogs();
-  const t = await getTranslations('Activity');
-  const locale = await getLocale();
+  const [logs, t, locale] = await Promise.all([
+    getActivityLogs(),
+    getTranslations('Activity'),
+    getLocale()
+  ]);
 
   return (
     <section className="flex-1 p-4 lg:p-8">
