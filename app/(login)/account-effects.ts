@@ -83,5 +83,5 @@ export const updateAccountEffect = (user: User, data: { name: string; email: str
       await logActivity(activity, userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT);
     });
 
-    return { name, success: t('accountUpdated') };
+    return { success: t('accountUpdated') };
   });

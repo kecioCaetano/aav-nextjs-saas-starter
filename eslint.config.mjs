@@ -90,6 +90,13 @@ const config = [
     }
   },
   {
+    // .claude/rules/web/patterns.md: server state goes through SWR and apiFetcher.
+    files: ['components/**', 'src/**', 'app/**/*.tsx'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Load server state with SWR and apiFetcher (lib/api/fetcher).' }]
+    }
+  },
+  {
     // Tests may exceed size limits; the pgView builders are declarative SQL views.
     files: ['tests/**', 'lib/db/schema/quotes-orders.ts'],
     rules: { 'max-lines-per-function': 'off' }

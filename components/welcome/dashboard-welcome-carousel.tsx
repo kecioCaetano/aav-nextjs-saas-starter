@@ -14,7 +14,6 @@ type EmblaApi = ReturnType<typeof useEmblaCarousel>[1];
 
 function useCarouselSelection(emblaApi: EmblaApi) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [snapCount, setSnapCount] = useState(0);
 
   const updateSelection = useCallback(() => {
     if (!emblaApi) return;
@@ -23,7 +22,6 @@ function useCarouselSelection(emblaApi: EmblaApi) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    setSnapCount(emblaApi.scrollSnapList().length);
     updateSelection();
     emblaApi.on("select", updateSelection);
     emblaApi.on("reInit", updateSelection);
@@ -34,6 +32,7 @@ function useCarouselSelection(emblaApi: EmblaApi) {
     };
   }, [emblaApi, updateSelection]);
 
+  const snapCount = emblaApi?.scrollSnapList().length ?? 0;
   return { selectedIndex, snapCount };
 }
 

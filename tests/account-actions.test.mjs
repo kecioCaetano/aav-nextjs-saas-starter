@@ -161,7 +161,7 @@ describe('account actions', () => {
   it('updates account details and logs activity in a transaction', async () => {
     const data = { name: 'Updated Name', email: 'updated@example.com' };
     expect(await updateAccount({}, form(data)))
-      .toEqual({ name: data.name, success: 'accountUpdated' });
+      .toEqual({ success: 'accountUpdated' });
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
     expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining(data));
     expect(mocks.db.insert).toHaveBeenCalledOnce();

@@ -8,25 +8,22 @@ import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { updateAccount } from '@/app/(login)/actions';
 import type { PublicUser } from '@/lib/db/schema';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { apiFetcher } from '@/lib/api/fetcher';
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 
 type ActionState = {
-  name?: string;
   error?: string;
   success?: string;
 };
 
 type AccountFormProps = {
-  state: ActionState;
   nameValue?: string;
   emailValue?: string;
 };
 
 function AccountForm({
-  state,
   nameValue = '',
   emailValue = ''
 }: AccountFormProps) {
@@ -41,7 +38,7 @@ function AccountForm({
           id="name"
           name="name"
           placeholder={t('namePlaceholder')}
-          defaultValue={state.name || nameValue}
+          defaultValue={nameValue}
           required
         />
       </div>
@@ -62,23 +59,28 @@ function AccountForm({
   );
 }
 
-function AccountFormWithData({ state }: { state: ActionState }) {
+function AccountFormWithData() {
   const { data: user } = useSWR<PublicUser>('/api/user', apiFetcher);
   return (
     <AccountForm
-      state={state}
       nameValue={user?.name ?? ''}
       emailValue={user?.email ?? ''}
     />
   );
 }
 
+function useAccountForm() {
+  const { mutate } = useSWRConfig();
+  return useActionState<ActionState, FormData>(async (state, formData) => {
+    const result = await updateAccount(state, formData);
+    if ('success' in result && result.success) await mutate('/api/user');
+    return result;
+  }, {});
+}
+
 export default function GeneralPage() {
   const t = useTranslations('General');
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(
-    updateAccount,
-    {}
-  );
+  const [state, formAction, isPending] = useAccountForm();
 
   return (
     <section className="flex-1 p-4 lg:p-8">
@@ -92,8 +94,8 @@ export default function GeneralPage() {
         </CardHeader>
         <CardContent>
           <form className="space-y-4" action={formAction}>
-            <Suspense fallback={<AccountForm state={state} />}>
-              <AccountFormWithData state={state} />
+            <Suspense fallback={<AccountForm />}>
+              <AccountFormWithData />
             </Suspense>
             {state.error && (
               <p className="text-danger text-sm">{state.error}</p>
