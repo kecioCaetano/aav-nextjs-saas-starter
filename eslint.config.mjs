@@ -90,6 +90,27 @@ const config = [
     }
   },
   {
+    // .claude/rules/web/patterns.md: server state goes through SWR and apiFetcher.
+    files: ['components/**', 'src/**', 'app/**/*.tsx'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Load server state with SWR and apiFetcher (lib/api/fetcher).' }]
+    }
+  },
+  {
+    // .claude/rules/web/patterns.md: shared components get data through props. A later block
+    // replaces a rule's options, so restrictedImports is repeated here.
+    files: ['components/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        patterns: [
+          ...restrictedImports,
+          { regex: '^swr(/.*)?$', message: 'Load data in a container and pass it as props.' },
+          { regex: '(^|/)db/queries' + extension + '$', allowTypeImports: true, message: 'Load data in a container and pass it as props.' }
+        ]
+      }]
+    }
+  },
+  {
     // Tests may exceed size limits; the pgView builders are declarative SQL views.
     files: ['tests/**', 'lib/db/schema/quotes-orders.ts'],
     rules: { 'max-lines-per-function': 'off' }

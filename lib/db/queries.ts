@@ -104,10 +104,15 @@ export const getTeamForUserEffect = Effect.gen(function* () {
   }
 
   const repositories = yield* Repositories;
-  const result = yield* repositories.use(({ team }) => team.findForMember(user.id));
+  const [result, isLeader] = yield* Effect.all(
+    [
+      repositories.use(({ team }) => team.findForMember(user.id)),
+      repositories.use(({ account }) => account.hasLeaderRole(user.personId))
+    ],
+    { concurrency: 'unbounded' }
+  );
 
   if (!result?.team) return null;
-  const isLeader = yield* repositories.use(({ account }) => account.hasLeaderRole(user.personId));
   return {
     ...result.team,
     isLeader,

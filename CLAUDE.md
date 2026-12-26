@@ -92,6 +92,7 @@ pnpm db:seed                               # seeds test@test.com / admin123
 - **Billing:** Stripe server actions in `lib/payments`, checkout completion in `app/api/stripe/checkout/route.ts`, webhooks in `app/api/stripe/webhook/route.ts`; team subscription columns are the local billing state.
 - **i18n/preferences:** `src/i18n` (cookie-based locale; supported locales and default in `src/i18n/routing.ts`) and `src/font-scale` (validated cookie, exposed as `data-font-scale` on the root layout). Every message key must exist in all of `messages/en.json`, `pt.json`, `es.json` — `tests/localization.test.mjs` checks this.
 - **Frontend:** components live in feature folders under `components/` (`ui/` holds primitives). Stylesheets live in `styles/` (`global.css` entry, `tokens.css`, `typography.css`); use the `brand-*`, role (`text-heading`, `text-body-copy`, `border-hairline`, ...) and status tokens instead of repeating palette classes. `tests/web-style.test.mjs` guards `.claude/rules/web/coding-style.md`.
+- **Component patterns** (`.claude/rules/web/patterns.md`): containers (in `app/`) load data and pass it to presentational components; ESLint rejects `swr` and `@/lib/db/queries` values in `components/**`, and raw `fetch` in `components/**`, `src/**` and `app/**/*.tsx`. Widgets with shared state use context (`components/welcome`, `components/dashboard`). After a mutating action, `mutate` the affected SWR key instead of copying server data into action state; at sign-out, write `null` to `/api/team` so the server fallback is not reused. Await independent loads together (`Promise.all`, `Effect.all` with `concurrency: 'unbounded'`).
 - **`@/*`** maps to the repository root.
 
 ## Database and migrations
@@ -103,4 +104,5 @@ pnpm db:seed                               # seeds test@test.com / admin123
 ## Tests
 
 - Unit tests are ESM `.mjs` files in `tests/` using Vitest with the `@/` alias; they mock database and framework boundaries.
+- Component tests are `tests/*.test.jsx` using React Testing Library; start them with `// @vitest-environment jsdom`, import `@testing-library/jest-dom/vitest` and call `cleanup` after each test. Async Server Components are covered by E2E, not Vitest.
 - E2E specs are `tests/e2e/*.spec.mjs`; use `tests/e2e/helpers.mjs` and force the `locale` cookie to `en` when asserting visible text.

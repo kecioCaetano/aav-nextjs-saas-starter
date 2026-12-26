@@ -104,3 +104,32 @@ describe('lint bypasses stay closed', () => {
     expect(await syntax(code, 'app/api/example/route.ts')).toHaveLength(0);
   }, 30_000);
 });
+
+describe('client code loads server state through SWR', () => {
+  const rawFetch = (filePath) =>
+    violations("export const load = () => fetch('/api/user');", filePath, 'no-restricted-globals');
+
+  it.each(['components/example.tsx', 'app/example.tsx', 'src/example.ts'])('rejects fetch in %s', async (filePath) => {
+    expect(await rawFetch(filePath)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows fetch in the fetcher', async () => {
+    expect(await rawFetch('lib/api/fetcher.ts')).toHaveLength(0);
+  }, 30_000);
+});
+
+describe('shared components get data through props', () => {
+  const inComponent = (code) => dataAccess(code, 'components/example.tsx');
+
+  it.each([
+    "import useSWR from 'swr';",
+    "import { getUser } from '@/lib/db/queries';",
+    "import { eq } from 'drizzle-orm';"
+  ])('rejects %s', async (code) => {
+    expect(await inComponent(code)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows query types', async () => {
+    expect(await inComponent("import type { getUser } from '@/lib/db/queries';")).toHaveLength(0);
+  }, 30_000);
+});
