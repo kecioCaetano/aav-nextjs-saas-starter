@@ -117,3 +117,19 @@ describe('client code loads server state through SWR', () => {
     expect(await rawFetch('lib/api/fetcher.ts')).toHaveLength(0);
   }, 30_000);
 });
+
+describe('shared components get data through props', () => {
+  const inComponent = (code) => dataAccess(code, 'components/example.tsx');
+
+  it.each([
+    "import useSWR from 'swr';",
+    "import { getUser } from '@/lib/db/queries';",
+    "import { eq } from 'drizzle-orm';"
+  ])('rejects %s', async (code) => {
+    expect(await inComponent(code)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows query types', async () => {
+    expect(await inComponent("import type { getUser } from '@/lib/db/queries';")).toHaveLength(0);
+  }, 30_000);
+});

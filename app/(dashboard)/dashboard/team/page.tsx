@@ -6,19 +6,16 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
-  CardFooter
+  CardTitle
 } from '@/components/ui/card';
-import { customerPortalAction } from '@/lib/payments/actions';
 import { useActionState, type ReactNode } from 'react';
 import type { TeamDataWithMembers, PublicUser } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import useSWR from 'swr';
 import { apiFetcher } from '@/lib/api/fetcher';
 import { Suspense } from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Loader2, PlusCircle } from 'lucide-react';
+import { InviteForm } from '@/components/team/invite-form';
+import { SubscriptionCard } from '@/components/team/subscription-card';
 import { useTranslations } from 'next-intl';
 
 type ActionState = {
@@ -38,39 +35,8 @@ function SubscriptionSkeleton() {
 }
 
 function ManageSubscription() {
-  const t = useTranslations('Team');
   const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
-
-  return (
-    <Card className="mb-8">
-      <CardHeader>
-        <CardTitle>{t('subscription')}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-            <div className="mb-4 sm:mb-0">
-              <p className="font-medium">
-                {t('currentPlan', { plan: teamData?.planName || t('free') })}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {teamData?.subscriptionStatus === 'active'
-                  ? t('billedMonthly')
-                  : teamData?.subscriptionStatus === 'trialing'
-                  ? t('trialPeriod')
-                  : t('noSubscription')}
-              </p>
-            </div>
-            <form action={customerPortalAction}>
-              <Button type="submit" variant="outline">
-                {t('manageSubscription')}
-              </Button>
-            </form>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  return <SubscriptionCard teamData={teamData} />;
 }
 
 function TeamMembersSkeleton() {
@@ -224,83 +190,11 @@ function InviteTeamMemberSkeleton() {
   );
 }
 
-function InviteEmailField({ disabled }: { disabled: boolean }) {
-  const t = useTranslations('Team');
-  return (
-    <div>
-      <Label htmlFor="email" className="mb-2">
-        {t('email')}
-      </Label>
-      <Input
-        id="email"
-        name="email"
-        type="email"
-        placeholder={t('emailPlaceholder')}
-        required
-        disabled={disabled}
-      />
-    </div>
-  );
-}
-
-function InviteSubmitButton({ isPending, disabled }: { isPending: boolean; disabled: boolean }) {
-  const t = useTranslations('Team');
-  return (
-    <Button
-      type="submit"
-      className="bg-brand-500 hover:bg-brand-600 text-white"
-      disabled={isPending || disabled}
-    >
-      {isPending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          {t('inviting')}
-        </>
-      ) : (
-        <>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          {t('inviteMember')}
-        </>
-      )}
-    </Button>
-  );
-}
-
 function InviteTeamMember() {
-  const t = useTranslations('Team');
   const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
-  const isLeader = teamData?.isLeader;
-  const [inviteState, inviteAction, isInvitePending] = useActionState<
-    ActionState,
-    FormData
-  >(inviteTeamMember, {});
+  const [state, action, isPending] = useActionState<ActionState, FormData>(inviteTeamMember, {});
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('invite')}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form action={inviteAction} className="space-y-4">
-          <InviteEmailField disabled={!isLeader} />
-          {inviteState?.error && (
-            <p className="text-danger">{inviteState.error}</p>
-          )}
-          {inviteState?.success && (
-            <p className="text-success">{inviteState.success}</p>
-          )}
-          <InviteSubmitButton isPending={isInvitePending} disabled={!isLeader} />
-        </form>
-      </CardContent>
-      {!isLeader && (
-        <CardFooter>
-          <p className="text-sm text-muted-foreground">
-            {t('ownerRequired')}
-          </p>
-        </CardFooter>
-      )}
-    </Card>
-  );
+  return <InviteForm isLeader={!!teamData?.isLeader} state={state} action={action} isPending={isPending} />;
 }
 
 export default function TeamPage() {
