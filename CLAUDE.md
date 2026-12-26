@@ -103,4 +103,5 @@ pnpm db:seed                               # seeds test@test.com / admin123
 ## Tests
 
 - Unit tests are ESM `.mjs` files in `tests/` using Vitest with the `@/` alias; they mock database and framework boundaries.
+- Component tests are `tests/*.test.jsx` using React Testing Library; start them with `// @vitest-environment jsdom`, import `@testing-library/jest-dom/vitest` and call `cleanup` after each test. Async Server Components are covered by E2E, not Vitest.
 - E2E specs are `tests/e2e/*.spec.mjs`; use `tests/e2e/helpers.mjs` and force the `locale` cookie to `en` when asserting visible text.
