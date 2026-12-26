@@ -3,7 +3,7 @@
 import {cookies} from 'next/headers'
 import { isLocale } from './routing';
 
-export async function setLocale(locale: string){
+export async function setLocale(locale: string): Promise<void> {
 
     if(!isLocale(locale)){
         throw new Error('Unsupported locale')

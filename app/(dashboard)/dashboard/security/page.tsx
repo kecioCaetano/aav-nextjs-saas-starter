@@ -8,18 +8,17 @@ import { Lock, Trash2, Loader2, type LucideIcon } from 'lucide-react';
 import { useActionState, useEffect, useState, type ComponentProps } from 'react';
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
 import { useTranslations } from 'next-intl';
+import type { ActionState } from '@/lib/auth/middleware';
 import { hasValidPasswordLength, PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 import { PasswordGuidance } from '@/components/password/password-guidance';
 import { PasswordInput } from '@/components/password/password-input';
 
-type PasswordState = {
-  error?: string;
-  success?: string;
-};
-
-type DeleteState = {
-  error?: string;
-  success?: string;
+type PasswordFieldProps = {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
 };
 
 function PasswordField({
@@ -28,13 +27,7 @@ function PasswordField({
   label,
   value,
   onChange,
-}: {
-  id: string;
-  name: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
+}: PasswordFieldProps) {
   return (
     <div>
       <Label htmlFor={id} className="mb-2">
@@ -55,18 +48,20 @@ function PasswordField({
   );
 }
 
+type PendingButtonProps = {
+  isPending: boolean;
+  pendingLabel: string;
+  label: string;
+  icon: LucideIcon;
+} & ComponentProps<typeof Button>;
+
 function PendingButton({
   isPending,
   pendingLabel,
   label,
   icon: Icon,
   ...buttonProps
-}: {
-  isPending: boolean;
-  pendingLabel: string;
-  label: string;
-  icon: LucideIcon;
-} & ComponentProps<typeof Button>) {
+}: PendingButtonProps) {
   return (
     <Button type="submit" {...buttonProps}>
       {isPending ? (
@@ -84,17 +79,19 @@ function PendingButton({
   );
 }
 
+type PasswordFormFieldsProps = {
+  newPassword: string;
+  confirmation: string;
+  onNewPasswordChange: (value: string) => void;
+  onConfirmationChange: (value: string) => void;
+};
+
 function PasswordFormFields({
   newPassword,
   confirmation,
   onNewPasswordChange,
   onConfirmationChange,
-}: {
-  newPassword: string;
-  confirmation: string;
-  onNewPasswordChange: (value: string) => void;
-  onConfirmationChange: (value: string) => void;
-}) {
+}: PasswordFormFieldsProps) {
   const t = useTranslations('Security');
   return (
     <>
@@ -136,7 +133,7 @@ function ChangePasswordCard() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [passwordState, passwordAction, isPasswordPending] = useActionState<
-    PasswordState,
+    ActionState,
     FormData
   >(updatePassword, {});
 
@@ -183,7 +180,7 @@ function ChangePasswordCard() {
 function DeleteAccountCard() {
   const t = useTranslations('Security');
   const [deleteState, deleteAction, isDeletePending] = useActionState<
-    DeleteState,
+    ActionState,
     FormData
   >(deleteAccount, {});
 

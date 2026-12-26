@@ -2,9 +2,9 @@ import Stripe from 'stripe';
 import { Effect, Layer } from 'effect';
 import { redirect } from 'next/navigation';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
-import { BillingConfigError, StripeError } from '@/lib/effect/errors';
+import { BillingConfigError, StripeError, type DbError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
-import { StripeClient } from '@/lib/effect/services';
+import { StripeClient, type Repositories } from '@/lib/effect/services';
 import type { Team, User } from '@/lib/db/schema';
 import {
   getTeamByStripeCustomerIdEffect,
@@ -30,6 +30,22 @@ export const StripeLive = Layer.succeed(
       })
   })
 );
+
+type PriceSummary = {
+  id: string;
+  productId: string;
+  unitAmount: number | null;
+  currency: string;
+  interval: Stripe.Price.Recurring.Interval | undefined;
+  trialPeriodDays: number | null | undefined;
+};
+
+type ProductSummary = {
+  id: string;
+  name: string;
+  description: string | null;
+  defaultPriceId: string | undefined;
+};
 
 const callStripe = <A>(f: (client: Stripe) => PromiseLike<A>) =>
   Effect.flatMap(StripeClient, (service) => service.use(f));
@@ -148,7 +164,9 @@ const portalSessionEffect = (team: Team & { stripeCustomerId: string; stripeProd
     );
   });
 
-export async function createCustomerPortalSession(team: Team) {
+export async function createCustomerPortalSession(
+  team: Team
+): Promise<Stripe.BillingPortal.Session> {
   if (!team.stripeCustomerId || !team.stripeProductId) {
     redirect('/pricing');
   }
@@ -162,7 +180,9 @@ export async function createCustomerPortalSession(team: Team) {
   );
 }
 
-export const handleSubscriptionChangeEffect = (subscription: Stripe.Subscription) =>
+export const handleSubscriptionChangeEffect = (
+  subscription: Stripe.Subscription
+): Effect.Effect<void, DbError, Repositories> =>
   Effect.gen(function* () {
     const customerId = subscription.customer as string;
     const subscriptionId = subscription.id;
@@ -193,11 +213,11 @@ export const handleSubscriptionChangeEffect = (subscription: Stripe.Subscription
     }
   });
 
-export async function handleSubscriptionChange(subscription: Stripe.Subscription) {
+export async function handleSubscriptionChange(subscription: Stripe.Subscription): Promise<void> {
   await runOrThrow(handleSubscriptionChangeEffect(subscription).pipe(Effect.provide(RepositoriesLive)));
 }
 
-export async function getStripePrices() {
+export async function getStripePrices(): Promise<PriceSummary[]> {
   const prices = await runOrThrow(
     callStripe((c) =>
       c.prices.list({
@@ -219,7 +239,7 @@ export async function getStripePrices() {
   }));
 }
 
-export async function getStripeProducts() {
+export async function getStripeProducts(): Promise<ProductSummary[]> {
   const products = await runOrThrow(
     callStripe((c) =>
       c.products.list({

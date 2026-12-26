@@ -1,12 +1,15 @@
 import { Effect } from 'effect';
-import type { TeamSubscription } from './repositories';
-import type { PublicUser, User } from './schema';
+import type { RepositorySet, TeamSubscription } from './repositories';
+import type { ActivityEntry } from './repositories/activity';
+import type { PublicUser, Team, TeamDataWithMembers, User } from './schema';
 import { AuthLive, RepositoriesLive } from '@/lib/effect/auth-layers';
-import { UnauthenticatedError } from '@/lib/effect/errors';
+import { UnauthenticatedError, type DbError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { Repositories, SessionStore } from '@/lib/effect/services';
 
 const ACTIVITY_LOG_LIMIT = 10;
+
+type UserWithTeam = NonNullable<Awaited<ReturnType<RepositorySet['account']['findWithTeam']>>>;
 
 export const getUserEffect = Effect.gen(function* () {
   const sessions = yield* SessionStore;
@@ -49,18 +52,23 @@ export async function getPublicUser(): Promise<PublicUser | null> {
   return user ? { id: user.id, name: user.name, email: user.email } : null;
 }
 
-export const getTeamByStripeCustomerIdEffect = (customerId: string) =>
+export const getTeamByStripeCustomerIdEffect = (
+  customerId: string
+): Effect.Effect<Team | null, DbError, Repositories> =>
   Effect.gen(function* () {
     const repositories = yield* Repositories;
     const found = yield* repositories.use(({ team }) => team.findByStripeCustomerId(customerId));
     return found ?? null;
   });
 
-export async function getTeamByStripeCustomerId(customerId: string) {
+export async function getTeamByStripeCustomerId(customerId: string): Promise<Team | null> {
   return runOrThrow(getTeamByStripeCustomerIdEffect(customerId).pipe(Effect.provide(RepositoriesLive)));
 }
 
-export const updateTeamSubscriptionEffect = (teamId: number, subscription: TeamSubscription) =>
+export const updateTeamSubscriptionEffect = (
+  teamId: number,
+  subscription: TeamSubscription
+): Effect.Effect<void, DbError, Repositories> =>
   Effect.gen(function* () {
     const repositories = yield* Repositories;
     yield* repositories.use(({ team }) => team.updateSubscription(teamId, subscription));
@@ -69,11 +77,11 @@ export const updateTeamSubscriptionEffect = (teamId: number, subscription: TeamS
 export async function updateTeamSubscription(
   teamId: number,
   subscriptionData: TeamSubscription
-) {
+): Promise<void> {
   await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(RepositoriesLive)));
 }
 
-export async function getUserWithTeam(userId: number) {
+export async function getUserWithTeam(userId: number): Promise<UserWithTeam | undefined> {
   return runOrThrow(
     Effect.flatMap(Repositories, (repositories) =>
       repositories.use(({ account }) => account.findWithTeam(userId))
@@ -93,7 +101,7 @@ const getActivityLogsEffect = Effect.gen(function* () {
   );
 });
 
-export async function getActivityLogs() {
+export async function getActivityLogs(): Promise<ActivityEntry[]> {
   return runOrThrow(getActivityLogsEffect.pipe(Effect.provide(AuthLive)));
 }
 
@@ -123,6 +131,6 @@ export const getTeamForUserEffect = Effect.gen(function* () {
   };
 });
 
-export async function getTeamForUser() {
+export async function getTeamForUser(): Promise<TeamDataWithMembers | null> {
   return runOrThrow(getTeamForUserEffect.pipe(Effect.provide(AuthLive)));
 }

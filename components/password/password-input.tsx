@@ -6,14 +6,16 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+type PasswordInputProps = Omit<ComponentProps<typeof Input>, 'id' | 'type'> & {
+  id: string;
+  fieldLabel: string;
+};
+
 export function PasswordInput({
   id,
   fieldLabel,
   ...props
-}: Omit<ComponentProps<typeof Input>, 'id' | 'type'> & {
-  id: string;
-  fieldLabel: string;
-}) {
+}: PasswordInputProps) {
   const t = useTranslations('PasswordVisibility');
   const [visible, setVisible] = useState(false);
   const actionLabel = t(visible ? 'hideField' : 'showField', { field: fieldLabel });

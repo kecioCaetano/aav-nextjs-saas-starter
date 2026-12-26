@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 
 type SectionProps = { dashboard: boolean };
 
-function GetStartedButton({ className }: { className: string }) {
+type GetStartedButtonProps = { className: string };
+
+function GetStartedButton({ className }: GetStartedButtonProps) {
   const intro = useTranslations("Introduction");
   return (
     <Button asChild size="lg" className={className}>
@@ -200,7 +202,9 @@ function CtaSection({ dashboard }: SectionProps) {
   );
 }
 
-export function WelcomeContent({ dashboard = false }: { dashboard?: boolean }) {
+type WelcomeContentProps = { dashboard?: boolean };
+
+export function WelcomeContent({ dashboard = false }: WelcomeContentProps) {
   return (
     <div className={dashboard ? "mx-auto w-full max-w-4xl" : undefined}>
       <HeroSection dashboard={dashboard} />

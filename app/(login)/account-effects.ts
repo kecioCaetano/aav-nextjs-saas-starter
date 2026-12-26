@@ -4,12 +4,14 @@ import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/pas
 import { getUserWithTeam } from '@/lib/db/queries';
 import type { RepositorySet } from '@/lib/db/repositories';
 import { Repositories } from '@/lib/effect/services';
-import { logActivity, logActivityEffect, translations } from './action-support';
+import type { ActionState } from '@/lib/auth/middleware';
+import { logActivity, logActivityEffect, translations, type ActionEffect } from './action-support';
+import type { UpdateAccountInput, UpdatePasswordInput } from './schemas';
 
 export const updatePasswordEffect = (
   user: User,
-  data: { currentPassword: string; newPassword: string; confirmPassword: string }
-) =>
+  data: UpdatePasswordInput
+): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const { currentPassword, newPassword, confirmPassword } = data;
     const t = yield* translations;
@@ -53,7 +55,10 @@ async function softDeleteAccount(
   }
 }
 
-export const deleteAccountEffect = (user: User, password: string) =>
+export const deleteAccountEffect = (
+  user: User,
+  password: string
+): ActionEffect<{ error: string; deleted?: undefined } | { deleted: true; error?: undefined }> =>
   Effect.gen(function* () {
     const t = yield* translations;
     const repositories = yield* Repositories;
@@ -71,7 +76,7 @@ export const deleteAccountEffect = (user: User, password: string) =>
     return { deleted: true as const };
   });
 
-export const updateAccountEffect = (user: User, data: { name: string; email: string }) =>
+export const updateAccountEffect = (user: User, data: UpdateAccountInput): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const { name, email } = data;
     const t = yield* translations;

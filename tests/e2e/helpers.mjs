@@ -3,12 +3,24 @@ import { expect } from '@playwright/test';
 import postgres from 'postgres';
 
 export const password = 'original-password-123';
+/** @returns {string} */
 export const uniqueEmail = () => `e2e-${randomUUID().replaceAll('-', '').slice(0, 20)}@example.test`;
 
+/**
+ * Forces the English locale so tests can assert visible text.
+ * @param {import('@playwright/test').BrowserContext} context
+ * @param {string} baseURL
+ */
 export async function english(context, baseURL) {
   await context.addCookies([{ name: 'locale', value: 'en', url: baseURL }]);
 }
 
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} email
+ * @param {string} secret
+ * @param {'signin' | 'signup'} mode
+ */
 export async function submitAuth(page, email, secret, mode) {
   await page.getByLabel('Email', { exact: true }).fill(email);
   if (mode === 'signin') await page.getByLabel('Password', { exact: true }).fill(secret);
@@ -16,6 +28,13 @@ export async function submitAuth(page, email, secret, mode) {
   if (mode === 'signup') await completeSignupFromEmail(page, email, secret);
 }
 
+/**
+ * Follows the verification link captured by Mailpit and finishes the account.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} email
+ * @param {string} secret
+ * @param {(page: import('@playwright/test').Page) => Promise<void>} [inspectForm]
+ */
 export async function completeSignupFromEmail(page, email, secret, inspectForm) {
   await expect(page.getByRole('status')).toContainText('verification link');
   const mailpit = process.env.E2E_MAILPIT_URL || 'http://127.0.0.1:31180';
@@ -48,6 +67,11 @@ export async function completeSignupFromEmail(page, email, secret, inspectForm) 
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
 }
 
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [email]
+ * @returns {Promise<string>} The registered address.
+ */
 export async function signup(page, email = uniqueEmail()) {
   await page.goto('/sign-up');
   await submitAuth(page, email, password, 'signup');
@@ -58,6 +82,7 @@ export async function signup(page, email = uniqueEmail()) {
   return email;
 }
 
+/** @param {import('@playwright/test').Page} page */
 export async function signout(page) {
   const toggleSidebar = page.getByRole('button', { name: 'Toggle sidebar' });
   if (await toggleSidebar.isVisible()) await toggleSidebar.click();

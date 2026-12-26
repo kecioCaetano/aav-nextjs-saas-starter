@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { isFontScale } from './config';
 
-export async function setFontScale(value: string) {
+export async function setFontScale(value: string): Promise<void> {
   if (!isFontScale(value)) {
     throw new Error('Unsupported font scale');
   }

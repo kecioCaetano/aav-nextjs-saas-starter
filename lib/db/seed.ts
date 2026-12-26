@@ -83,7 +83,7 @@ async function seed() {
 }
 
 seed()
-  .catch((error) => {
+  .catch((error: unknown) => {
     console.error('Seed process failed:', error);
     process.exit(1);
   })

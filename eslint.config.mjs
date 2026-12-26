@@ -51,6 +51,18 @@ const rawResponses = [
   'NewExpression[callee.name=/^(Next)?Response$/][arguments.length>0]:not([arguments.0.raw="null"])'
 ].map((selector) => ({ selector, message: envelopeMessage }));
 
+// .claude/rules/typescript/coding-style.md.
+const formDataCast = {
+  selector: 'TSAsExpression > CallExpression.expression[callee.object.name="formData"][callee.property.name="get"]',
+  message: 'Validate form values with a Zod schema instead of casting them.'
+};
+const inlineProps = {
+  selector: ':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) > ObjectPattern.params > TSTypeAnnotation.typeAnnotation TSTypeLiteral',
+  message: 'Name the props type (interface or type).'
+};
+const componentType = { message: 'Type the props parameter instead of using React.FC.' };
+const sourceSyntax = [...restrictedDynamicImports, formDataCast];
+
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -58,10 +70,30 @@ const config = [
   {
     // Existing code predates the linter; surface these as warnings instead of blocking.
     rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
-      'prefer-const': 'warn',
       'react-hooks/set-state-in-effect': 'warn'
     }
+  },
+  {
+    // .claude/rules/typescript/coding-style.md.
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-restricted-types': ['error', {
+        types: {
+          FC: componentType,
+          'React.FC': componentType,
+          FunctionComponent: componentType,
+          'React.FunctionComponent': componentType
+        }
+      }],
+      'no-param-reassign': ['error', { props: true }],
+      'no-var': 'error',
+      'prefer-const': 'error'
+    }
+  },
+  {
+    // Component return types stay inferred (.claude/rules/react/coding-style.md).
+    files: ['**/*.ts'],
+    rules: { '@typescript-eslint/explicit-module-boundary-types': 'error' }
   },
   {
     // .claude/rules/common/coding-style.md limits.
@@ -78,7 +110,7 @@ const config = [
     ignores: dataLayer,
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', { patterns: restrictedImports }],
-      'no-restricted-syntax': ['error', ...restrictedDynamicImports]
+      'no-restricted-syntax': ['error', ...sourceSyntax]
     }
   },
   {
@@ -86,7 +118,15 @@ const config = [
     // options, so the dynamic import selectors are repeated here.
     files: ['app/api/**/' + sources.slice(3), 'app/**/route.{ts,tsx,js,jsx,mjs}'],
     rules: {
-      'no-restricted-syntax': ['error', ...restrictedDynamicImports, ...rawResponses]
+      'no-restricted-syntax': ['error', ...sourceSyntax, ...rawResponses]
+    }
+  },
+  {
+    // Props types are named. A later block replaces a rule's options, so sourceSyntax is repeated.
+    files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
+    ignores: ['app/api/**', 'app/**/route.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps]
     }
   },
   {

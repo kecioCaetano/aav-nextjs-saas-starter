@@ -1,5 +1,11 @@
 import { readFile } from 'node:fs/promises';
 
+/**
+ * Applies the journalled migrations to `schema`.
+ * @param {import('postgres').Sql} client
+ * @param {string} schema
+ * @param {string} [through] Last migration tag to apply.
+ */
 export async function migrateSchema(client, schema, through) {
   if (!/^[a-zA-Z0-9_]+$/.test(schema)) throw new Error('Invalid test schema name');
   const directory = new URL('../lib/db/migrations/', import.meta.url);

@@ -90,7 +90,9 @@ function useCarousel() {
   return state;
 }
 
-function Slide({ position, children }: { position: number; children: ReactNode }) {
+type SlideProps = { position: number; children: ReactNode };
+
+function Slide({ position, children }: SlideProps) {
   const t = useTranslations("Introduction");
   const { selectedIndex } = useCarousel();
   return (
@@ -232,17 +234,19 @@ function SlideDots() {
   );
 }
 
+type StepButtonProps = {
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+  icon: LucideIcon;
+};
+
 function StepButton({
   onClick,
   disabled,
   label,
   icon: Icon,
-}: {
-  onClick: () => void;
-  disabled: boolean;
-  label: string;
-  icon: LucideIcon;
-}) {
+}: StepButtonProps) {
   return (
     <Button
       type="button"

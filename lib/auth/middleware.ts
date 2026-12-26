@@ -14,13 +14,19 @@ export type ActionState = {
   email?: string;
 };
 
+/** A form action for `useActionState`; invalid input yields `{ error }`. */
+type FormAction<T> = (prevState: ActionState, formData: FormData) => Promise<T | { error: string }>;
+
 type ValidatedActionFunction<S extends z.ZodTypeAny, T> = (
   data: z.infer<S>,
   formData: FormData
 ) => Promise<T>;
 
 /** Parses form data with `schema`; fails with the first issue as a `ValidationError`. */
-export const parseFormEffect = <S extends z.ZodTypeAny>(schema: S, formData: FormData) =>
+export const parseFormEffect = <S extends z.ZodTypeAny>(
+  schema: S,
+  formData: FormData
+): Effect.Effect<z.infer<S>, ValidationError> =>
   Effect.suspend(() => {
     const result = schema.safeParse(Object.fromEntries(formData));
     return result.success
@@ -65,7 +71,7 @@ const validationState = (error: ValidationError) =>
 export function validatedAction<S extends z.ZodTypeAny, T>(
   schema: S,
   action: ValidatedActionFunction<S, T>
-) {
+): FormAction<T> {
   return async (prevState: ActionState, formData: FormData) => {
     const outcome = await runOrThrow(
       parseFormEffect(schema, formData).pipe(
@@ -88,7 +94,7 @@ type ValidatedActionWithUserFunction<S extends z.ZodTypeAny, T> = (
 export function validatedActionWithUser<S extends z.ZodTypeAny, T>(
   schema: S,
   action: ValidatedActionWithUserFunction<S, T>
-) {
+): FormAction<T> {
   return async (prevState: ActionState, formData: FormData) => {
     const outcome = await runOrThrow(
       Effect.gen(function* () {

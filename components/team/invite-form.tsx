@@ -2,12 +2,15 @@
 
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ActionState } from '@/lib/auth/middleware';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-function InviteEmailField({ disabled }: { disabled: boolean }) {
+type InviteEmailFieldProps = { disabled: boolean };
+
+function InviteEmailField({ disabled }: InviteEmailFieldProps) {
   const t = useTranslations('Team');
   return (
     <div>
@@ -26,7 +29,9 @@ function InviteEmailField({ disabled }: { disabled: boolean }) {
   );
 }
 
-function InviteSubmitButton({ isPending, disabled }: { isPending: boolean; disabled: boolean }) {
+type InviteSubmitButtonProps = { isPending: boolean; disabled: boolean };
+
+function InviteSubmitButton({ isPending, disabled }: InviteSubmitButtonProps) {
   const t = useTranslations('Team');
   return (
     <Button
@@ -49,17 +54,19 @@ function InviteSubmitButton({ isPending, disabled }: { isPending: boolean; disab
   );
 }
 
+type InviteFormProps = {
+  isLeader: boolean;
+  state: ActionState;
+  action: (formData: FormData) => void;
+  isPending: boolean;
+};
+
 export function InviteForm({
   isLeader,
   state,
   action,
   isPending
-}: {
-  isLeader: boolean;
-  state: { error?: string; success?: string };
-  action: (formData: FormData) => void;
-  isPending: boolean;
-}) {
+}: InviteFormProps) {
   const t = useTranslations('Team');
 
   return (

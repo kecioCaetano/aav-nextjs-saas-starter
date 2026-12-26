@@ -8,6 +8,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/payments/stripe';
 import Stripe from 'stripe';
 import { getUser } from '@/lib/db/queries';
+import { z } from 'zod';
+
+const sessionIdSchema = z.string().regex(/^cs_\w+$/).max(255);
 
 async function retrieveCheckoutDetails(sessionId: string) {
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
@@ -75,16 +78,16 @@ const saveTeamSubscriptionEffect = (
     );
   });
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest): Promise<NextResponse> {
   const searchParams = request.nextUrl.searchParams;
-  const sessionId = searchParams.get('session_id');
+  const sessionId = sessionIdSchema.safeParse(searchParams.get('session_id'));
 
-  if (!sessionId) {
+  if (!sessionId.success) {
     return NextResponse.redirect(new URL('/pricing', request.url));
   }
 
   try {
-    const details = await retrieveCheckoutDetails(sessionId);
+    const details = await retrieveCheckoutDetails(sessionId.data);
 
     const userId = details.session.client_reference_id;
     const user = await getUser();

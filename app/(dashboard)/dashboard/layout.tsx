@@ -9,11 +9,13 @@ import { mutate } from "swr";
 import { signOut } from "@/app/(login)/actions";
 import { Sidebar } from "@/components/dashboard/sidebar";
 
+type DashboardLayoutProps = {
+  children: React.ReactNode;
+};
+
 export default function DashboardLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

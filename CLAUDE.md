@@ -64,7 +64,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Commands
 
-Use pnpm. `pnpm lint` runs ESLint (Next + react-hooks rules; pre-existing issues are warnings; file size, function length, nesting depth, `console.log`, data access outside the repositories and raw JSON in API routes are errors, see `eslint.config.mjs`); `pnpm build` is the type check.
+Use pnpm. `pnpm lint` runs ESLint (Next + react-hooks rules; pre-existing issues are warnings; file size, function length, nesting depth, `console.log`, data access outside the repositories, raw JSON in API routes and the TypeScript style rules (`any`, `React.FC`, parameter mutation, missing return types on `.ts` exports, inline component props types, cast `formData` values) are errors, see `eslint.config.mjs`); `pnpm build` is the type check.
 
 ```bash
 pnpm dev                                   # Next.js dev server (Turbopack)
@@ -99,7 +99,7 @@ pnpm db:seed                               # seeds test@test.com / admin123
 
 - `lib/db/schema/` is canonical, split by domain: `identity.ts` (people/roles/systems/menus/addresses), `vehicles.ts`, `quotes-orders.ts`, `saas.ts` (teams/invitations/activity, relations, `ActivityType`); import everything from `@/lib/db/schema`. Many tables use `tb_*` names and there are SQL views (`vw_*`) created in hand-written migrations.
 - Migrations in `lib/db/migrations` are applied in `meta/_journal.json` order. Hand-written SQL migrations must be registered in the journal, separate statements with `--> statement-breakpoint`, and qualify objects as `"public".` — the test harness (`tests/migrate-schema.mjs`) rewrites `"public".` to the isolated test schema. Keep migrations additive.
-- Preserve team scoping at the query level for membership/invitation operations; Leader-only operations lock team/membership rows inside a transaction before mutating, and activity entries use the `ActivityType` enum.
+- Preserve team scoping at the query level for membership/invitation operations; Leader-only operations lock team/membership rows inside a transaction before mutating, and activity entries use the `ActivityType` values (an `as const` object; TypeScript enums are rejected by `erasableSyntaxOnly`).
 
 ## Tests
 
