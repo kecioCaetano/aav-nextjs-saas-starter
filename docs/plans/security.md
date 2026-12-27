@@ -112,7 +112,7 @@ The per-email sign-in limit is deliberately loose: a strict one would let anyone
 
 9.1. `lib/log.ts`: `logError(context, error)` writes only the error name and code. Use it in `lib/api/response.ts`, both Stripe routes and `proxy.ts`.
 9.2. Extend `lib/env.ts` with a Zod schema for `POSTGRES_URL`, `AUTH_SECRET` (at least 32 characters), `BASE_URL` (HTTPS in production), both Stripe secrets and `RESEND_API_KEY`. Errors name the variable, never its value.
-9.3. `instrumentation.ts` runs the check when a production server starts, not during `next build`.
+9.3. `instrumentation.ts` runs the check when a production server starts, not during `next build`. Next keeps the process running after a failure, but every request answers 500.
 9.4. Replace `process.env.X!` and unchecked `BASE_URL` in `lib/payments/stripe.ts` with `requireEnv`.
 
 ## 10. Phase 7: keep it enforced

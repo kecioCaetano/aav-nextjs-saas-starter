@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { BillingConfigError, StripeError, type DbError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
+import { requireEnv } from '@/lib/env';
 import { Repositories, StripeClient } from '@/lib/effect/services';
 import type { Team, User } from '@/lib/db/schema';
 import {
@@ -12,7 +13,7 @@ import {
   updateTeamSubscriptionEffect
 } from '@/lib/db/queries';
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+export const stripe = new Stripe(requireEnv('STRIPE_SECRET_KEY'), {
   apiVersion: '2025-04-30.basil'
 });
 
@@ -63,8 +64,8 @@ const checkoutSessionEffect = (team: Team, user: User, priceId: string) =>
         }
       ],
       mode: 'subscription',
-      success_url: `${process.env.BASE_URL}/api/stripe/checkout?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.BASE_URL}/pricing`,
+      success_url: `${requireEnv('BASE_URL')}/api/stripe/checkout?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${requireEnv('BASE_URL')}/pricing`,
       customer: team.stripeCustomerId || undefined,
       client_reference_id: user.id.toString(),
       metadata: { identity: 'people-role' },
@@ -173,7 +174,7 @@ const portalSessionEffect = (team: Team & { stripeCustomerId: string; stripeProd
     return yield* stripeClient.use((c) =>
       c.billingPortal.sessions.create({
         customer: team.stripeCustomerId,
-        return_url: `${process.env.BASE_URL}/dashboard`,
+        return_url: `${requireEnv('BASE_URL')}/dashboard`,
         configuration: configuration.id
       })
     );
