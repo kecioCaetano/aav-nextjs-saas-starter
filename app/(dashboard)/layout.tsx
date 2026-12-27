@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import type { PublicUser } from "@/lib/db/schema";
-import useSWR from "swr";
-import { apiFetcher } from "@/lib/api/fetcher";
+import { useUser } from "@/hooks/use-user";
 import { ModeToggle } from "@/components/preferences/modeToggle";
 import Image from "next/image";
 import LanguageSwitcher from "@/components/preferences/languageSwitcher";
@@ -14,7 +12,7 @@ import { useTranslations } from "next-intl";
 
 function UserLink() {
   const t = useTranslations("Header");
-  const { data: user } = useSWR<PublicUser | null>("/api/user", apiFetcher);
+  const { data: user } = useUser();
 
   if (user) return null;
 

@@ -1,18 +1,15 @@
 'use client';
 
-import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { updateAccount } from '@/app/(login)/actions';
-import type { PublicUser } from '@/lib/db/schema';
-import useSWR, { useSWRConfig } from 'swr';
-import { apiFetcher } from '@/lib/api/fetcher';
+import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
+import { useUser } from '@/hooks/use-user';
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
-import type { ActionState } from '@/lib/auth/middleware';
 
 type AccountFormProps = {
   nameValue?: string;
@@ -56,7 +53,7 @@ function AccountForm({
 }
 
 function AccountFormWithData() {
-  const { data: user } = useSWR<PublicUser>('/api/user', apiFetcher);
+  const { data: user } = useUser();
   return (
     <AccountForm
       nameValue={user?.name ?? ''}
@@ -65,18 +62,9 @@ function AccountFormWithData() {
   );
 }
 
-function useAccountForm() {
-  const { mutate } = useSWRConfig();
-  return useActionState<ActionState, FormData>(async (state, formData) => {
-    const result = await updateAccount(state, formData);
-    if ('success' in result && result.success) await mutate('/api/user');
-    return result;
-  }, {});
-}
-
 export default function GeneralPage() {
   const t = useTranslations('General');
-  const [state, formAction, isPending] = useAccountForm();
+  const [state, formAction, isPending] = useRevalidatingAction(updateAccount, '/api/user');
 
   return (
     <section className="flex-1 p-4 lg:p-8">

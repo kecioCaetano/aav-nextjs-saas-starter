@@ -11,8 +11,9 @@ import {
 import { useActionState, type ReactNode } from 'react';
 import type { TeamDataWithMembers, PublicUser } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
-import useSWR from 'swr';
-import { apiFetcher } from '@/lib/api/fetcher';
+import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
+import { useTeam } from '@/hooks/use-team';
+import { useUser } from '@/hooks/use-user';
 import { Suspense } from 'react';
 import { InviteForm } from '@/components/team/invite-form';
 import { SubscriptionCard } from '@/components/team/subscription-card';
@@ -31,7 +32,7 @@ function SubscriptionSkeleton() {
 }
 
 function ManageSubscription() {
-  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
+  const { data: teamData } = useTeam();
   return <SubscriptionCard teamData={teamData} />;
 }
 
@@ -136,17 +137,13 @@ function MemberRow({
 
 function TeamMembers() {
   const t = useTranslations('Team');
-  const { data: teamData, mutate: refreshTeam } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
-  const { data: user } = useSWR<PublicUser>('/api/user', apiFetcher);
+  const { data: teamData } = useTeam();
+  const { data: user } = useUser();
   const isLeader = teamData?.isLeader;
-  const [removeState, removeAction, isRemovePending] = useActionState<
-    ActionState,
-    FormData
-  >(async (state, formData) => {
-    const result = await removeTeamMember(state, formData);
-    if ('success' in result && result.success) await refreshTeam();
-    return result;
-  }, {});
+  const [removeState, removeAction, isRemovePending] = useRevalidatingAction(
+    removeTeamMember,
+    '/api/team'
+  );
 
   if (!teamData?.teamMembers?.length) {
     return (
@@ -191,7 +188,7 @@ function InviteTeamMemberSkeleton() {
 }
 
 function InviteTeamMember() {
-  const { data: teamData } = useSWR<TeamDataWithMembers>('/api/team', apiFetcher);
+  const { data: teamData } = useTeam();
   const [state, action, isPending] = useActionState<ActionState, FormData>(inviteTeamMember, {});
 
   return <InviteForm isLeader={!!teamData?.isLeader} state={state} action={action} isPending={isPending} />;
