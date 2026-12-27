@@ -3,7 +3,6 @@ import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { LeaderRequiredError, TeamNotFoundError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { Repositories } from '@/lib/effect/services';
-import { setSession } from '@/lib/auth/session';
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/payments/stripe';
 import Stripe from 'stripe';
@@ -104,7 +103,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       saveTeamSubscriptionEffect(user, details).pipe(Effect.provide(RepositoriesLive))
     );
 
-    await setSession(user);
     return NextResponse.redirect(new URL('/dashboard', request.url));
   } catch (error) {
     logError('Error handling successful checkout:', error);

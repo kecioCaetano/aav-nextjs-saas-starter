@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { hash as bcryptHash } from 'bcryptjs';
 import { hasValidPasswordLength, passwordLength } from '../lib/auth/password-policy';
-import { comparePasswords, hashPassword, newPasswordError } from '../lib/auth/password';
+import { comparePasswords, DECOY_PASSWORD_HASH, hashPassword, newPasswordError } from '../lib/auth/password';
+
+describe('decoy password hash', () => {
+  it('costs as much to check as a new hash', async () => {
+    const parameters = (hash) => hash.split('$').slice(0, 4);
+    expect(parameters(DECOY_PASSWORD_HASH)).toEqual(parameters(await hashPassword('a good long passphrase')));
+  });
+});
 
 describe('new password policy', () => {
   it('counts normalized Unicode code points and enforces both boundaries', () => {

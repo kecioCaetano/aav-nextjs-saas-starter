@@ -512,6 +512,13 @@
       "when": 1798407267500,
       "tag": "0072_account_email_lower_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798407512958,
+      "tag": "0073_people_session_version",
+      "breakpoints": true
     }
   ]
 }

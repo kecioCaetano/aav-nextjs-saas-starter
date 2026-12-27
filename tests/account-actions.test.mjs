@@ -109,7 +109,8 @@ describe('account actions', () => {
   it('rejects unknown sign-in email without establishing a session', async () => {
     expect(await signIn({}, form({ email: 'user@example.com', password: 'password' })))
       .toEqual({ error: 'invalidCredentials', email: 'user@example.com' });
-    expect(mocks.comparePasswords).not.toHaveBeenCalled();
+    // Hashing anyway keeps the response time the same as for a known address.
+    expect(mocks.comparePasswords).toHaveBeenCalledWith('password', expect.stringContaining('$argon2id$'));
     expect(mocks.setSession).not.toHaveBeenCalled();
   });
 
@@ -142,9 +143,11 @@ describe('account actions', () => {
 
   it('hashes and saves a valid new password', async () => {
     mocks.getUserWithTeam.mockResolvedValue({ user, teamId: null });
+    mocks.returning.mockResolvedValue([{ sessionVersion: 2 }]);
     expect(await updatePassword({}, form(passwordFields))).toEqual({ success: 'passwordUpdated' });
     expect(mocks.hashPassword).toHaveBeenCalledWith('new-safe-password-123');
-    expect(mocks.set).toHaveBeenCalledWith({ passwordHash: 'new-hash' });
+    expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining({ passwordHash: 'new-hash' }));
+    expect(mocks.setSession).toHaveBeenCalledWith({ id: user.id, sessionVersion: 2 });
     expect(new PgDialect().sqlToQuery(mocks.updateWhere.mock.calls[0][0]).params)
       .toEqual([user.personId]);
   });

@@ -3,7 +3,6 @@ import { GET } from '../app/api/stripe/checkout/route';
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
-  setSession: vi.fn(),
   retrieveCheckout: vi.fn(),
   retrieveSubscription: vi.fn(),
   hasLeaderRole: vi.fn(),
@@ -24,7 +23,6 @@ vi.mock('@/lib/effect/auth-layers', async () => {
   };
 });
 vi.mock('@/lib/db/queries', () => ({ getUser: mocks.getUser }));
-vi.mock('@/lib/auth/session', () => ({ setSession: mocks.setSession }));
 vi.mock('@/lib/payments/stripe', () => ({
   stripe: {
     checkout: { sessions: { retrieve: mocks.retrieveCheckout } },
@@ -65,7 +63,6 @@ describe('checkout identity', () => {
     try {
       expect(await GET(request)).toBe('/dashboard');
       expect(mocks.updateSubscription).not.toHaveBeenCalled();
-      expect(mocks.setSession).not.toHaveBeenCalled();
       expect(consoleError).toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();
@@ -78,7 +75,6 @@ describe('checkout identity', () => {
     expect(mocks.updateSubscription).toHaveBeenCalledWith(3, expect.objectContaining({
       stripeCustomerId: 'cus_test', stripeSubscriptionId: 'sub_test'
     }));
-    expect(mocks.setSession).toHaveBeenCalledWith({ id: 12, personId: 99 });
   });
 });
 

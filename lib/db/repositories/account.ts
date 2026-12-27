@@ -24,7 +24,8 @@ export interface AccountRepository {
   hasLeaderRole(personId: number): Promise<boolean>;
   /** `hasLeaderRole` with a share lock; only meaningful inside a transaction. */
   lockLeaderRole(personId: number): Promise<boolean>;
-  updatePassword(personId: number, passwordHash: string): Promise<void>;
+  /** Also ends every session; returns the version for new ones, or null when there is no such person. */
+  updatePassword(personId: number, passwordHash: string): Promise<number | null>;
   /** Changing the address clears its verification. */
   updateProfile(personId: number, profile: ProfileFields): Promise<void>;
   softDelete(personId: number): Promise<void>;
@@ -35,7 +36,8 @@ const accountColumns = {
   personId: people.id,
   name: people.name,
   email: people.email,
-  passwordHash: people.passwordHash
+  passwordHash: people.passwordHash,
+  sessionVersion: people.sessionVersion
 };
 
 /** Filters shared by every lookup of a usable account. */
@@ -127,7 +129,11 @@ const accountWrites = (executor: Executor) => ({
     return person ?? null;
   },
   updatePassword: async (personId: number, passwordHash: string) => {
-    await executor.update(people).set({ passwordHash }).where(eq(people.id, personId));
+    const [person] = await executor.update(people)
+      .set({ passwordHash, sessionVersion: sql`${people.sessionVersion} + 1` })
+      .where(eq(people.id, personId))
+      .returning({ sessionVersion: people.sessionVersion });
+    return person?.sessionVersion ?? null;
   },
   updateProfile: async (personId: number, { name, email }: ProfileFields) => {
     await executor.update(people).set({

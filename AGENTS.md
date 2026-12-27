@@ -37,7 +37,7 @@ This document describes the current implementation in the repository, the produc
 - The server checks a local common-password dictionary plus predictable patterns and values derived from the account email. The list is finite and is not a live check against every breach corpus.
 - New password hashes use Argon2id. Existing bcrypt hashes remain verifiable for compatibility until changed.
 - The browser shows an on-device zxcvbn-ts strength estimate. It is advisory and does not decide server acceptance; no password or password-derived data is sent to the estimator service.
-- Sessions are HS256-signed JWTs in HTTP-only, secure, SameSite=Lax cookies, with a one-day expiration that is refreshed on eligible GET requests.
+- Sessions are HS256-signed JWTs in HTTP-only, secure, SameSite=Lax cookies, with a one-day expiration that is refreshed on eligible GET requests for up to 30 days after sign-in. Changing the password signs out every other browser.
 
 ### Billing and interface
 
@@ -73,7 +73,7 @@ This document describes the current implementation in the repository, the produc
 - Replace immediate email changes with a verify-new-address flow that retains the current address until confirmation.
 - Add account-based sign-in rate limiting and appropriate signup edge rate limiting/bot protection. The signup per-address cooldown alone cannot prevent bulk email abuse.
 - Implement forgot-password/reset flow if self-service recovery is required.
-- Consider recovery/session-revocation policy and multi-factor authentication if required by the product; neither is currently implemented.
+- Consider a recovery policy, a way to sign out all devices without changing the password, and multi-factor authentication if required by the product; neither is currently implemented.
 
 ### Email and invitations
 

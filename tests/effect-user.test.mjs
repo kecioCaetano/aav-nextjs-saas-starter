@@ -8,7 +8,7 @@ import { getTeamForUserEffect, getUserEffect } from '../lib/db/queries';
 import { DbError, InvalidSessionError } from '../lib/effect/errors';
 import { Repositories, SessionStore } from '../lib/effect/services';
 
-const session = { identity: 'people-role', user: { id: 5 }, expires: '2099-01-01T00:00:00.000Z' };
+const session = { identity: 'people-role', user: { id: 5 }, version: 1, startedAt: 1, expires: '2099-01-01T00:00:00.000Z' };
 
 const layers = ({ token = 'tok', verify, rows = [] } = {}) =>
   Layer.mergeAll(
@@ -23,7 +23,7 @@ const run = (provided) => Effect.runPromise(getUserEffect.pipe(Effect.provide(pr
 
 describe('getUserEffect with test layers', () => {
   it('returns the account when the session and row are valid', async () => {
-    const row = { id: 5, personId: 1, name: 'A', email: 'a@example.test', passwordHash: 'h' };
+    const row = { id: 5, personId: 1, name: 'A', email: 'a@example.test', passwordHash: 'h', sessionVersion: 1 };
     await expect(run(layers({ rows: [row] }))).resolves.toEqual(row);
   });
 
@@ -32,7 +32,7 @@ describe('getUserEffect with test layers', () => {
     await expect(run(layers({
       verify: () => Effect.succeed({ ...session, expires: '2000-01-01' })
     }))).resolves.toBeNull();
-    await expect(run(layers({ rows: [{ id: 5, personId: 1, passwordHash: null }] }))).resolves.toBeNull();
+    await expect(run(layers({ rows: [{ id: 5, personId: 1, passwordHash: null, sessionVersion: 1 }] }))).resolves.toBeNull();
   });
 
   it('fails with typed session and database errors', async () => {
@@ -58,7 +58,7 @@ describe('getTeamForUserEffect', () => {
     };
     const repos = {
       account: {
-        findSessionUser: async () => ({ id: 5, personId: 1, passwordHash: 'h' }),
+        findSessionUser: async () => ({ id: 5, personId: 1, passwordHash: 'h', sessionVersion: 1 }),
         hasLeaderRole: pending('leader')
       },
       team: { findForMember: pending('team') }
