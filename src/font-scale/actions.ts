@@ -5,6 +5,7 @@ import { Effect } from 'effect';
 import { enforceRateLimit, RATE_LIMITS } from '@/lib/auth/rate-limit';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { runOrThrow } from '@/lib/effect/run';
+import { isProduction } from '@/lib/env';
 import { isFontScale } from './config';
 
 export async function setFontScale(value: string): Promise<void> {
@@ -18,7 +19,7 @@ export async function setFontScale(value: string): Promise<void> {
     path: '/',
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isProduction(),
     maxAge: 60 * 60 * 24 * 365
   });
 }

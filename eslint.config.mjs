@@ -64,6 +64,20 @@ const directServerRead = {
   selector: 'CallExpression[callee.name="useSWR"][arguments.0.value=/^\\u002Fapi\\u002F(user|team)$/]',
   message: 'Read the user and team with useUser and useTeam (hooks/).'
 };
+// .claude/rules/common/security.md.
+const unsafeProperties = [
+  { object: 'sql', property: 'raw', message: 'Pass values as query parameters.' },
+  { property: 'unsafe', message: 'Pass values as query parameters.' },
+  ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+    property,
+    message: 'Render text through React, which escapes it.'
+  }))
+];
+const directEnv = {
+  object: 'process',
+  property: 'env',
+  message: 'Read settings through lib/env, and add required ones to lib/required-env.'
+};
 const componentType = { message: 'Type the props parameter instead of using React.FC.' };
 const sourceSyntax = [...restrictedDynamicImports, formDataCast];
 
@@ -105,8 +119,23 @@ const config = [
       'max-lines': ['error', { max: 800, skipBlankLines: true, skipComments: true }],
       'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
       'max-depth': ['error', 4],
-      'no-console': ['error', { allow: ['warn', 'error'] }]
+      'no-console': 'error'
     }
+  },
+  {
+    // .claude/rules/common/security.md. Endpoints are covered by tests/security-style.test.mjs.
+    rules: {
+      'no-restricted-properties': ['error', directEnv, ...unsafeProperties],
+      'react/no-danger': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error'
+    }
+  },
+  {
+    // Where settings are read or checked; the configs run outside the app.
+    files: ['lib/env.ts', 'instrumentation.ts', '*.config.{ts,mjs}'],
+    rules: { 'no-restricted-properties': ['error', ...unsafeProperties] }
   },
   {
     // .claude/rules/common/patterns.md: business logic reaches data through the repositories.
@@ -171,12 +200,13 @@ const config = [
     rules: { 'max-lines-per-function': 'off' }
   },
   {
+    // Tests set the environment, and create schemas and triggers with raw SQL.
     files: ['tests/**'],
-    rules: { 'max-lines': 'off' }
+    rules: { 'max-lines': 'off', 'no-restricted-properties': 'off', 'no-console': 'off' }
   },
   {
-    // CLI scripts report progress on the console.
-    files: ['lib/db/seed.ts', 'lib/db/setup.ts'],
+    // The logger, which leaves out error messages, and CLI scripts that report progress.
+    files: ['lib/log.ts', 'lib/db/seed.ts', 'lib/db/setup.ts'],
     rules: { 'no-console': 'off' }
   }
 ];

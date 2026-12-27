@@ -1,5 +1,6 @@
 import { isIP } from 'node:net';
 import { headers } from 'next/headers';
+import { optionalEnv } from '@/lib/env';
 
 const IPV6_GROUPS = 8;
 const IPV6_NETWORK_GROUPS = 4;
@@ -27,7 +28,7 @@ export function clientNetwork(address: string): string | null {
  * host a client could send its own, so it is only read there.
  */
 export async function getClientNetwork(): Promise<string | null> {
-  if (process.env.VERCEL !== '1') return null;
+  if (optionalEnv('VERCEL') !== '1') return null;
   const address = (await headers()).get('x-vercel-forwarded-for');
   return address ? clientNetwork(address.split(',')[0].trim()) : null;
 }

@@ -14,7 +14,8 @@ import {
   SIGNUP_TOKEN_TTL_MS
 } from '@/lib/auth/constants';
 import { setSession } from '@/lib/auth/session';
-import { requireEnv } from '@/lib/env';
+import { isProduction, requireEnv } from '@/lib/env';
+import { logError } from '@/lib/log';
 import { comparePasswords, DECOY_PASSWORD_HASH, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
 import type { NewSignupVerification, RepositorySet } from '@/lib/db/repositories';
@@ -69,7 +70,7 @@ function isValidInvitationId(inviteId: string) {
 function getSignupBaseUrl() {
   const baseUrl = new URL(requireEnv('BASE_URL'));
   const isLocalDevelopment =
-    process.env.NODE_ENV !== 'production' &&
+    !isProduction() &&
     baseUrl.protocol === 'http:' &&
     ['localhost', '127.0.0.1'].includes(baseUrl.hostname);
   if (baseUrl.username || baseUrl.password || (baseUrl.protocol !== 'https:' && !isLocalDevelopment)) {
@@ -101,12 +102,7 @@ const sendVerificationEmail = (message: EmailMessage) =>
   }).pipe(
     Effect.as(true),
     Effect.catch((error) =>
-      Effect.sync(() =>
-        console.error(
-          'Signup verification email delivery failed:',
-          error instanceof Error ? error.name : 'UnknownError'
-        )
-      ).pipe(Effect.as(false))
+      Effect.sync(() => logError('Signup verification email delivery failed:', error)).pipe(Effect.as(false))
     )
   );
 
