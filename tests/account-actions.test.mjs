@@ -160,11 +160,37 @@ describe('account actions', () => {
 
   it('updates account details and logs activity in a transaction', async () => {
     const data = { name: 'Updated Name', email: 'updated@example.com' };
-    expect(await updateAccount({}, form(data)))
+    expect(await updateAccount({}, form({ ...data, currentPassword: 'old-password' })))
       .toEqual({ success: 'accountUpdated' });
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
     expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining(data));
     expect(mocks.db.insert).toHaveBeenCalledOnce();
+  });
+
+  it('changes the name without a password', async () => {
+    expect(await updateAccount({}, form({ name: 'New Name', email: 'Owner@Example.com' })))
+      .toEqual({ success: 'accountUpdated' });
+    expect(mocks.comparePasswords).not.toHaveBeenCalled();
+  });
+
+  it('refuses to change the email without the current password', async () => {
+    const data = { name: 'Name', email: 'updated@example.com' };
+    expect(await updateAccount({}, form(data))).toEqual({ error: 'emailPasswordRequired' });
+    mocks.comparePasswords.mockResolvedValue(false);
+    expect(await updateAccount({}, form({ ...data, currentPassword: 'wrong-password' })))
+      .toEqual({ error: 'incorrectCurrentPassword' });
+    expect(mocks.db.update).not.toHaveBeenCalled();
+  });
+
+  it.each([signIn, signUp, updateAccount, inviteTeamMember])('refuses an email longer than its column', async (action) => {
+    const email = `${'a'.repeat(250)}@example.com`;
+    expect(await action({}, form({ email, name: 'Name', password: 'valid-password' }))).toEqual({ error: 'tooLong' });
+  });
+
+  it('refuses oversized redirect and invitation parameters', async () => {
+    const long = 'x'.repeat(256);
+    expect(await signUp({}, form({ email: 'new@example.com', redirect: long }))).toEqual({ error: 'tooLong' });
+    expect(await signUp({}, form({ email: 'new@example.com', inviteId: long }))).toEqual({ error: 'tooLong' });
   });
 
   it('deletes the account and logs activity in a transaction', async () => {

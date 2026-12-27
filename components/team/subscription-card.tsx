@@ -31,11 +31,13 @@ export function SubscriptionCard({ teamData }: SubscriptionCardProps) {
                   : t('noSubscription')}
               </p>
             </div>
-            <form action={customerPortalAction}>
-              <Button type="submit" variant="outline">
-                {t('manageSubscription')}
-              </Button>
-            </form>
+            {teamData?.isLeader && (
+              <form action={customerPortalAction}>
+                <Button type="submit" variant="outline">
+                  {t('manageSubscription')}
+                </Button>
+              </form>
+            )}
           </div>
         </div>
       </CardContent>

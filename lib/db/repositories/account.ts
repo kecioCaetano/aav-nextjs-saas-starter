@@ -2,6 +2,7 @@ import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { people, peopleRoles, roles, teamMembers, teams, type Team, type User } from '../schema';
 import type { Executor } from './executor';
+import { sameEmail } from './same-email';
 
 export type Person = typeof people.$inferSelect;
 export type PersonRole = typeof peopleRoles.$inferSelect;
@@ -74,7 +75,7 @@ const accountLookups = (executor: Executor) => ({
       .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
       .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
       .leftJoin(teams, eq(teamMembers.teamId, teams.id))
-      .where(and(eq(people.email, email), ...activeAccount()))
+      .where(and(sameEmail(people.email, email), isNotNull(people.passwordHash), ...activeAccount()))
       .limit(1);
     return account ?? null;
   },
@@ -88,7 +89,7 @@ const accountLookups = (executor: Executor) => ({
   },
   existsWithPassword: async (email: string) => {
     const rows = await executor.select().from(people)
-      .where(and(eq(people.email, email), isNotNull(people.passwordHash)))
+      .where(and(sameEmail(people.email, email), isNotNull(people.passwordHash)))
       .limit(1);
     return rows.length > 0;
   }
@@ -132,14 +133,15 @@ const accountWrites = (executor: Executor) => ({
     await executor.update(people).set({
       name,
       email,
-      emailVerifiedAt: sql`case when ${people.email} = ${email} then ${people.emailVerifiedAt} else null end`
+      emailVerifiedAt: sql`case when lower(${people.email}) = lower(${email}) then ${people.emailVerifiedAt} else null end`
     }).where(eq(people.id, personId));
   },
   softDelete: async (personId: number) => {
     await executor.update(people)
       .set({
         deletedAt: sql`CURRENT_TIMESTAMP`,
-        email: sql`CONCAT(email, '-', id, '-deleted')` // Ensure email uniqueness
+        // Ensure email uniqueness; the suffix needs up to 19 of the column's 255 characters.
+        email: sql`CONCAT(LEFT(email, 236), '-', id, '-deleted')`
       })
       .where(eq(people.id, personId));
   }

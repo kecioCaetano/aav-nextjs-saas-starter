@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "tb_people_account_email_lower_unique" ON "tb_people" USING btree (lower("email")) WHERE "tb_people"."password_hash" is not null;

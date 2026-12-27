@@ -2,18 +2,22 @@ import { z } from 'zod';
 import { MAX_INT4 } from '@/lib/auth/constants';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 
+/** Addresses are stored and compared in lower case; 255 is the column length. */
+const emailSchema = z.string().trim().toLowerCase().email().max(255);
+const parameterSchema = z.string().max(255).optional();
+
 export const signInSchema = z.object({
-  email: z.string().email().min(3).max(255),
+  email: emailSchema,
   password: z.string().min(8).max(PASSWORD_MAX_INPUT_LENGTH),
-  redirect: z.string().optional(),
-  priceId: z.string().max(255).optional()
+  redirect: parameterSchema,
+  priceId: parameterSchema
 });
 
 export const signUpSchema = z.object({
-  email: z.string().email().min(3).max(255),
-  inviteId: z.string().optional(),
-  redirect: z.string().optional(),
-  priceId: z.string().max(255).optional()
+  email: emailSchema,
+  inviteId: parameterSchema,
+  redirect: parameterSchema,
+  priceId: parameterSchema
 });
 
 export const completeSignUpSchema = z.object({
@@ -34,7 +38,9 @@ export const deleteAccountSchema = z.object({
 
 export const updateAccountSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
-  email: z.string().email('Invalid email address')
+  email: emailSchema,
+  /** Needed only when the address changes. */
+  currentPassword: z.string().max(PASSWORD_MAX_INPUT_LENGTH).optional()
 });
 
 export const removeTeamMemberSchema = z.object({
@@ -46,7 +52,7 @@ export const removeTeamMemberSchema = z.object({
 });
 
 export const inviteTeamMemberSchema = z.object({
-  email: z.string().email('Invalid email address')
+  email: emailSchema
 });
 
 export type SignInInput = Pick<z.infer<typeof signInSchema>, 'email' | 'password'>;

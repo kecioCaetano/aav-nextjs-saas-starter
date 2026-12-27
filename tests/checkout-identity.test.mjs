@@ -1,22 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../app/api/stripe/checkout/route';
 
-const mocks = vi.hoisted(() => {
-  const limit = vi.fn();
-  const where = vi.fn(() => ({ limit }));
-  const set = vi.fn(() => ({ where }));
+const mocks = vi.hoisted(() => ({
+  getUser: vi.fn(),
+  setSession: vi.fn(),
+  retrieveCheckout: vi.fn(),
+  retrieveSubscription: vi.fn(),
+  hasLeaderRole: vi.fn(),
+  findMembership: vi.fn(),
+  updateSubscription: vi.fn()
+}));
+
+vi.mock('@/lib/effect/auth-layers', async () => {
+  const { Effect, Layer } = await import('effect');
+  const { Repositories } = await import('../lib/effect/services');
   return {
-    getUser: vi.fn(),
-    setSession: vi.fn(),
-    retrieveCheckout: vi.fn(),
-    retrieveSubscription: vi.fn(),
-    limit, where, set,
-    select: vi.fn(() => ({ from: () => ({ where }) })),
-    update: vi.fn(() => ({ set }))
+    RepositoriesLive: Layer.succeed(Repositories, {
+      use: (f) => Effect.promise(async () => f({
+        account: { hasLeaderRole: mocks.hasLeaderRole },
+        team: { findMembership: mocks.findMembership, updateSubscription: mocks.updateSubscription }
+      }))
+    })
   };
 });
-
-vi.mock('@/lib/db/drizzle', () => ({ db: { select: mocks.select, update: mocks.update } }));
 vi.mock('@/lib/db/queries', () => ({ getUser: mocks.getUser }));
 vi.mock('@/lib/auth/session', () => ({ setSession: mocks.setSession }));
 vi.mock('@/lib/payments/stripe', () => ({
@@ -42,8 +48,8 @@ beforeEach(() => {
   mocks.retrieveSubscription.mockResolvedValue({
     status: 'active', items: { data: [{ price: { product: { id: 'prod_test', name: 'Plan' } } }] }
   });
-  mocks.limit.mockResolvedValue([{ teamId: 3 }]);
-  mocks.where.mockImplementation(() => ({ limit: mocks.limit }));
+  mocks.hasLeaderRole.mockResolvedValue(true);
+  mocks.findMembership.mockResolvedValue({ teamId: 3 });
 });
 
 describe('checkout identity', () => {
@@ -57,8 +63,8 @@ describe('checkout identity', () => {
     });
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      expect(await GET(request)).toBe('/error');
-      expect(mocks.update).not.toHaveBeenCalled();
+      expect(await GET(request)).toBe('/dashboard');
+      expect(mocks.updateSubscription).not.toHaveBeenCalled();
       expect(mocks.setSession).not.toHaveBeenCalled();
       expect(consoleError).toHaveBeenCalled();
     } finally {
@@ -68,11 +74,22 @@ describe('checkout identity', () => {
 
   it('associates a matching person-role checkout with its team', async () => {
     expect(await GET(request)).toBe('/dashboard');
-    expect(mocks.update).toHaveBeenCalledOnce();
-    expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mocks.updateSubscription).toHaveBeenCalledOnce();
+    expect(mocks.updateSubscription).toHaveBeenCalledWith(3, expect.objectContaining({
       stripeCustomerId: 'cus_test', stripeSubscriptionId: 'sub_test'
     }));
     expect(mocks.setSession).toHaveBeenCalledWith({ id: 12, personId: 99 });
+  });
+});
+
+describe('checkout by a member who is not Leader', () => {
+  it('does not change the team subscription', async () => {
+    mocks.hasLeaderRole.mockResolvedValue(false);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await GET(request)).toBe('/dashboard');
+    expect(mocks.hasLeaderRole).toHaveBeenCalledWith(99);
+    expect(mocks.updateSubscription).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
 

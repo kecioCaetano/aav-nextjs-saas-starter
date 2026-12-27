@@ -10,11 +10,35 @@ import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useUser } from '@/hooks/use-user';
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
+import { PasswordInput } from '@/components/password/password-input';
+import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 
 type AccountFormProps = {
   nameValue?: string;
   emailValue?: string;
 };
+
+function CurrentPasswordField() {
+  const t = useTranslations('General');
+  return (
+    <div>
+      <Label htmlFor="current-password" className="mb-2">
+        {t('currentPassword')}
+      </Label>
+      <PasswordInput
+        id="current-password"
+        name="currentPassword"
+        fieldLabel={t('currentPassword')}
+        autoComplete="current-password"
+        maxLength={PASSWORD_MAX_INPUT_LENGTH}
+        aria-describedby="current-password-hint"
+      />
+      <p id="current-password-hint" className="mt-2 text-sm text-muted-foreground">
+        {t('currentPasswordHint')}
+      </p>
+    </div>
+  );
+}
 
 function AccountForm({
   nameValue = '',
@@ -48,6 +72,7 @@ function AccountForm({
           required
         />
       </div>
+      <CurrentPasswordField />
     </>
   );
 }

@@ -407,15 +407,70 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
 
   it('clears email verification only when the account address changes', async () => {
     const user = await createAccount('verified-before-change@example.test');
+    user.passwordHash = await bcryptHash('old-password', 10);
     await mocks.db.update(people).set({ emailVerifiedAt: new Date() })
       .where(eq(people.id, user.personId));
     mocks.getUser.mockResolvedValue(user);
     await actions.updateAccount({}, form({ name: 'Test', email: user.email }));
     let [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
     expect(person.emailVerifiedAt).toBeInstanceOf(Date);
-    await actions.updateAccount({}, form({ name: 'Test', email: 'changed@example.test' }));
+    await actions.updateAccount({}, form({ name: 'Test', email: 'changed@example.test', currentPassword: 'old-password' }));
     [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
     expect(person.emailVerifiedAt).toBeNull();
+  });
+
+  it('reports an address that another account uses, in any case', async () => {
+    const user = await createAccount('wants-taken-address@example.test');
+    user.passwordHash = await bcryptHash('old-password', 10);
+    await createAccount('Taken@Example.test');
+    mocks.getUser.mockResolvedValue(user);
+    expect(await actions.updateAccount({}, form({
+      name: 'Test', email: 'TAKEN@example.test', currentPassword: 'old-password'
+    }))).toEqual({ error: 'emailUnavailable' });
+    const [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
+    expect(person.email).toBe(user.email);
+  });
+
+  it('treats addresses that differ only in case as one account', async () => {
+    const user = await createAccount('Mixed.Case@example.test');
+    await mocks.db.update(people).set({ passwordHash: await bcryptHash('old-password', 10) })
+      .where(eq(people.id, user.personId));
+    await expect(actions.signIn({}, form({ email: 'mixed.case@EXAMPLE.test', password: 'old-password' })))
+      .rejects.toThrow('redirect:/dashboard');
+    await actions.signUp({}, form({ email: 'mixed.case@example.test' }));
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+    await expect(createAccount('mixed.case@example.test')).rejects.toThrow();
+  });
+
+  it('applies the signup cooldown to every spelling of an address', async () => {
+    await actions.signUp({}, form({ email: 'cooldown@example.test' }));
+    await actions.signUp({}, form({ email: 'CoolDown@example.test' }));
+    expect(mocks.sendEmail).toHaveBeenCalledOnce();
+  });
+
+  it('accepts an older invitation stored with capitals', async () => {
+    const [invitation] = await mocks.db.insert(invitations).values({
+      email: 'Capital.Invite@example.test', teamId: team.id, invitedBy: owner.id
+    }).returning();
+    const token = await requestSignup('capital.invite@example.test', invitation.id);
+    await expect(actions.completeSignUp({}, form({
+      token, password: 'valid-password-123', confirmPassword: 'valid-password-123'
+    }))).rejects.toThrow('redirect:/dashboard');
+  });
+
+  it('signs up and deletes an account whose address fills the column', async () => {
+    const domain = `${'d'.repeat(60)}.${'e'.repeat(60)}.${'f'.repeat(60)}.example.test`;
+    const email = `${'a'.repeat(255 - domain.length - 1)}@${domain}`;
+    expect(email).toHaveLength(255);
+    const token = await requestSignup(email);
+    await expect(actions.completeSignUp({}, form({
+      token, password: 'valid-password-123', confirmPassword: 'valid-password-123'
+    }))).rejects.toThrow('redirect:/dashboard');
+    const [person] = await mocks.db.select().from(people).where(eq(people.email, email));
+    const { makeRepositories } = await import('../lib/db/repositories');
+    await makeRepositories(mocks.db).account.softDelete(person.id);
+    const [deleted] = await mocks.db.select().from(people).where(eq(people.id, person.id));
+    expect(deleted.email).toMatch(new RegExp(`-${person.id}-deleted$`));
   });
 
   it('does not accept an invitation revoked after the link was sent', async () => {

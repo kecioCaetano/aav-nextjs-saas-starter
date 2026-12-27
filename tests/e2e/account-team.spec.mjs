@@ -106,6 +106,8 @@ test('invites a member and accepts the invitation through sign up', async ({ pag
 test('the invitation controls are disabled for a member', async ({ page }) => {
   const email = await signup(page);
   await page.goto('/dashboard/team');
+  const manageSubscription = page.getByRole('button', { name: 'Manage Subscription' });
+  await expect(manageSubscription).toBeVisible();
   const sql = postgres(process.env.E2E_DATABASE_URL, { max: 1 });
   try {
     await sql`
@@ -117,6 +119,7 @@ test('the invitation controls are disabled for a member', async ({ page }) => {
   }
   await page.reload();
   await expect(page.getByText('You must be a team leader to invite new members.')).toBeVisible();
+  await expect(manageSubscription).toHaveCount(0);
   await expect(page.getByLabel('Email', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Invite Member' })).toBeDisabled();
 });

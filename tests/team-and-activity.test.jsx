@@ -20,6 +20,15 @@ test('shows the plan it is given', () => {
   expect(screen.getByText(messages.Team.billedMonthly)).toBeInTheDocument();
 });
 
+test('offers billing only to the Leader', () => {
+  const manage = { name: messages.Team.manageSubscription };
+  renderWithMessages(<SubscriptionCard teamData={{ isLeader: false }} />);
+  expect(screen.queryByRole('button', manage)).not.toBeInTheDocument();
+  cleanup();
+  renderWithMessages(<SubscriptionCard teamData={{ isLeader: true }} />);
+  expect(screen.getByRole('button', manage)).toBeInTheDocument();
+});
+
 test('disables inviting for members who are not Leader', () => {
   renderWithMessages(<InviteForm isLeader={false} state={{}} action={vi.fn()} isPending={false} />);
   expect(screen.getByRole('button', { name: messages.Team.inviteMember })).toBeDisabled();
