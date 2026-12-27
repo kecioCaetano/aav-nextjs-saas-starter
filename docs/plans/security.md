@@ -105,7 +105,7 @@ The per-email sign-in limit is deliberately loose: a strict one would let anyone
 
 8.1. Add site-wide headers in `next.config.ts`: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and HSTS in production. Keep the stricter `/complete-sign-up` entry winning.
 8.2. Add a CSP: `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, and `form-action` limited to this site and Stripe's checkout and portal hosts.
-8.3. Ship it as report-only, fix what it reports, then enforce it.
+8.3. Enforce it directly: the app loads nothing from other sites, browser tests fail on any violation, and there is no endpoint that could collect report-only results.
 8.4. **Known deviation:** `web/security.md` asks for nonces, but those need dynamic rendering and the app uses `ppr: true`. Scripts keep `'unsafe-inline'`, so this CSP is only a partial defence against XSS. Revisit with `next` 16.
 
 ## 9. Phase 6: logs and startup

@@ -1,10 +1,15 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { securityHeaders } from './lib/security-headers';
 
 const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   async headers() {
     return [{
+      source: '/:path*',
+      headers: securityHeaders(process.env.NODE_ENV)
+    }, {
+      // Listed last, so its Referrer-Policy replaces the one above.
       source: '/complete-sign-up',
       headers: [
         { key: 'Referrer-Policy', value: 'no-referrer' },
