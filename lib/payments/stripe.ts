@@ -5,6 +5,7 @@ import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { BillingConfigError, StripeError, type DbError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { requireEnv } from '@/lib/env';
+import { logProblem } from '@/lib/log';
 import { Repositories, StripeClient } from '@/lib/effect/services';
 import type { Team, User } from '@/lib/db/schema';
 import {
@@ -212,7 +213,7 @@ export const handleSubscriptionChangeEffect = (
     const team = yield* getTeamByStripeCustomerIdEffect(customerId);
 
     if (!team) {
-      console.error('Team not found for Stripe customer:', customerId);
+      logProblem('Team not found for Stripe customer:', customerId);
       return;
     }
 

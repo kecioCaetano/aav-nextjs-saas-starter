@@ -15,3 +15,10 @@ export function requireEnv(name: string): string {
   if (!value) throw new MissingEnvError(name);
   return value;
 }
+
+/** Reads a setting that has a safe behavior when it is absent. */
+export function optionalEnv(name: string): string | undefined {
+  return process.env[name];
+}
+
+export const isProduction = (): boolean => process.env.NODE_ENV === 'production';

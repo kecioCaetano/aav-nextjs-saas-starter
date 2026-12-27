@@ -23,3 +23,8 @@ function describeError(error: unknown): LoggedError {
 export function logError(context: string, error: unknown): void {
   console.error(context, describeError(error));
 }
+
+/** Logs a situation that is not an exception. Pass identifiers only, never personal data. */
+export function logProblem(context: string, identifier: string | number): void {
+  console.error(context, identifier);
+}
