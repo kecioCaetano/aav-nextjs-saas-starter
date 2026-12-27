@@ -94,7 +94,7 @@ Each phase is one commit and ends with `pnpm lint`, `pnpm test` and `pnpm build`
     14.3. Signed-out responses stay 200 with `data: null`, since `null` is part of `T` there.
 15. Wrap the webhook setup
     15.1. Put `requireEnv` and `request.text()` in their own `try` that returns `apiError(..., 500)`. Keep it separate from the signature check, so a configuration error does not become a 400.
-    15.2. Add a test for a missing secret.
+    15.2. Update the missing-secret test in `tests/billing-boundaries.test.mjs`: the response is a generic 500, and the server log names the setting.
 16. Verify: `pnpm lint && pnpm test && pnpm build`. Lint already guards raw responses, and the exact-match tests guard the shape.
 
 ### Phase 2: repository misses return `null`
@@ -138,7 +138,7 @@ Each phase is one commit and ends with `pnpm lint`, `pnpm test` and `pnpm build`
     27.2. Password forms: submit is enabled only for a valid, matching pair, and the change-password fields clear on success.
 28. Add `hooks/use-preference-save.ts`
     28.1. It returns `{ isPending, hasError, save }`, where `save` runs the update, refreshes the router and catches failures.
-    28.2. For font scale, throw on an unsupported value inside the callback. The logged message for that case changes slightly.
+    28.2. The font scale switcher drops its own value check: `setFontScale` already rejects unsupported values, and the hook shows the error. Both switchers now log the same message.
 29. Add `hooks/use-password-confirmation.ts`
     29.1. It returns both values, both setters and `isValid`.
     29.2. The reset effect stays in the security page.
