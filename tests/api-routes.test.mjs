@@ -41,8 +41,8 @@ const webhookRequest = () =>
 
 const subscriptionEvent = { type: 'customer.subscription.updated', data: { object: { id: 'sub_1' } } };
 
-const ok = (data) => ({ success: true, data, error: null });
-const failed = (error) => ({ success: false, data: null, error });
+const ok = (data) => ({ success: true, data });
+const failed = (error) => ({ success: false, error });
 
 describe('account and team routes', () => {
   it('wraps the signed-in user and team', async () => {

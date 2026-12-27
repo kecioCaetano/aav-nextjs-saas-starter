@@ -5,8 +5,17 @@ import { apiError, apiSuccess } from '@/lib/api/response';
 import { requireEnv } from '@/lib/env';
 
 export async function POST(request: NextRequest): Promise<Response> {
-  const webhookSecret = requireEnv('STRIPE_WEBHOOK_SECRET');
-  const payload = await request.text();
+  let webhookSecret: string;
+  let payload: string;
+
+  try {
+    webhookSecret = requireEnv('STRIPE_WEBHOOK_SECRET');
+    payload = await request.text();
+  } catch (error) {
+    console.error('Webhook could not be read.', error);
+    return apiError('Webhook processing failed.', 500);
+  }
+
   const signature = request.headers.get('stripe-signature') as string;
 
   let event: Stripe.Event;

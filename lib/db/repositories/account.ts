@@ -12,14 +12,14 @@ export type ProfileFields = { name: string; email: string };
 
 export interface AccountRepository {
   /** The active account behind a session's person-role id. */
-  findSessionUser(peopleRolesId: number): Promise<AccountRow | undefined>;
-  findForSignIn(email: string): Promise<{ user: AccountRow; team: Team | null } | undefined>;
-  findWithTeam(peopleRolesId: number): Promise<{ user: PersonRole; teamId: number | null } | undefined>;
+  findSessionUser(peopleRolesId: number): Promise<AccountRow | null>;
+  findForSignIn(email: string): Promise<{ user: AccountRow; team: Team | null } | null>;
+  findWithTeam(peopleRolesId: number): Promise<{ user: PersonRole; teamId: number | null } | null>;
   existsWithPassword(email: string): Promise<boolean>;
-  /** Creates a verified person; undefined when the email is already taken. */
-  create(email: string, passwordHash: string): Promise<Person | undefined>;
-  addRole(personId: number, roleId: number): Promise<PersonRole | undefined>;
-  findActiveRole(roleId: number): Promise<Role | undefined>;
+  /** Creates a verified person; null when the email is already taken. */
+  create(email: string, passwordHash: string): Promise<Person | null>;
+  addRole(personId: number, roleId: number): Promise<PersonRole | null>;
+  findActiveRole(roleId: number): Promise<Role | null>;
   hasLeaderRole(personId: number): Promise<boolean>;
   /** `hasLeaderRole` with a share lock; only meaningful inside a transaction. */
   lockLeaderRole(personId: number): Promise<boolean>;
@@ -65,7 +65,7 @@ const accountLookups = (executor: Executor) => ({
       .innerJoin(roles, eq(peopleRoles.rolesId, roles.id))
       .where(and(eq(peopleRoles.id, peopleRolesId), ...activeAccount()))
       .limit(1);
-    return user;
+    return user ?? null;
   },
   findForSignIn: async (email: string) => {
     const [account] = await executor.select({ user: accountColumns, team: teams })
@@ -76,7 +76,7 @@ const accountLookups = (executor: Executor) => ({
       .leftJoin(teams, eq(teamMembers.teamId, teams.id))
       .where(and(eq(people.email, email), ...activeAccount()))
       .limit(1);
-    return account;
+    return account ?? null;
   },
   findWithTeam: async (peopleRolesId: number) => {
     const [result] = await executor.select({ user: peopleRoles, teamId: teamMembers.teamId })
@@ -84,7 +84,7 @@ const accountLookups = (executor: Executor) => ({
       .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
       .where(eq(peopleRoles.id, peopleRolesId))
       .limit(1);
-    return result;
+    return result ?? null;
   },
   existsWithPassword: async (email: string) => {
     const rows = await executor.select().from(people)
@@ -99,13 +99,13 @@ const roleQueries = (executor: Executor) => ({
     const [personRole] = await executor.insert(peopleRoles)
       .values({ peopleId: personId, rolesId: roleId })
       .returning();
-    return personRole;
+    return personRole ?? null;
   },
   findActiveRole: async (roleId: number) => {
     const [role] = await executor.select().from(roles)
       .where(and(eq(roles.id, roleId), isNull(roles.deletedAt)))
       .limit(1);
-    return role;
+    return role ?? null;
   },
   hasLeaderRole: async (personId: number) => {
     const [leader] = await leaderRoleQuery(executor, personId);
@@ -123,7 +123,7 @@ const accountWrites = (executor: Executor) => ({
       .values({ email, passwordHash, emailVerifiedAt: new Date() })
       .onConflictDoNothing()
       .returning();
-    return person;
+    return person ?? null;
   },
   updatePassword: async (personId: number, passwordHash: string) => {
     await executor.update(people).set({ passwordHash }).where(eq(people.id, personId));

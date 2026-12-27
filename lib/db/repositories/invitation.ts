@@ -3,10 +3,10 @@ import { invitations, type Invitation, type NewInvitation } from '../schema';
 import type { Executor } from './executor';
 
 export interface InvitationRepository {
-  findPending(teamId: number, email: string): Promise<Invitation | undefined>;
+  findPending(teamId: number, email: string): Promise<Invitation | null>;
   create(invitation: NewInvitation): Promise<void>;
-  /** Claims a pending invitation addressed to `email`; undefined when there is none. */
-  accept(invitationId: number, email: string): Promise<Invitation | undefined>;
+  /** Claims a pending invitation addressed to `email`; null when there is none. */
+  accept(invitationId: number, email: string): Promise<Invitation | null>;
 }
 
 export const makeInvitationRepository = (executor: Executor): InvitationRepository => ({
@@ -18,7 +18,7 @@ export const makeInvitationRepository = (executor: Executor): InvitationReposito
         eq(invitations.status, 'pending')
       ))
       .limit(1);
-    return invitation;
+    return invitation ?? null;
   },
   create: async (invitation) => {
     await executor.insert(invitations).values(invitation);
@@ -32,6 +32,6 @@ export const makeInvitationRepository = (executor: Executor): InvitationReposito
         eq(invitations.status, 'pending')
       ))
       .returning();
-    return invitation;
+    return invitation ?? null;
   }
 });

@@ -57,8 +57,7 @@ export const getTeamByStripeCustomerIdEffect = (
 ): Effect.Effect<Team | null, DbError, Repositories> =>
   Effect.gen(function* () {
     const repositories = yield* Repositories;
-    const found = yield* repositories.use(({ team }) => team.findByStripeCustomerId(customerId));
-    return found ?? null;
+    return yield* repositories.use(({ team }) => team.findByStripeCustomerId(customerId));
   });
 
 export async function getTeamByStripeCustomerId(customerId: string): Promise<Team | null> {
@@ -81,7 +80,7 @@ export async function updateTeamSubscription(
   await runOrThrow(updateTeamSubscriptionEffect(teamId, subscriptionData).pipe(Effect.provide(RepositoriesLive)));
 }
 
-export async function getUserWithTeam(userId: number): Promise<UserWithTeam | undefined> {
+export async function getUserWithTeam(userId: number): Promise<UserWithTeam | null> {
   return runOrThrow(
     Effect.flatMap(Repositories, (repositories) =>
       repositories.use(({ account }) => account.findWithTeam(userId))

@@ -60,6 +60,10 @@ const inlineProps = {
   selector: ':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) > ObjectPattern.params > TSTypeAnnotation.typeAnnotation TSTypeLiteral',
   message: 'Name the props type (interface or type).'
 };
+const directServerRead = {
+  selector: 'CallExpression[callee.name="useSWR"][arguments.0.value=/^\\u002Fapi\\u002F(user|team)$/]',
+  message: 'Read the user and team with useUser and useTeam (hooks/).'
+};
 const componentType = { message: 'Type the props parameter instead of using React.FC.' };
 const sourceSyntax = [...restrictedDynamicImports, formDataCast];
 
@@ -126,12 +130,12 @@ const config = [
     files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['app/api/**', 'app/**/route.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps]
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead]
     }
   },
   {
     // .claude/rules/web/patterns.md: server state goes through SWR and apiFetcher.
-    files: ['components/**', 'src/**', 'app/**/*.tsx'],
+    files: ['components/**', 'hooks/**', 'src/**', 'app/**/*.tsx'],
     rules: {
       'no-restricted-globals': ['error', { name: 'fetch', message: 'Load server state with SWR and apiFetcher (lib/api/fetcher).' }]
     }
@@ -145,8 +149,19 @@ const config = [
         patterns: [
           ...restrictedImports,
           { regex: '^swr(/.*)?$', message: 'Load data in a container and pass it as props.' },
+          { regex: '(^|/)hooks/use-(user|team)' + extension + '$', message: 'Load data in a container and pass it as props.' },
           { regex: '(^|/)db/queries' + extension + '$', allowTypeImports: true, message: 'Load data in a container and pass it as props.' }
         ]
+      }]
+    }
+  },
+  {
+    // .claude/rules/typescript/patterns.md: lookups return T | null.
+    files: ['lib/db/repositories/**'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'TSInterfaceDeclaration TSUndefinedKeyword',
+        message: 'Repositories report a miss as null.'
       }]
     }
   },

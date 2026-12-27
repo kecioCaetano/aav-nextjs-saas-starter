@@ -9,9 +9,9 @@ export interface SignupVerificationRepository {
   deleteExpired(now: Date): Promise<void>;
   /** Stores or replaces the pending request; false while the existing one is newer than `cooledBefore`. */
   upsertIfCooledDown(values: NewSignupVerification, cooledBefore: Date): Promise<boolean>;
-  findValid(tokenHash: string, now: Date): Promise<{ email: string } | undefined>;
+  findValid(tokenHash: string, now: Date): Promise<{ email: string } | null>;
   /** Deletes and returns an unexpired request, so its token works once. */
-  consume(tokenHash: string, now: Date): Promise<SignupVerification | undefined>;
+  consume(tokenHash: string, now: Date): Promise<SignupVerification | null>;
   deleteByTokenHash(tokenHash: string): Promise<void>;
 }
 
@@ -36,13 +36,13 @@ export const makeSignupVerificationRepository = (executor: Executor): SignupVeri
       .from(signupVerifications)
       .where(unexpired(tokenHash, now))
       .limit(1);
-    return pending;
+    return pending ?? null;
   },
   consume: async (tokenHash, now) => {
     const [verification] = await executor.delete(signupVerifications)
       .where(unexpired(tokenHash, now))
       .returning();
-    return verification;
+    return verification ?? null;
   },
   deleteByTokenHash: async (tokenHash) => {
     await executor.delete(signupVerifications).where(eq(signupVerifications.tokenHash, tokenHash));

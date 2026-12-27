@@ -1,15 +1,15 @@
 import { unstable_rethrow } from 'next/navigation';
 
 export type ApiResponse<T> =
-  | { success: true; data: T; error: null }
-  | { success: false; data: null; error: string };
+  | { success: true; data: T; error?: never }
+  | { success: false; data?: never; error: string };
 
 export function apiSuccess<T>(data: T): Response {
-  return Response.json({ success: true, data, error: null } satisfies ApiResponse<T>);
+  return Response.json({ success: true, data } satisfies ApiResponse<T>);
 }
 
 export function apiError(error: string, status: number): Response {
-  return Response.json({ success: false, data: null, error } satisfies ApiResponse<never>, { status });
+  return Response.json({ success: false, error } satisfies ApiResponse<never>, { status });
 }
 
 /** Answers with `load`'s result; failures are logged and reported without details. */

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { TeamDataWithMembers } from '@/lib/db/schema';
 import { customerPortalAction } from '@/lib/payments/actions';
 
-type SubscriptionCardProps = { teamData?: TeamDataWithMembers };
+type SubscriptionCardProps = { teamData?: TeamDataWithMembers | null };
 
 export function SubscriptionCard({ teamData }: SubscriptionCardProps) {
   const t = useTranslations('Team');

@@ -5,11 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Lock, Trash2, Loader2, type LucideIcon } from 'lucide-react';
-import { useActionState, useEffect, useState, type ComponentProps } from 'react';
+import { useActionState, useEffect, type ComponentProps } from 'react';
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
 import { useTranslations } from 'next-intl';
 import type { ActionState } from '@/lib/auth/middleware';
-import { hasValidPasswordLength, PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
+import { usePasswordConfirmation } from '@/hooks/use-password-confirmation';
+import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 import { PasswordGuidance } from '@/components/password/password-guidance';
 import { PasswordInput } from '@/components/password/password-input';
 
@@ -130,8 +131,7 @@ function PasswordFormFields({
 
 function ChangePasswordCard() {
   const t = useTranslations('Security');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmation, setConfirmation] = useState('');
+  const { password, confirmation, setPassword, setConfirmation, isValid } = usePasswordConfirmation();
   const [passwordState, passwordAction, isPasswordPending] = useActionState<
     ActionState,
     FormData
@@ -139,10 +139,10 @@ function ChangePasswordCard() {
 
   useEffect(() => {
     if (passwordState.success) {
-      setNewPassword('');
+      setPassword('');
       setConfirmation('');
     }
-  }, [passwordState]);
+  }, [passwordState, setPassword, setConfirmation]);
 
   return (
     <Card className="mb-8">
@@ -152,9 +152,9 @@ function ChangePasswordCard() {
       <CardContent>
         <form className="space-y-4" action={passwordAction}>
           <PasswordFormFields
-            newPassword={newPassword}
+            newPassword={password}
             confirmation={confirmation}
-            onNewPasswordChange={setNewPassword}
+            onNewPasswordChange={setPassword}
             onConfirmationChange={setConfirmation}
           />
           {passwordState.error && (
@@ -165,7 +165,7 @@ function ChangePasswordCard() {
           )}
           <PendingButton
             className="bg-brand-500 hover:bg-brand-600 text-white"
-            disabled={isPasswordPending || !hasValidPasswordLength(newPassword) || newPassword !== confirmation}
+            disabled={isPasswordPending || !isValid}
             isPending={isPasswordPending}
             pendingLabel={t('updating')}
             label={t('updatePassword')}

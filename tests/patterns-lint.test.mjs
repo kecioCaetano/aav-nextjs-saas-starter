@@ -109,8 +109,22 @@ describe('client code loads server state through SWR', () => {
   const rawFetch = (filePath) =>
     violations("export const load = () => fetch('/api/user');", filePath, 'no-restricted-globals');
 
-  it.each(['components/example.tsx', 'app/example.tsx', 'src/example.ts'])('rejects fetch in %s', async (filePath) => {
+  it.each(['components/example.tsx', 'app/example.tsx', 'src/example.ts', 'hooks/use-example.ts'])('rejects fetch in %s', async (filePath) => {
     expect(await rawFetch(filePath)).not.toHaveLength(0);
+  }, 30_000);
+
+  const directRead = (code, filePath = 'app/example.tsx') => violations(code, filePath, 'no-restricted-syntax');
+
+  it.each([
+    "export const useExample = () => useSWR('/api/user', apiFetcher);",
+    "export const useExample = () => useSWR<Team>('/api/team', apiFetcher);"
+  ])('rejects %s outside the data hooks', async (code) => {
+    expect(await directRead(code)).not.toHaveLength(0);
+    expect(await directRead(code, 'hooks/use-example.ts')).toHaveLength(0);
+  }, 30_000);
+
+  it('allows other SWR keys', async () => {
+    expect(await directRead("export const useExample = () => useSWR('/api/other', apiFetcher);")).toHaveLength(0);
   }, 30_000);
 
   it('allows fetch in the fetcher', async () => {
@@ -123,6 +137,8 @@ describe('shared components get data through props', () => {
 
   it.each([
     "import useSWR from 'swr';",
+    "import { useUser } from '@/hooks/use-user';",
+    "import { useTeam } from '../hooks/use-team';",
     "import { getUser } from '@/lib/db/queries';",
     "import { eq } from 'drizzle-orm';"
   ])('rejects %s', async (code) => {
@@ -131,5 +147,20 @@ describe('shared components get data through props', () => {
 
   it('allows query types', async () => {
     expect(await inComponent("import type { getUser } from '@/lib/db/queries';")).toHaveLength(0);
+  }, 30_000);
+});
+
+describe('repository interfaces report a miss as null', () => {
+  const misses = (code, filePath = 'lib/db/repositories/example.ts') =>
+    violations(code, filePath, 'no-restricted-syntax');
+
+  it('rejects undefined', async () => {
+    const code = 'export interface ExampleRepository { findById(id: number): Promise<string | undefined>; }';
+    expect(await misses(code)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows null and optional fields', async () => {
+    const code = 'export interface ExampleRepository { findById(id?: number): Promise<string | null>; }';
+    expect(await misses(code)).toHaveLength(0);
   }, 30_000);
 });
