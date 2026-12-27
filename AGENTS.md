@@ -90,6 +90,8 @@ This document describes the current implementation in the repository, the produc
 
 ### Operations and validation
 
+- The Content Security Policy still allows inline scripts (`'unsafe-inline'`), because nonces need dynamic rendering and the app uses `ppr`. Revisit with Next 16.
+- HSTS is sent for this host only, without `includeSubDomains` or `preload`; add them once every subdomain is known to use HTTPS.
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe as applicable. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
 - Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console` and the TypeScript style rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
