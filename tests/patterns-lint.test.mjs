@@ -133,3 +133,18 @@ describe('shared components get data through props', () => {
     expect(await inComponent("import type { getUser } from '@/lib/db/queries';")).toHaveLength(0);
   }, 30_000);
 });
+
+describe('repository interfaces report a miss as null', () => {
+  const misses = (code, filePath = 'lib/db/repositories/example.ts') =>
+    violations(code, filePath, 'no-restricted-syntax');
+
+  it('rejects undefined', async () => {
+    const code = 'export interface ExampleRepository { findById(id: number): Promise<string | undefined>; }';
+    expect(await misses(code)).not.toHaveLength(0);
+  }, 30_000);
+
+  it('allows null and optional fields', async () => {
+    const code = 'export interface ExampleRepository { findById(id?: number): Promise<string | null>; }';
+    expect(await misses(code)).toHaveLength(0);
+  }, 30_000);
+});

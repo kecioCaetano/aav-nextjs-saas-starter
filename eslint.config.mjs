@@ -151,6 +151,16 @@ const config = [
     }
   },
   {
+    // .claude/rules/typescript/patterns.md: lookups return T | null.
+    files: ['lib/db/repositories/**'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'TSInterfaceDeclaration TSUndefinedKeyword',
+        message: 'Repositories report a miss as null.'
+      }]
+    }
+  },
+  {
     // Tests may exceed size limits; the pgView builders are declarative SQL views.
     files: ['tests/**', 'lib/db/schema/quotes-orders.ts'],
     rules: { 'max-lines-per-function': 'off' }
