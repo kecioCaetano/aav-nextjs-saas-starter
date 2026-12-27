@@ -36,6 +36,7 @@ vi.mock('@/lib/effect/auth-layers', async () => {
   };
 });
 vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_unit');
+vi.stubEnv('BASE_URL', 'https://app.example.test');
 
 const { createCheckoutSession, createCustomerPortalSession } = await import('../lib/payments/stripe');
 const team = { id: 3, stripeCustomerId: 'cus_1', stripeProductId: 'prod_plus' };
