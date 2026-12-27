@@ -27,6 +27,11 @@ describe('Stripe webhook configuration', () => {
   it('names the missing secret instead of reporting a bad signature', async () => {
     vi.stubEnv('STRIPE_WEBHOOK_SECRET', '');
     const request = { text: async () => '{}', headers: new Headers() };
-    await expect(POST(request)).rejects.toThrow('STRIPE_WEBHOOK_SECRET is not configured');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await POST(request);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ success: false, error: 'Webhook processing failed.' });
+    expect(consoleError.mock.lastCall[1].message).toBe('STRIPE_WEBHOOK_SECRET is not configured');
+    consoleError.mockRestore();
   });
 });
