@@ -11,6 +11,7 @@ import {
   validatedActionWithUser,
   type ActionState
 } from '@/lib/auth/middleware';
+import { isRateLimited, RATE_LIMITS } from '@/lib/auth/rate-limit';
 import { logActivityEffect, run } from './action-support';
 import { completeSignUpEffect, signInEffect, signUpEffect } from './auth-effects';
 import { deleteAccountEffect, updateAccountEffect, updatePasswordEffect } from './account-effects';
@@ -26,7 +27,7 @@ import {
   inviteTeamMemberSchema
 } from './schemas';
 
-export const signIn = validatedAction(signInSchema, async (data) => {
+export const signIn = validatedAction(RATE_LIMITS.signIn, signInSchema, async (data) => {
   const outcome = await run(signInEffect(data));
   if (outcome.state) return outcome.state;
 
@@ -37,9 +38,9 @@ export const signIn = validatedAction(signInSchema, async (data) => {
   redirect('/dashboard');
 });
 
-export const signUp = validatedAction(signUpSchema, async (data) => run(signUpEffect(data)));
+export const signUp = validatedAction(RATE_LIMITS.signUp, signUpSchema, async (data) => run(signUpEffect(data)));
 
-export const completeSignUp = validatedAction(completeSignUpSchema, async (data) => {
+export const completeSignUp = validatedAction(RATE_LIMITS.completeSignUp, completeSignUpSchema, async (data) => {
   const result = await run(completeSignUpEffect(data));
   if (result.state) return result.state;
   const { createdUser, createdTeam, priceId } = result.created;
@@ -55,13 +56,16 @@ export const completeSignUp = validatedAction(completeSignUpSchema, async (data)
 
 export async function signOut(): Promise<void> {
   const user = await getUser();
-  if (!user) throw new Error('User is not authenticated');
-  const userWithTeam = await getUserWithTeam(user.id);
-  await run(logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT));
+  // The cookie always goes: a revoked session or a rate limit must not keep anyone signed in.
+  if (user && !await run(isRateLimited(RATE_LIMITS.signOut))) {
+    const userWithTeam = await getUserWithTeam(user.id);
+    await run(logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.SIGN_OUT));
+  }
   (await cookies()).delete('session');
 }
 
 export const updatePassword = validatedActionWithUser(
+  RATE_LIMITS.updatePassword,
   updatePasswordSchema,
   async (data, _, user): Promise<ActionState> => {
     const outcome = await run(updatePasswordEffect(user, data));
@@ -74,6 +78,7 @@ export const updatePassword = validatedActionWithUser(
 );
 
 export const deleteAccount = validatedActionWithUser(
+  RATE_LIMITS.deleteAccount,
   deleteAccountSchema,
   async (data, _, user) => {
     const outcome = await run(deleteAccountEffect(user, data.password));
@@ -85,16 +90,19 @@ export const deleteAccount = validatedActionWithUser(
 );
 
 export const updateAccount = validatedActionWithUser(
+  RATE_LIMITS.updateAccount,
   updateAccountSchema,
   async (data, _, user) => run(updateAccountEffect(user, data))
 );
 
 export const removeTeamMember = validatedActionWithUser(
+  RATE_LIMITS.removeTeamMember,
   removeTeamMemberSchema,
   async (data, _, user) => run(removeTeamMemberEffect(user, data.memberId))
 );
 
 export const inviteTeamMember = validatedActionWithUser(
+  RATE_LIMITS.inviteTeamMember,
   inviteTeamMemberSchema,
   async (data, _, user) => run(inviteTeamMemberEffect(user, data.email))
 );

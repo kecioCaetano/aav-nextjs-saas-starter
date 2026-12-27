@@ -222,6 +222,7 @@
     "tooShort": "El valor debe contener al menos {count, plural, one {# carácter} other {# caracteres}}.",
     "tooLong": "El valor debe contener como máximo {count, plural, one {# carácter} other {# caracteres}}.",
     "email": "Dirección de correo electrónico no válida.",
+    "rateLimited": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# minuto} other {# minutos}}.",
     "invalid": "Comprueba los datos enviados."
   },
   "ActionMessages": {

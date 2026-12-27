@@ -54,7 +54,7 @@ This document describes the current implementation in the repository, the produc
 | Sign-in | Email/password authentication against active account-role records; creates a session and logs sign-in | Available; does not require `emailVerifiedAt` |
 | Signup verification | Sends a one-hour, single-use verification link; account and team are created only after the user chooses and confirms a password | Available |
 | Password UX | Password requirements, confirmation matching, local strength meter, and independent show/hide eye controls on signup and password change | Available; strength estimate is guidance only |
-| Password security | Server-side length/Unicode validation and local common-password checks; Argon2id for new hashes and legacy bcrypt verification | Available; no account-based login rate limiter |
+| Password security | Server-side length/Unicode validation and local common-password checks; Argon2id for new hashes and legacy bcrypt verification | Available; sign-in attempts are rate limited |
 | Account settings | Update name/email, change password, delete own account after password confirmation; the account form reloads the saved values | Available; email changes need the current password, happen immediately and clear the verification timestamp rather than verifying the new address first |
 | Team settings | View current team plan and members; Leaders can invite and remove team members | Available with caveat: invitation rows and signup acceptance exist, but the invitation action does not send an invitation email yet |
 | Roles | Role 1 account/member and system-wide role 4 Leader; new creators receive both, invitees receive role 1 | Available as fixed roles; no role-management UI |
@@ -71,7 +71,7 @@ This document describes the current implementation in the repository, the produc
 
 - Require verified email for sign-in and for access through already-issued sessions. The current login and `getUser()` path do not enforce this.
 - Replace immediate email changes with a verify-new-address flow that retains the current address until confirmation.
-- Add account-based sign-in rate limiting and appropriate signup edge rate limiting/bot protection. The signup per-address cooldown alone cannot prevent bulk email abuse.
+- Rate limits per client address need Vercel's system environment variables (`VERCEL=1`); without them only the per-account limits and the signup cooldown apply. Page views are not limited in the app, and there is no bot protection at signup.
 - Implement forgot-password/reset flow if self-service recovery is required.
 - Consider a recovery policy, a way to sign out all devices without changing the password, and multi-factor authentication if required by the product; neither is currently implemented.
 
@@ -79,7 +79,6 @@ This document describes the current implementation in the repository, the produc
 
 - Send invitation emails with the team/inviter context and a signup URL carrying the invitation ID. The current invitation Server Action writes a pending invitation and activity record but has a TODO instead of sending.
 - Add durable email delivery/retry handling (for example, an outbox/worker or suitable scheduled infrastructure). Current delivery is a direct Resend/SMTP request with no automatic retries.
-- The signup request limiter is per address. Add appropriate abuse controls before relying on public signup in production.
 - The code uses a fixed sender address. Confirm the sender domain and `RESEND_API_KEY` are configured in deployment; do not use production credentials in tests.
 
 ### Authorization and domain completion

@@ -22,6 +22,14 @@ vi.mock('@/lib/effect/auth-layers', async () => {
     })
   };
 });
+vi.mock('@/lib/auth/rate-limit', async (importOriginal) => {
+  const { Effect } = await import('effect');
+  return {
+    ...await importOriginal(),
+    enforceRateLimit: () => Effect.void,
+    isRateLimited: () => Effect.succeed(false)
+  };
+});
 vi.mock('@/lib/db/queries', () => ({ getUser: mocks.getUser }));
 vi.mock('@/lib/payments/stripe', () => ({
   stripe: {
@@ -86,6 +94,14 @@ describe('checkout by a member who is not Leader', () => {
     expect(mocks.hasLeaderRole).toHaveBeenCalledWith(99);
     expect(mocks.updateSubscription).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+});
+
+describe('checkout return without a session', () => {
+  it('asks for sign-in without calling Stripe', async () => {
+    mocks.getUser.mockResolvedValue(null);
+    expect(await GET(request)).toBe('/sign-in');
+    expect(mocks.retrieveCheckout).not.toHaveBeenCalled();
   });
 });
 

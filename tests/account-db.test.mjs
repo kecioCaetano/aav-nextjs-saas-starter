@@ -8,7 +8,7 @@ import postgres from 'postgres';
 import { activityLogs, invitations, people, peopleRoles, signupVerifications, teamMembers, teams } from '../lib/db/schema';
 import { migrateSchema } from './migrate-schema.mjs';
 
-const mocks = vi.hoisted(() => ({ db: undefined, getUser: vi.fn(), setSession: vi.fn(), sendEmail: vi.fn() }));
+const mocks = vi.hoisted(() => ({ db: undefined, getUser: vi.fn(), setSession: vi.fn(), sendEmail: vi.fn(), ip: undefined }));
 vi.mock('@/lib/db/drizzle', () => ({ db: mocks.db }));
 vi.mock('@/lib/db/queries', async (importOriginal) => ({
   ...await importOriginal(),
@@ -26,7 +26,10 @@ vi.mock('@/lib/email/send', () => ({ sendEmail: mocks.sendEmail }));
 vi.mock('next/navigation', () => ({
   redirect: (path) => { throw new Error(`redirect:${path}`); }
 }));
-vi.mock('next/headers', () => ({ cookies: vi.fn() }));
+vi.mock('next/headers', () => ({
+  cookies: vi.fn(),
+  headers: async () => new Headers({ 'x-vercel-forwarded-for': mocks.ip })
+}));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: vi.fn() }));
 
 function form(values) {
@@ -58,6 +61,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
 
   beforeAll(async () => {
     vi.stubEnv('BASE_URL', 'http://localhost:3000');
+    vi.stubEnv('AUTH_SECRET', 'test-only-session-signing-secret');
     admin = postgres(databaseUrl, { max: 1 });
     await admin`CREATE SCHEMA ${admin(schemaName)}`;
     schemaCreated = true;
@@ -395,6 +399,26 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     expect(await comparePasswords(changed, updated.passwordHash)).toBe(true);
     expect(updated.sessionVersion).toBe(person.sessionVersion + 1);
     expect(mocks.setSession).toHaveBeenLastCalledWith({ id: role.id, sessionVersion: updated.sessionVersion });
+  });
+
+  it('refuses the eleventh sign-in attempt from one address, even with the right password', async () => {
+    vi.stubEnv('VERCEL', '1');
+    mocks.ip = '203.0.113.7';
+    try {
+      const user = await createAccount('guessed@example.test');
+      await mocks.db.update(people).set({ passwordHash: await bcryptHash('old-password', 10) })
+        .where(eq(people.id, user.personId));
+      const signIn = (password) => actions.signIn({}, form({ email: user.email, password }));
+      for (let attempt = 0; attempt < 10; attempt++) {
+        expect(await signIn('wrong-password')).toMatchObject({ error: 'invalidCredentials' });
+      }
+      expect(await signIn('old-password')).toEqual({ error: 'rateLimited' });
+      expect(mocks.setSession).not.toHaveBeenCalled();
+      mocks.ip = '203.0.113.8';
+      await expect(signIn('old-password')).rejects.toThrow('redirect:/dashboard');
+    } finally {
+      vi.stubEnv('VERCEL', '');
+    }
   });
 
   it('continues to sign in with existing bcrypt hashes without rewriting them', async () => {

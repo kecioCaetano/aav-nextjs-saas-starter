@@ -1,6 +1,7 @@
 import { apiRoute } from '@/lib/api/response';
+import { RATE_LIMITS } from '@/lib/auth/rate-limit';
 import { getPublicUser } from '@/lib/db/queries';
 
 export async function GET(): Promise<Response> {
-  return apiRoute(getPublicUser);
+  return apiRoute(RATE_LIMITS.readUser, getPublicUser);
 }
