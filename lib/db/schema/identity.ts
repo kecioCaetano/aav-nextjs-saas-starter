@@ -36,6 +36,8 @@ export const people = pgTable('tb_people', {
   email: varchar('email', { length: 255 }).notNull(),
   passwordHash: text('password_hash'),
   emailVerifiedAt: timestamp('email_verified_at'),
+  /** Sessions carry this number; raising it signs out every device. */
+  sessionVersion: integer('session_version').notNull().default(1),
   urlPhoto: text('url_photo'),
   ssn: text('ssn'),
   birthDate: date('birth_date'),

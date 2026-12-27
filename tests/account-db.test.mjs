@@ -393,6 +393,8 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     const [updated] = await mocks.db.select().from(people).where(eq(people.id, person.id));
     expect(await comparePasswords(password, updated.passwordHash)).toBe(false);
     expect(await comparePasswords(changed, updated.passwordHash)).toBe(true);
+    expect(updated.sessionVersion).toBe(person.sessionVersion + 1);
+    expect(mocks.setSession).toHaveBeenLastCalledWith({ id: role.id, sessionVersion: updated.sessionVersion });
   });
 
   it('continues to sign in with existing bcrypt hashes without rewriting them', async () => {

@@ -46,6 +46,10 @@ export function newPasswordError(
   return null;
 }
 
+/** Hash of a discarded random value, with the same cost as `hashPassword`; it matches no password. */
+export const DECOY_PASSWORD_HASH =
+  '$argon2id$v=19$m=19456,t=2,p=1$pB9EvSfNrej5Ele0kAUazg$DdKlD+9rHdEpw7tLp2t5rJAF6anQbKMhXcwta6rDOZc';
+
 export async function hashPassword(password: string): Promise<string> {
   return hash(password.normalize('NFC'), {
     memoryCost: 19456,

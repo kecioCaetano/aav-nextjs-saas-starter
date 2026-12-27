@@ -122,6 +122,7 @@ export type User = {
   name: string | null;
   email: string;
   passwordHash: string;
+  sessionVersion: number;
 };
 
 export type PublicUser = Pick<User, 'id' | 'name' | 'email'>;

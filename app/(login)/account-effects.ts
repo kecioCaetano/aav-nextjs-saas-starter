@@ -12,10 +12,14 @@ import type { UpdateAccountInput, UpdatePasswordInput } from './schemas';
 /** PostgreSQL's code for a duplicate key. */
 const UNIQUE_VIOLATION = '23505';
 
+type PasswordChange =
+  | { error: string }
+  | { success: string; sessionVersion: number };
+
 export const updatePasswordEffect = (
   user: User,
   data: UpdatePasswordInput
-): ActionEffect<ActionState> =>
+): ActionEffect<PasswordChange> =>
   Effect.gen(function* () {
     const { currentPassword, newPassword, confirmPassword } = data;
     const t = yield* translations;
@@ -38,12 +42,13 @@ export const updatePasswordEffect = (
     const newPasswordHash = yield* Effect.promise(() => hashPassword(newPassword));
     const userWithTeam = yield* Effect.promise(() => getUserWithTeam(user.id));
 
-    yield* Effect.all([
+    const [sessionVersion] = yield* Effect.all([
       repositories.use(({ account }) => account.updatePassword(user.personId, newPasswordHash)),
       logActivityEffect(userWithTeam?.teamId, user.id, ActivityType.UPDATE_PASSWORD)
     ]);
 
-    return { success: t('passwordUpdated') };
+    if (sessionVersion === null) return yield* Effect.die(new Error('Account not found'));
+    return { success: t('passwordUpdated'), sessionVersion };
   });
 
 async function softDeleteAccount(

@@ -8,7 +8,8 @@ import { getUser, getUserWithTeam } from '@/lib/db/queries';
 import { ActivityType } from '@/lib/db/schema';
 import {
   validatedAction,
-  validatedActionWithUser
+  validatedActionWithUser,
+  type ActionState
 } from '@/lib/auth/middleware';
 import { logActivityEffect, run } from './action-support';
 import { completeSignUpEffect, signInEffect, signUpEffect } from './auth-effects';
@@ -62,7 +63,14 @@ export async function signOut(): Promise<void> {
 
 export const updatePassword = validatedActionWithUser(
   updatePasswordSchema,
-  async (data, _, user) => run(updatePasswordEffect(user, data))
+  async (data, _, user): Promise<ActionState> => {
+    const outcome = await run(updatePasswordEffect(user, data));
+    if ('error' in outcome) return outcome;
+
+    // The change ended every session, so this browser needs a new one.
+    await setSession({ id: user.id, sessionVersion: outcome.sessionVersion });
+    return { success: outcome.success };
+  }
 );
 
 export const deleteAccount = validatedActionWithUser(

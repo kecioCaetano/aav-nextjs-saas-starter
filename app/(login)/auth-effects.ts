@@ -15,7 +15,7 @@ import {
 } from '@/lib/auth/constants';
 import { setSession } from '@/lib/auth/session';
 import { requireEnv } from '@/lib/env';
-import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
+import { comparePasswords, DECOY_PASSWORD_HASH, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
 import type { NewSignupVerification, RepositorySet } from '@/lib/db/repositories';
 import { Repositories, type EmailMessage } from '@/lib/effect/services';
@@ -44,14 +44,13 @@ export const signInEffect = ({ email, password }: SignInInput): ActionEffect<Sig
   Effect.gen(function* () {
     const t = yield* translations;
     const found = yield* findAccountWithTeam(email);
-    if (!found) return { state: { error: t('invalidCredentials'), email } };
+    // Unknown addresses take as long as wrong passwords, so timing does not reveal accounts.
+    const isPasswordValid = yield* Effect.promise(() =>
+      comparePasswords(password, found?.user.passwordHash ?? DECOY_PASSWORD_HASH)
+    );
+    if (!found?.user.passwordHash || !isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
 
     const { user: foundUser, team: foundTeam } = found;
-    const isPasswordValid = foundUser.passwordHash
-      ? yield* Effect.promise(() => comparePasswords(password, foundUser.passwordHash!))
-      : false;
-    if (!isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
-
     yield* Effect.all(
       [
         Effect.promise(async () => setSession(foundUser)),
@@ -168,7 +167,8 @@ async function createAccountUser({ account }: RepositorySet, email: string, pass
     personId: person.id,
     name: person.name,
     email: person.email,
-    passwordHash
+    passwordHash,
+    sessionVersion: person.sessionVersion
   };
 }
 

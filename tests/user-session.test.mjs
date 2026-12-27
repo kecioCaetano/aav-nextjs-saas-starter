@@ -32,9 +32,9 @@ beforeEach(() => {
   mocks.where.mockImplementation(() => ({ limit: mocks.limit }));
   mocks.get.mockReturnValue({ value: 'signed-token' });
   mocks.verifyToken.mockResolvedValue({
-    user: { id: 12 }, expires: '2099-01-01T00:00:00.000Z'
+    user: { id: 12 }, version: 1, expires: '2099-01-01T00:00:00.000Z'
   });
-  mocks.limit.mockResolvedValue([{ id: 12, personId: 99, name: null, email: 'test@example.com', passwordHash: 'hash' }]);
+  mocks.limit.mockResolvedValue([{ id: 12, personId: 99, name: null, email: 'test@example.com', passwordHash: 'hash', sessionVersion: 1 }]);
 });
 
 describe('database-backed session lookup', () => {
@@ -70,8 +70,13 @@ describe('database-backed session lookup', () => {
     await expect(getUser()).resolves.toBeNull();
   });
 
+  it('returns null after the session version changed', async () => {
+    mocks.limit.mockResolvedValue([{ id: 12, personId: 99, passwordHash: 'hash', sessionVersion: 2 }]);
+    await expect(getUser()).resolves.toBeNull();
+  });
+
   it('rejects people without a password', async () => {
-    mocks.limit.mockResolvedValue([{ id: 12, personId: 99, passwordHash: null }]);
+    mocks.limit.mockResolvedValue([{ id: 12, personId: 99, passwordHash: null, sessionVersion: 1 }]);
     await expect(getUser()).resolves.toBeNull();
   });
 
