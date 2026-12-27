@@ -134,6 +134,8 @@
     "namePlaceholder": "Digite seu nome",
     "email": "E-mail",
     "emailPlaceholder": "Digite seu e-mail",
+    "currentPassword": "Senha atual",
+    "currentPasswordHint": "Necessária apenas para alterar o e-mail.",
     "saving": "Salvando...",
     "save": "Salvar alterações"
   },
@@ -240,6 +242,8 @@
     "passwordUpdated": "Senha atualizada com sucesso.",
     "deleteIncorrectPassword": "Senha incorreta. A exclusão da conta falhou.",
     "accountUpdated": "Conta atualizada com sucesso.",
+    "emailPasswordRequired": "Informe a senha atual para alterar o e-mail.",
+    "emailUnavailable": "Este endereço de e-mail não pode ser usado.",
     "noTeam": "O usuário não faz parte de uma equipe.",
     "ownerRequired": "Somente líderes da equipe podem remover membros.",
     "inviteOwnerRequired": "Somente líderes da equipe podem convidar membros.",

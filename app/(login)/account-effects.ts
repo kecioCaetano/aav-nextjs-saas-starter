@@ -3,10 +3,14 @@ import { ActivityType, type User } from '@/lib/db/schema';
 import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { getUserWithTeam } from '@/lib/db/queries';
 import type { RepositorySet } from '@/lib/db/repositories';
+import type { DbError } from '@/lib/effect/errors';
 import { Repositories } from '@/lib/effect/services';
 import type { ActionState } from '@/lib/auth/middleware';
 import { logActivity, logActivityEffect, translations, type ActionEffect } from './action-support';
 import type { UpdateAccountInput, UpdatePasswordInput } from './schemas';
+
+/** PostgreSQL's code for a duplicate key. */
+const UNIQUE_VIOLATION = '23505';
 
 export const updatePasswordEffect = (
   user: User,
@@ -76,17 +80,37 @@ export const deleteAccountEffect = (
     return { deleted: true as const };
   });
 
+/** Why this address change is refused, or null; the address is what signs in to the account. */
+const emailChangeError = (user: User, { email, currentPassword }: UpdateAccountInput) =>
+  Effect.promise(async () => {
+    if (email === user.email.toLowerCase()) return null;
+    if (!currentPassword) return 'emailPasswordRequired' as const;
+    return await comparePasswords(currentPassword, user.passwordHash)
+      ? null
+      : 'incorrectCurrentPassword' as const;
+  });
+
+const isEmailTaken = ({ cause }: DbError) =>
+  cause instanceof Error && 'code' in cause && cause.code === UNIQUE_VIOLATION;
+
 export const updateAccountEffect = (user: User, data: UpdateAccountInput): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const { name, email } = data;
     const t = yield* translations;
     const repositories = yield* Repositories;
+
+    const refusal = yield* emailChangeError(user, data);
+    if (refusal) return { error: t(refusal) };
+
     const userWithTeam = yield* Effect.promise(() => getUserWithTeam(user.id));
 
-    yield* repositories.transaction(async ({ account, activity }) => {
+    return yield* repositories.transaction(async ({ account, activity }) => {
       await account.updateProfile(user.personId, { name, email });
       await logActivity(activity, userWithTeam?.teamId, user.id, ActivityType.UPDATE_ACCOUNT);
-    });
-
-    return { success: t('accountUpdated') };
+      return { success: t('accountUpdated') };
+    }).pipe(
+      Effect.catchTag('DbError', (error) =>
+        isEmailTaken(error) ? Effect.succeed({ error: t('emailUnavailable') }) : Effect.fail(error)
+      )
+    );
   });

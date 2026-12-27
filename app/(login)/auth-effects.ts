@@ -23,6 +23,8 @@ import type { ActionState } from '@/lib/auth/middleware';
 import { logActivity, logActivityEffect, translations, type ActionEffect } from './action-support';
 import type { CompleteSignUpInput, SignInInput, SignUpInput } from './schemas';
 
+const TEAM_NAME_MAX_LENGTH = 100;
+
 class SignupUserAlreadyExists extends Error {}
 
 function hashSignupToken(token: string) {
@@ -177,12 +179,18 @@ async function joinInvitedTeam(repositories: RepositorySet, invitation: Invitati
   return team;
 }
 
+/** Fits the generated name in the `teams.name` column. */
+function teamNameFor(email: string) {
+  const suffix = "'s Team";
+  return email.slice(0, TEAM_NAME_MAX_LENGTH - suffix.length) + suffix;
+}
+
 async function createLeaderTeam(repositories: RepositorySet, user: User): Promise<Team> {
   if (!await repositories.account.findActiveRole(LEADER_ROLE_ID)) {
     throw new Error('Leader role not found or deleted');
   }
   await repositories.account.addRole(user.personId, LEADER_ROLE_ID);
-  const team = await repositories.team.create(`${user.email}'s Team`);
+  const team = await repositories.team.create(teamNameFor(user.email));
   if (!team) throw new Error('Failed to create team');
   await logActivity(repositories.activity, team.id, user.id, ActivityType.CREATE_TEAM);
   return team;

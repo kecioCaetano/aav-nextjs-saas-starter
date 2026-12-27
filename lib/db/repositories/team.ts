@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { people, peopleRoles, teamMembers, teams, type Team, type TeamMember } from '../schema';
 import type { Executor } from './executor';
+import { sameEmail } from './same-email';
 
 export type TeamSubscription = {
   /** Only checkout sets this; webhooks find the team by it and leave it unchanged. */
@@ -109,7 +110,7 @@ const membershipRows = (executor: Executor) => ({
     const rows = await executor.select().from(people)
       .innerJoin(peopleRoles, eq(peopleRoles.peopleId, people.id))
       .leftJoin(teamMembers, eq(peopleRoles.id, teamMembers.peopleRolesId))
-      .where(and(eq(people.email, email), eq(teamMembers.teamId, teamId)))
+      .where(and(sameEmail(people.email, email), eq(teamMembers.teamId, teamId)))
       .limit(1);
     return rows.length > 0;
   }

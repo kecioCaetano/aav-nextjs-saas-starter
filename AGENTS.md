@@ -41,7 +41,7 @@ This document describes the current implementation in the repository, the produc
 
 ### Billing and interface
 
-- Stripe subscriptions belong to a team. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
+- Stripe subscriptions belong to a team, and only Leaders can start a checkout or open the billing portal. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
 - Locale selection is stored in a cookie, not encoded into the URL. Text scale (`normal`, `large`, `extra-large`) is also cookie-backed. Every interface key is maintained in `messages/en.json`, `messages/pt.json`, and `messages/es.json`.
 - Switching between sign-in and sign-up keeps the `redirect`, `priceId` and `inviteId` query parameters. Signing out drops the cached team data in that tab.
 - The auth/signup header is shared: it contains the logo, language selector, and font-scale selector. Password and confirmation fields use independent eye-icon visibility toggles.
@@ -55,7 +55,7 @@ This document describes the current implementation in the repository, the produc
 | Signup verification | Sends a one-hour, single-use verification link; account and team are created only after the user chooses and confirms a password | Available |
 | Password UX | Password requirements, confirmation matching, local strength meter, and independent show/hide eye controls on signup and password change | Available; strength estimate is guidance only |
 | Password security | Server-side length/Unicode validation and local common-password checks; Argon2id for new hashes and legacy bcrypt verification | Available; no account-based login rate limiter |
-| Account settings | Update name/email, change password, delete own account after password confirmation; the account form reloads the saved values | Available; email changes happen immediately and clear the verification timestamp rather than verifying the new address first |
+| Account settings | Update name/email, change password, delete own account after password confirmation; the account form reloads the saved values | Available; email changes need the current password, happen immediately and clear the verification timestamp rather than verifying the new address first |
 | Team settings | View current team plan and members; Leaders can invite and remove team members | Available with caveat: invitation rows and signup acceptance exist, but the invitation action does not send an invitation email yet |
 | Roles | Role 1 account/member and system-wide role 4 Leader; new creators receive both, invitees receive role 1 | Available as fixed roles; no role-management UI |
 | Activity | Records key sign-in, sign-out, signup, account/password changes, team creation, invitations, invitation acceptance, member removal; activity screen shows the current user’s latest 10 entries | Available |

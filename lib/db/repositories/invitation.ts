@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { invitations, type Invitation, type NewInvitation } from '../schema';
 import type { Executor } from './executor';
+import { sameEmail } from './same-email';
 
 export interface InvitationRepository {
   findPending(teamId: number, email: string): Promise<Invitation | null>;
@@ -13,7 +14,7 @@ export const makeInvitationRepository = (executor: Executor): InvitationReposito
   findPending: async (teamId, email) => {
     const [invitation] = await executor.select().from(invitations)
       .where(and(
-        eq(invitations.email, email),
+        sameEmail(invitations.email, email),
         eq(invitations.teamId, teamId),
         eq(invitations.status, 'pending')
       ))
@@ -28,7 +29,7 @@ export const makeInvitationRepository = (executor: Executor): InvitationReposito
       .set({ status: 'accepted' })
       .where(and(
         eq(invitations.id, invitationId),
-        eq(invitations.email, email),
+        sameEmail(invitations.email, email),
         eq(invitations.status, 'pending')
       ))
       .returning();

@@ -1,6 +1,6 @@
 import { checkoutAction } from '@/lib/payments/actions';
 import { Check } from 'lucide-react';
-import { getStripePrices, getStripeProducts } from '@/lib/payments/stripe';
+import { getOfferedPlans } from '@/lib/payments/stripe';
 import { SubmitButton } from './submit-button';
 import { getTranslations } from 'next-intl/server';
 
@@ -9,44 +9,35 @@ export const revalidate = 3600;
 
 export default async function PricingPage() {
   const t = await getTranslations('Pricing');
-  const [prices, products] = await Promise.all([
-    getStripePrices(),
-    getStripeProducts(),
-  ]);
-
-  const basePlan = products.find((product) => product.name === 'Base');
-  const plusPlan = products.find((product) => product.name === 'Plus');
-
-  const basePrice = prices.find((price) => price.productId === basePlan?.id);
-  const plusPrice = prices.find((price) => price.productId === plusPlan?.id);
+  const { base, plus } = await getOfferedPlans();
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <h1 className="sr-only">{t('title')}</h1>
       <div className="grid md:grid-cols-2 gap-8 max-w-xl mx-auto">
         <PricingCard
-          name={basePlan?.name || 'Base'}
-          price={basePrice?.unitAmount || 800}
-          interval={basePrice?.interval || 'month'}
-          trialDays={basePrice?.trialPeriodDays || 7}
+          name={base.product?.name || 'Base'}
+          price={base.price?.unitAmount || 800}
+          interval={base.price?.interval || 'month'}
+          trialDays={base.price?.trialPeriodDays || 7}
           features={[
             t('unlimitedUsage'),
             t('unlimitedMembers'),
             t('emailSupport'),
           ]}
-          priceId={basePrice?.id}
+          priceId={base.price?.id}
         />
         <PricingCard
-          name={plusPlan?.name || 'Plus'}
-          price={plusPrice?.unitAmount || 1200}
-          interval={plusPrice?.interval || 'month'}
-          trialDays={plusPrice?.trialPeriodDays || 7}
+          name={plus.product?.name || 'Plus'}
+          price={plus.price?.unitAmount || 1200}
+          interval={plus.price?.interval || 'month'}
+          trialDays={plus.price?.trialPeriodDays || 7}
           features={[
             t('baseFeatures'),
             t('earlyAccess'),
             t('slackSupport'),
           ]}
-          priceId={plusPrice?.id}
+          priceId={plus.price?.id}
         />
       </div>
     </main>

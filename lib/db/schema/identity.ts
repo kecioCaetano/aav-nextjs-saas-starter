@@ -48,6 +48,8 @@ export const people = pgTable('tb_people', {
   index('tb_people_email_idx').on(table.email),
   uniqueIndex('tb_people_account_email_unique').on(table.email)
     .where(sql`${table.passwordHash} is not null`),
+  uniqueIndex('tb_people_account_email_lower_unique').on(sql`lower(${table.email})`)
+    .where(sql`${table.passwordHash} is not null`),
 ]);
 
 export const systems = pgTable('tb_systems', {

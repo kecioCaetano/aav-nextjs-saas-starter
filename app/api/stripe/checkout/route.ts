@@ -1,6 +1,6 @@
 import { Effect } from 'effect';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
-import { TeamNotFoundError } from '@/lib/effect/errors';
+import { LeaderRequiredError, TeamNotFoundError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 import { Repositories } from '@/lib/effect/services';
 import { setSession } from '@/lib/auth/session';
@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/payments/stripe';
 import Stripe from 'stripe';
 import { getUser } from '@/lib/db/queries';
+import type { User } from '@/lib/db/schema';
 import { z } from 'zod';
 import { logError } from '@/lib/log';
 
@@ -58,12 +59,15 @@ async function retrieveCheckoutDetails(sessionId: string) {
 }
 
 const saveTeamSubscriptionEffect = (
-  userId: number,
+  user: User,
   details: Awaited<ReturnType<typeof retrieveCheckoutDetails>>
 ) =>
   Effect.gen(function* () {
     const repositories = yield* Repositories;
-    const membership = yield* repositories.use(({ team }) => team.findMembership(userId));
+    if (!(yield* repositories.use(({ account }) => account.hasLeaderRole(user.personId)))) {
+      return yield* new LeaderRequiredError({ message: 'Only a Leader can change the subscription.' });
+    }
+    const membership = yield* repositories.use(({ team }) => team.findMembership(user.id));
     if (!membership) {
       return yield* new TeamNotFoundError({ message: 'User is not associated with any team.' });
     }
@@ -97,13 +101,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     }
 
     await runOrThrow(
-      saveTeamSubscriptionEffect(user.id, details).pipe(Effect.provide(RepositoriesLive))
+      saveTeamSubscriptionEffect(user, details).pipe(Effect.provide(RepositoriesLive))
     );
 
     await setSession(user);
     return NextResponse.redirect(new URL('/dashboard', request.url));
   } catch (error) {
     logError('Error handling successful checkout:', error);
-    return NextResponse.redirect(new URL('/error', request.url));
+    return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 }

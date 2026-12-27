@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { BillingConfigError, StripeError, type DbError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
-import { StripeClient, type Repositories } from '@/lib/effect/services';
+import { Repositories, StripeClient } from '@/lib/effect/services';
 import type { Team, User } from '@/lib/db/schema';
 import {
   getTeamByStripeCustomerIdEffect,
@@ -47,6 +47,8 @@ type ProductSummary = {
   defaultPriceId: string | undefined;
 };
 
+type OfferedPlan = { product?: ProductSummary; price?: PriceSummary };
+
 const callStripe = <A>(f: (client: Stripe) => PromiseLike<A>) =>
   Effect.flatMap(StripeClient, (service) => service.use(f));
 
@@ -73,6 +75,15 @@ const checkoutSessionEffect = (team: Team, user: User, priceId: string) =>
     })
   );
 
+async function isLeader(user: User): Promise<boolean> {
+  return runOrThrow(
+    Effect.flatMap(Repositories, (repositories) =>
+      repositories.use(({ account }) => account.hasLeaderRole(user.personId))
+    ).pipe(Effect.provide(RepositoriesLive))
+  );
+}
+
+/** Starts a checkout for a price on the pricing page; only Leaders manage billing. */
 export async function createCheckoutSession({
   team,
   priceId
@@ -85,6 +96,10 @@ export async function createCheckoutSession({
   if (!team || !user) {
     redirect(`/sign-up?redirect=checkout&priceId=${encodeURIComponent(priceId)}`);
   }
+  if (!await isLeader(user)) redirect('/dashboard');
+
+  const { base, plus } = await getOfferedPlans();
+  if (![base.price?.id, plus.price?.id].includes(priceId)) redirect('/pricing');
 
   const session = await runOrThrow(
     checkoutSessionEffect(team, user, priceId).pipe(Effect.provide(StripeLive))
@@ -164,9 +179,14 @@ const portalSessionEffect = (team: Team & { stripeCustomerId: string; stripeProd
     );
   });
 
+/** Opens the team's billing portal; only Leaders manage billing. */
 export async function createCustomerPortalSession(
   team: Team
 ): Promise<Stripe.BillingPortal.Session> {
+  const user = await getUser();
+  if (!user) redirect('/sign-in');
+  if (!await isLeader(user)) redirect('/dashboard');
+
   if (!team.stripeCustomerId || !team.stripeProductId) {
     redirect('/pricing');
   }
@@ -258,4 +278,14 @@ export async function getStripeProducts(): Promise<ProductSummary[]> {
         ? product.default_price
         : product.default_price?.id
   }));
+}
+
+/** The plans on the pricing page, which are the only ones checkout accepts. */
+export async function getOfferedPlans(): Promise<{ base: OfferedPlan; plus: OfferedPlan }> {
+  const [prices, products] = await Promise.all([getStripePrices(), getStripeProducts()]);
+  const planNamed = (name: string): OfferedPlan => {
+    const product = products.find((candidate) => candidate.name === name);
+    return { product, price: prices.find((price) => price.productId === product?.id) };
+  };
+  return { base: planNamed('Base'), plus: planNamed('Plus') };
 }
