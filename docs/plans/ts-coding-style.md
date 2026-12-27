@@ -43,7 +43,7 @@ Each phase ends with `pnpm lint`, `pnpm test` and `pnpm build` passing, and grow
 3. **Close Zod gaps** (tests first, behaviour changes):
    - `redirect`/`priceId` in `app/(login)/actions.ts`, `priceId` in `lib/payments/actions.ts`, `session_id` in the checkout route.
    - Environment variables: check lazily, not at import (CI has no `STRIPE_WEBHOOK_SECRET`).
-   - Keep the Zod issue codes `translateValidationError` relies on. Coordinate with `docs/plans/security-review.md`, which covers the last two items.
+   - Keep the Zod issue codes `translateValidationError` relies on.
    - Ban `formData.get(...) as ...` with `no-restricted-syntax`.
 4. **Return types on the 39 `.ts` exports**, then enable `@typescript-eslint/explicit-module-boundary-types` as an error for `**/*.ts`.
    - Main files: `lib/db/queries.ts` (7), `lib/payments/stripe.ts` (5), the `app/(login)/*-effects.ts` files, `lib/auth/session.ts`, `lib/auth/middleware.ts`.
