@@ -42,6 +42,34 @@ test('updates the password and signs in with the new password', async ({ page })
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
+test('a password change signs out every other browser', async ({ page, browser, baseURL }) => {
+  const email = await signup(page);
+  const context = await browser.newContext({ baseURL });
+  try {
+    await english(context, baseURL);
+    const other = await context.newPage();
+    await other.goto('/sign-in');
+    await submitAuth(other, email, password, 'signin');
+    await expect(other).toHaveURL(/\/dashboard$/);
+
+    await page.goto('/dashboard/security');
+    await page.getByLabel('Current Password').fill(password);
+    await page.getByLabel('New Password', { exact: true }).fill('changed-password-123');
+    await page.getByLabel('Confirm New Password', { exact: true }).fill('changed-password-123');
+    await page.getByRole('button', { name: 'Update Password' }).click();
+    await expect(page.getByText('Password updated successfully.')).toBeVisible();
+
+    await other.goto('/dashboard/general');
+    await expect(other).toHaveURL(/\/sign-in$/);
+    await submitAuth(other, email, 'changed-password-123', 'signin');
+    await expect(other).toHaveURL(/\/dashboard$/);
+    await page.goto('/dashboard/general');
+    await expect(page.getByLabel('Email', { exact: true })).toHaveValue(email);
+  } finally {
+    await context.close();
+  }
+});
+
 test('invites a member and accepts the invitation through sign up', async ({ page, browser, baseURL }) => {
   await signup(page);
   await page.goto('/dashboard/team');
@@ -106,6 +134,8 @@ test('invites a member and accepts the invitation through sign up', async ({ pag
 test('the invitation controls are disabled for a member', async ({ page }) => {
   const email = await signup(page);
   await page.goto('/dashboard/team');
+  const manageSubscription = page.getByRole('button', { name: 'Manage Subscription' });
+  await expect(manageSubscription).toBeVisible();
   const sql = postgres(process.env.E2E_DATABASE_URL, { max: 1 });
   try {
     await sql`
@@ -117,6 +147,7 @@ test('the invitation controls are disabled for a member', async ({ page }) => {
   }
   await page.reload();
   await expect(page.getByText('You must be a team leader to invite new members.')).toBeVisible();
+  await expect(manageSubscription).toHaveCount(0);
   await expect(page.getByLabel('Email', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Invite Member' })).toBeDisabled();
 });

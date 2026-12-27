@@ -36,7 +36,7 @@ export const getUserEffect = Effect.gen(function* () {
   const personRoleId = sessionData.user.id;
   const user = yield* repositories.use(({ account }) => account.findSessionUser(personRoleId));
 
-  if (!user || !user.passwordHash) {
+  if (!user || !user.passwordHash || user.sessionVersion !== sessionData.version) {
     return null;
   }
 

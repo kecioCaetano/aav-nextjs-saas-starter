@@ -134,6 +134,8 @@
     "namePlaceholder": "Introduce tu nombre",
     "email": "Correo electrónico",
     "emailPlaceholder": "Introduce tu correo electrónico",
+    "currentPassword": "Contraseña actual",
+    "currentPasswordHint": "Solo es necesaria para cambiar el correo electrónico.",
     "saving": "Guardando...",
     "save": "Guardar cambios"
   },
@@ -220,6 +222,7 @@
     "tooShort": "El valor debe contener al menos {count, plural, one {# carácter} other {# caracteres}}.",
     "tooLong": "El valor debe contener como máximo {count, plural, one {# carácter} other {# caracteres}}.",
     "email": "Dirección de correo electrónico no válida.",
+    "rateLimited": "Demasiados intentos. Inténtalo de nuevo en {count, plural, one {# minuto} other {# minutos}}.",
     "invalid": "Comprueba los datos enviados."
   },
   "ActionMessages": {
@@ -240,6 +243,8 @@
     "passwordUpdated": "Contraseña actualizada correctamente.",
     "deleteIncorrectPassword": "Contraseña incorrecta. No se pudo eliminar la cuenta.",
     "accountUpdated": "Cuenta actualizada correctamente.",
+    "emailPasswordRequired": "Introduce tu contraseña actual para cambiar el correo electrónico.",
+    "emailUnavailable": "Esta dirección de correo electrónico no se puede usar.",
     "noTeam": "El usuario no pertenece a ningún equipo.",
     "ownerRequired": "Solo los líderes del equipo pueden eliminar miembros.",
     "inviteOwnerRequired": "Solo los líderes del equipo pueden invitar miembros.",

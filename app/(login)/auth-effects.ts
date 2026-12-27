@@ -14,14 +14,17 @@ import {
   SIGNUP_TOKEN_TTL_MS
 } from '@/lib/auth/constants';
 import { setSession } from '@/lib/auth/session';
-import { requireEnv } from '@/lib/env';
-import { comparePasswords, hashPassword, newPasswordError } from '@/lib/auth/password';
+import { isProduction, requireEnv } from '@/lib/env';
+import { logError } from '@/lib/log';
+import { comparePasswords, DECOY_PASSWORD_HASH, hashPassword, newPasswordError } from '@/lib/auth/password';
 import { sendEmail } from '@/lib/email/send';
 import type { NewSignupVerification, RepositorySet } from '@/lib/db/repositories';
 import { Repositories, type EmailMessage } from '@/lib/effect/services';
 import type { ActionState } from '@/lib/auth/middleware';
 import { logActivity, logActivityEffect, translations, type ActionEffect } from './action-support';
 import type { CompleteSignUpInput, SignInInput, SignUpInput } from './schemas';
+
+const TEAM_NAME_MAX_LENGTH = 100;
 
 class SignupUserAlreadyExists extends Error {}
 
@@ -42,14 +45,13 @@ export const signInEffect = ({ email, password }: SignInInput): ActionEffect<Sig
   Effect.gen(function* () {
     const t = yield* translations;
     const found = yield* findAccountWithTeam(email);
-    if (!found) return { state: { error: t('invalidCredentials'), email } };
+    // Unknown addresses take as long as wrong passwords, so timing does not reveal accounts.
+    const isPasswordValid = yield* Effect.promise(() =>
+      comparePasswords(password, found?.user.passwordHash ?? DECOY_PASSWORD_HASH)
+    );
+    if (!found?.user.passwordHash || !isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
 
     const { user: foundUser, team: foundTeam } = found;
-    const isPasswordValid = foundUser.passwordHash
-      ? yield* Effect.promise(() => comparePasswords(password, foundUser.passwordHash!))
-      : false;
-    if (!isPasswordValid) return { state: { error: t('invalidCredentials'), email } };
-
     yield* Effect.all(
       [
         Effect.promise(async () => setSession(foundUser)),
@@ -68,7 +70,7 @@ function isValidInvitationId(inviteId: string) {
 function getSignupBaseUrl() {
   const baseUrl = new URL(requireEnv('BASE_URL'));
   const isLocalDevelopment =
-    process.env.NODE_ENV !== 'production' &&
+    !isProduction() &&
     baseUrl.protocol === 'http:' &&
     ['localhost', '127.0.0.1'].includes(baseUrl.hostname);
   if (baseUrl.username || baseUrl.password || (baseUrl.protocol !== 'https:' && !isLocalDevelopment)) {
@@ -100,12 +102,7 @@ const sendVerificationEmail = (message: EmailMessage) =>
   }).pipe(
     Effect.as(true),
     Effect.catch((error) =>
-      Effect.sync(() =>
-        console.error(
-          'Signup verification email delivery failed:',
-          error instanceof Error ? error.name : 'UnknownError'
-        )
-      ).pipe(Effect.as(false))
+      Effect.sync(() => logError('Signup verification email delivery failed:', error)).pipe(Effect.as(false))
     )
   );
 
@@ -166,7 +163,8 @@ async function createAccountUser({ account }: RepositorySet, email: string, pass
     personId: person.id,
     name: person.name,
     email: person.email,
-    passwordHash
+    passwordHash,
+    sessionVersion: person.sessionVersion
   };
 }
 
@@ -177,12 +175,18 @@ async function joinInvitedTeam(repositories: RepositorySet, invitation: Invitati
   return team;
 }
 
+/** Fits the generated name in the `teams.name` column. */
+function teamNameFor(email: string) {
+  const suffix = "'s Team";
+  return email.slice(0, TEAM_NAME_MAX_LENGTH - suffix.length) + suffix;
+}
+
 async function createLeaderTeam(repositories: RepositorySet, user: User): Promise<Team> {
   if (!await repositories.account.findActiveRole(LEADER_ROLE_ID)) {
     throw new Error('Leader role not found or deleted');
   }
   await repositories.account.addRole(user.personId, LEADER_ROLE_ID);
-  const team = await repositories.team.create(`${user.email}'s Team`);
+  const team = await repositories.team.create(teamNameFor(user.email));
   if (!team) throw new Error('Failed to create team');
   await logActivity(repositories.activity, team.id, user.id, ActivityType.CREATE_TEAM);
   return team;

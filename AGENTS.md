@@ -37,11 +37,11 @@ This document describes the current implementation in the repository, the produc
 - The server checks a local common-password dictionary plus predictable patterns and values derived from the account email. The list is finite and is not a live check against every breach corpus.
 - New password hashes use Argon2id. Existing bcrypt hashes remain verifiable for compatibility until changed.
 - The browser shows an on-device zxcvbn-ts strength estimate. It is advisory and does not decide server acceptance; no password or password-derived data is sent to the estimator service.
-- Sessions are HS256-signed JWTs in HTTP-only, secure, SameSite=Lax cookies, with a one-day expiration that is refreshed on eligible GET requests.
+- Sessions are HS256-signed JWTs in HTTP-only, secure, SameSite=Lax cookies, with a one-day expiration that is refreshed on eligible GET requests for up to 30 days after sign-in. Changing the password signs out every other browser.
 
 ### Billing and interface
 
-- Stripe subscriptions belong to a team. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
+- Stripe subscriptions belong to a team, and only Leaders can start a checkout or open the billing portal. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
 - Locale selection is stored in a cookie, not encoded into the URL. Text scale (`normal`, `large`, `extra-large`) is also cookie-backed. Every interface key is maintained in `messages/en.json`, `messages/pt.json`, and `messages/es.json`.
 - Switching between sign-in and sign-up keeps the `redirect`, `priceId` and `inviteId` query parameters. Signing out drops the cached team data in that tab.
 - The auth/signup header is shared: it contains the logo, language selector, and font-scale selector. Password and confirmation fields use independent eye-icon visibility toggles.
@@ -54,8 +54,8 @@ This document describes the current implementation in the repository, the produc
 | Sign-in | Email/password authentication against active account-role records; creates a session and logs sign-in | Available; does not require `emailVerifiedAt` |
 | Signup verification | Sends a one-hour, single-use verification link; account and team are created only after the user chooses and confirms a password | Available |
 | Password UX | Password requirements, confirmation matching, local strength meter, and independent show/hide eye controls on signup and password change | Available; strength estimate is guidance only |
-| Password security | Server-side length/Unicode validation and local common-password checks; Argon2id for new hashes and legacy bcrypt verification | Available; no account-based login rate limiter |
-| Account settings | Update name/email, change password, delete own account after password confirmation; the account form reloads the saved values | Available; email changes happen immediately and clear the verification timestamp rather than verifying the new address first |
+| Password security | Server-side length/Unicode validation and local common-password checks; Argon2id for new hashes and legacy bcrypt verification | Available; sign-in attempts are rate limited |
+| Account settings | Update name/email, change password, delete own account after password confirmation; the account form reloads the saved values | Available; email changes need the current password, happen immediately and clear the verification timestamp rather than verifying the new address first |
 | Team settings | View current team plan and members; Leaders can invite and remove team members | Available with caveat: invitation rows and signup acceptance exist, but the invitation action does not send an invitation email yet |
 | Roles | Role 1 account/member and system-wide role 4 Leader; new creators receive both, invitees receive role 1 | Available as fixed roles; no role-management UI |
 | Activity | Records key sign-in, sign-out, signup, account/password changes, team creation, invitations, invitation acceptance, member removal; activity screen shows the current user’s latest 10 entries | Available |
@@ -71,15 +71,14 @@ This document describes the current implementation in the repository, the produc
 
 - Require verified email for sign-in and for access through already-issued sessions. The current login and `getUser()` path do not enforce this.
 - Replace immediate email changes with a verify-new-address flow that retains the current address until confirmation.
-- Add account-based sign-in rate limiting and appropriate signup edge rate limiting/bot protection. The signup per-address cooldown alone cannot prevent bulk email abuse.
+- Rate limits per client address need Vercel's system environment variables (`VERCEL=1`); without them only the per-account limits and the signup cooldown apply. Page views are not limited in the app, and there is no bot protection at signup.
 - Implement forgot-password/reset flow if self-service recovery is required.
-- Consider recovery/session-revocation policy and multi-factor authentication if required by the product; neither is currently implemented.
+- Consider a recovery policy, a way to sign out all devices without changing the password, and multi-factor authentication if required by the product; neither is currently implemented.
 
 ### Email and invitations
 
 - Send invitation emails with the team/inviter context and a signup URL carrying the invitation ID. The current invitation Server Action writes a pending invitation and activity record but has a TODO instead of sending.
 - Add durable email delivery/retry handling (for example, an outbox/worker or suitable scheduled infrastructure). Current delivery is a direct Resend/SMTP request with no automatic retries.
-- The signup request limiter is per address. Add appropriate abuse controls before relying on public signup in production.
 - The code uses a fixed sender address. Confirm the sender domain and `RESEND_API_KEY` are configured in deployment; do not use production credentials in tests.
 
 ### Authorization and domain completion
@@ -91,7 +90,9 @@ This document describes the current implementation in the repository, the produc
 
 ### Operations and validation
 
-- Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe as applicable. Never point test commands at production data.
+- The Content Security Policy still allows inline scripts (`'unsafe-inline'`), because nonces need dynamic rendering and the app uses `ppr`. Revisit with Next 16.
+- HSTS is sent for this host only, without `includeSubDomains` or `preload`; add them once every subdomain is known to use HTTPS.
+- Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe. A production server with a missing or invalid one answers every request with 500 and logs its name. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
-- Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console` and the TypeScript style rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
+- Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console`, the security rules and the TypeScript style rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
 - `todo.md` is separate user-maintained planning material; this architecture summary does not replace or rewrite it.

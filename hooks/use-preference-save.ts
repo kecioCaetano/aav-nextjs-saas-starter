@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { logError } from '@/lib/log';
 
 type PreferenceSave = {
   isPending: boolean;
@@ -20,7 +21,7 @@ export function usePreferenceSave(): PreferenceSave {
         await update();
         router.refresh();
       } catch (error) {
-        console.error('Failed to save preference:', error);
+        logError('Failed to save preference:', error);
         setHasError(true);
       }
     });

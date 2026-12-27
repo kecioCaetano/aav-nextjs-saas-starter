@@ -52,6 +52,14 @@ vi.mock('@/lib/auth/password', async (importOriginal) => ({
   comparePasswords: mocks.comparePasswords,
   hashPassword: mocks.hashPassword
 }));
+vi.mock('@/lib/auth/rate-limit', async (importOriginal) => {
+  const { Effect } = await import('effect');
+  return {
+    ...await importOriginal(),
+    enforceRateLimit: () => Effect.void,
+    isRateLimited: () => Effect.succeed(false)
+  };
+});
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: mocks.createCheckoutSession }));
@@ -109,7 +117,8 @@ describe('account actions', () => {
   it('rejects unknown sign-in email without establishing a session', async () => {
     expect(await signIn({}, form({ email: 'user@example.com', password: 'password' })))
       .toEqual({ error: 'invalidCredentials', email: 'user@example.com' });
-    expect(mocks.comparePasswords).not.toHaveBeenCalled();
+    // Hashing anyway keeps the response time the same as for a known address.
+    expect(mocks.comparePasswords).toHaveBeenCalledWith('password', expect.stringContaining('$argon2id$'));
     expect(mocks.setSession).not.toHaveBeenCalled();
   });
 
@@ -142,9 +151,11 @@ describe('account actions', () => {
 
   it('hashes and saves a valid new password', async () => {
     mocks.getUserWithTeam.mockResolvedValue({ user, teamId: null });
+    mocks.returning.mockResolvedValue([{ sessionVersion: 2 }]);
     expect(await updatePassword({}, form(passwordFields))).toEqual({ success: 'passwordUpdated' });
     expect(mocks.hashPassword).toHaveBeenCalledWith('new-safe-password-123');
-    expect(mocks.set).toHaveBeenCalledWith({ passwordHash: 'new-hash' });
+    expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining({ passwordHash: 'new-hash' }));
+    expect(mocks.setSession).toHaveBeenCalledWith({ id: user.id, sessionVersion: 2 });
     expect(new PgDialect().sqlToQuery(mocks.updateWhere.mock.calls[0][0]).params)
       .toEqual([user.personId]);
   });
@@ -160,11 +171,37 @@ describe('account actions', () => {
 
   it('updates account details and logs activity in a transaction', async () => {
     const data = { name: 'Updated Name', email: 'updated@example.com' };
-    expect(await updateAccount({}, form(data)))
+    expect(await updateAccount({}, form({ ...data, currentPassword: 'old-password' })))
       .toEqual({ success: 'accountUpdated' });
     expect(mocks.db.transaction).toHaveBeenCalledOnce();
     expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining(data));
     expect(mocks.db.insert).toHaveBeenCalledOnce();
+  });
+
+  it('changes the name without a password', async () => {
+    expect(await updateAccount({}, form({ name: 'New Name', email: 'Owner@Example.com' })))
+      .toEqual({ success: 'accountUpdated' });
+    expect(mocks.comparePasswords).not.toHaveBeenCalled();
+  });
+
+  it('refuses to change the email without the current password', async () => {
+    const data = { name: 'Name', email: 'updated@example.com' };
+    expect(await updateAccount({}, form(data))).toEqual({ error: 'emailPasswordRequired' });
+    mocks.comparePasswords.mockResolvedValue(false);
+    expect(await updateAccount({}, form({ ...data, currentPassword: 'wrong-password' })))
+      .toEqual({ error: 'incorrectCurrentPassword' });
+    expect(mocks.db.update).not.toHaveBeenCalled();
+  });
+
+  it.each([signIn, signUp, updateAccount, inviteTeamMember])('refuses an email longer than its column', async (action) => {
+    const email = `${'a'.repeat(250)}@example.com`;
+    expect(await action({}, form({ email, name: 'Name', password: 'valid-password' }))).toEqual({ error: 'tooLong' });
+  });
+
+  it('refuses oversized redirect and invitation parameters', async () => {
+    const long = 'x'.repeat(256);
+    expect(await signUp({}, form({ email: 'new@example.com', redirect: long }))).toEqual({ error: 'tooLong' });
+    expect(await signUp({}, form({ email: 'new@example.com', inviteId: long }))).toEqual({ error: 'tooLong' });
   });
 
   it('deletes the account and logs activity in a transaction', async () => {

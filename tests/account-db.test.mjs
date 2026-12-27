@@ -8,7 +8,7 @@ import postgres from 'postgres';
 import { activityLogs, invitations, people, peopleRoles, signupVerifications, teamMembers, teams } from '../lib/db/schema';
 import { migrateSchema } from './migrate-schema.mjs';
 
-const mocks = vi.hoisted(() => ({ db: undefined, getUser: vi.fn(), setSession: vi.fn(), sendEmail: vi.fn() }));
+const mocks = vi.hoisted(() => ({ db: undefined, getUser: vi.fn(), setSession: vi.fn(), sendEmail: vi.fn(), ip: undefined }));
 vi.mock('@/lib/db/drizzle', () => ({ db: mocks.db }));
 vi.mock('@/lib/db/queries', async (importOriginal) => ({
   ...await importOriginal(),
@@ -26,7 +26,10 @@ vi.mock('@/lib/email/send', () => ({ sendEmail: mocks.sendEmail }));
 vi.mock('next/navigation', () => ({
   redirect: (path) => { throw new Error(`redirect:${path}`); }
 }));
-vi.mock('next/headers', () => ({ cookies: vi.fn() }));
+vi.mock('next/headers', () => ({
+  cookies: vi.fn(),
+  headers: async () => new Headers({ 'x-vercel-forwarded-for': mocks.ip })
+}));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: vi.fn() }));
 
 function form(values) {
@@ -58,6 +61,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
 
   beforeAll(async () => {
     vi.stubEnv('BASE_URL', 'http://localhost:3000');
+    vi.stubEnv('AUTH_SECRET', 'test-only-session-signing-secret');
     admin = postgres(databaseUrl, { max: 1 });
     await admin`CREATE SCHEMA ${admin(schemaName)}`;
     schemaCreated = true;
@@ -393,6 +397,28 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     const [updated] = await mocks.db.select().from(people).where(eq(people.id, person.id));
     expect(await comparePasswords(password, updated.passwordHash)).toBe(false);
     expect(await comparePasswords(changed, updated.passwordHash)).toBe(true);
+    expect(updated.sessionVersion).toBe(person.sessionVersion + 1);
+    expect(mocks.setSession).toHaveBeenLastCalledWith({ id: role.id, sessionVersion: updated.sessionVersion });
+  });
+
+  it('refuses the eleventh sign-in attempt from one address, even with the right password', async () => {
+    vi.stubEnv('VERCEL', '1');
+    mocks.ip = '203.0.113.7';
+    try {
+      const user = await createAccount('guessed@example.test');
+      await mocks.db.update(people).set({ passwordHash: await bcryptHash('old-password', 10) })
+        .where(eq(people.id, user.personId));
+      const signIn = (password) => actions.signIn({}, form({ email: user.email, password }));
+      for (let attempt = 0; attempt < 10; attempt++) {
+        expect(await signIn('wrong-password')).toMatchObject({ error: 'invalidCredentials' });
+      }
+      expect(await signIn('old-password')).toEqual({ error: 'rateLimited' });
+      expect(mocks.setSession).not.toHaveBeenCalled();
+      mocks.ip = '203.0.113.8';
+      await expect(signIn('old-password')).rejects.toThrow('redirect:/dashboard');
+    } finally {
+      vi.stubEnv('VERCEL', '');
+    }
   });
 
   it('continues to sign in with existing bcrypt hashes without rewriting them', async () => {
@@ -407,15 +433,70 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
 
   it('clears email verification only when the account address changes', async () => {
     const user = await createAccount('verified-before-change@example.test');
+    user.passwordHash = await bcryptHash('old-password', 10);
     await mocks.db.update(people).set({ emailVerifiedAt: new Date() })
       .where(eq(people.id, user.personId));
     mocks.getUser.mockResolvedValue(user);
     await actions.updateAccount({}, form({ name: 'Test', email: user.email }));
     let [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
     expect(person.emailVerifiedAt).toBeInstanceOf(Date);
-    await actions.updateAccount({}, form({ name: 'Test', email: 'changed@example.test' }));
+    await actions.updateAccount({}, form({ name: 'Test', email: 'changed@example.test', currentPassword: 'old-password' }));
     [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
     expect(person.emailVerifiedAt).toBeNull();
+  });
+
+  it('reports an address that another account uses, in any case', async () => {
+    const user = await createAccount('wants-taken-address@example.test');
+    user.passwordHash = await bcryptHash('old-password', 10);
+    await createAccount('Taken@Example.test');
+    mocks.getUser.mockResolvedValue(user);
+    expect(await actions.updateAccount({}, form({
+      name: 'Test', email: 'TAKEN@example.test', currentPassword: 'old-password'
+    }))).toEqual({ error: 'emailUnavailable' });
+    const [person] = await mocks.db.select().from(people).where(eq(people.id, user.personId));
+    expect(person.email).toBe(user.email);
+  });
+
+  it('treats addresses that differ only in case as one account', async () => {
+    const user = await createAccount('Mixed.Case@example.test');
+    await mocks.db.update(people).set({ passwordHash: await bcryptHash('old-password', 10) })
+      .where(eq(people.id, user.personId));
+    await expect(actions.signIn({}, form({ email: 'mixed.case@EXAMPLE.test', password: 'old-password' })))
+      .rejects.toThrow('redirect:/dashboard');
+    await actions.signUp({}, form({ email: 'mixed.case@example.test' }));
+    expect(mocks.sendEmail).not.toHaveBeenCalled();
+    await expect(createAccount('mixed.case@example.test')).rejects.toThrow();
+  });
+
+  it('applies the signup cooldown to every spelling of an address', async () => {
+    await actions.signUp({}, form({ email: 'cooldown@example.test' }));
+    await actions.signUp({}, form({ email: 'CoolDown@example.test' }));
+    expect(mocks.sendEmail).toHaveBeenCalledOnce();
+  });
+
+  it('accepts an older invitation stored with capitals', async () => {
+    const [invitation] = await mocks.db.insert(invitations).values({
+      email: 'Capital.Invite@example.test', teamId: team.id, invitedBy: owner.id
+    }).returning();
+    const token = await requestSignup('capital.invite@example.test', invitation.id);
+    await expect(actions.completeSignUp({}, form({
+      token, password: 'valid-password-123', confirmPassword: 'valid-password-123'
+    }))).rejects.toThrow('redirect:/dashboard');
+  });
+
+  it('signs up and deletes an account whose address fills the column', async () => {
+    const domain = `${'d'.repeat(60)}.${'e'.repeat(60)}.${'f'.repeat(60)}.example.test`;
+    const email = `${'a'.repeat(255 - domain.length - 1)}@${domain}`;
+    expect(email).toHaveLength(255);
+    const token = await requestSignup(email);
+    await expect(actions.completeSignUp({}, form({
+      token, password: 'valid-password-123', confirmPassword: 'valid-password-123'
+    }))).rejects.toThrow('redirect:/dashboard');
+    const [person] = await mocks.db.select().from(people).where(eq(people.email, email));
+    const { makeRepositories } = await import('../lib/db/repositories');
+    await makeRepositories(mocks.db).account.softDelete(person.id);
+    const [deleted] = await mocks.db.select().from(people).where(eq(people.id, person.id));
+    expect(deleted.email).toMatch(new RegExp(`-${person.id}-deleted$`));
   });
 
   it('does not accept an invitation revoked after the link was sent', async () => {

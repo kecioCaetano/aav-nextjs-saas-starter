@@ -36,6 +36,8 @@ export const people = pgTable('tb_people', {
   email: varchar('email', { length: 255 }).notNull(),
   passwordHash: text('password_hash'),
   emailVerifiedAt: timestamp('email_verified_at'),
+  /** Sessions carry this number; raising it signs out every device. */
+  sessionVersion: integer('session_version').notNull().default(1),
   urlPhoto: text('url_photo'),
   ssn: text('ssn'),
   birthDate: date('birth_date'),
@@ -47,6 +49,8 @@ export const people = pgTable('tb_people', {
 }, (table) => [
   index('tb_people_email_idx').on(table.email),
   uniqueIndex('tb_people_account_email_unique').on(table.email)
+    .where(sql`${table.passwordHash} is not null`),
+  uniqueIndex('tb_people_account_email_lower_unique').on(sql`lower(${table.email})`)
     .where(sql`${table.passwordHash} is not null`),
 ]);
 

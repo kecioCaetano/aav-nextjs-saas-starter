@@ -3,6 +3,7 @@ import 'server-only';
 import { Effect, Layer } from 'effect';
 import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
+import { isProduction, optionalEnv } from '@/lib/env';
 import { EmailConfigError, EmailDeliveryError } from './errors';
 import { Email } from './services';
 
@@ -14,13 +15,13 @@ const messageOf = (cause: unknown, fallback: string) =>
 export const MailpitEmailLive = Layer.effect(
   Email,
   Effect.gen(function* () {
-    if (process.env.NODE_ENV === 'production') {
+    if (isProduction()) {
       return yield* new EmailConfigError({
         message: 'Mailpit transport is not available in production'
       });
     }
 
-    const portText = process.env.MAILPIT_SMTP_PORT ?? '1025';
+    const portText = optionalEnv('MAILPIT_SMTP_PORT') ?? '1025';
     const port = Number(portText);
     if (!/^\d+$/.test(portText) || port < 1 || port > 65535) {
       return yield* new EmailConfigError({
@@ -45,7 +46,7 @@ export const MailpitEmailLive = Layer.effect(
 export const ResendEmailLive = Layer.effect(
   Email,
   Effect.gen(function* () {
-    const apiKey = process.env.RESEND_API_KEY;
+    const apiKey = optionalEnv('RESEND_API_KEY');
     if (!apiKey) {
       return yield* new EmailConfigError({ message: 'RESEND_API_KEY is not configured' });
     }
@@ -72,7 +73,7 @@ export const ResendEmailLive = Layer.effect(
 /** Picks the transport from the environment each time the layer is built. */
 export const EmailLive = Layer.unwrap(
   Effect.sync(() => {
-    const transport = process.env.EMAIL_TRANSPORT ?? 'resend';
+    const transport = optionalEnv('EMAIL_TRANSPORT') ?? 'resend';
     if (transport === 'mailpit') return MailpitEmailLive;
     if (transport === 'resend') return ResendEmailLive;
     return Layer.effect(

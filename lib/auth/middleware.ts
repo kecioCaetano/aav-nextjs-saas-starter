@@ -4,8 +4,9 @@ import type { TeamDataWithMembers, User } from '@/lib/db/schema';
 import { getTeamForUserEffect, getUserEffect } from '@/lib/db/queries';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { enforceRateLimit, type RateLimitPolicy } from '@/lib/auth/rate-limit';
 import { AuthLive } from '@/lib/effect/auth-layers';
-import { TeamNotFoundError, UnauthenticatedError, ValidationError } from '@/lib/effect/errors';
+import { RateLimitedError, TeamNotFoundError, UnauthenticatedError, ValidationError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
 
 export type ActionState = {
@@ -68,15 +69,36 @@ const translateValidationError = (issue: z.ZodIssue) =>
 const validationState = (error: ValidationError) =>
   translateValidationError(error.issue).pipe(Effect.map((message) => ({ state: { error: message } })));
 
+const MINUTE_MS = 60 * 1000;
+
+/** Turns a `RateLimitedError` into the form's `{ error }` state. */
+const rateLimitState = (error: RateLimitedError) =>
+  Effect.promise(() => getTranslations('Validation')).pipe(
+    Effect.map((t) => ({
+      state: { error: t('rateLimited', { count: Math.max(Math.ceil(error.retryAfterMs / MINUTE_MS), 1) }) }
+    }))
+  );
+
+const emailIn = (data: unknown) =>
+  typeof data === 'object' && data !== null && 'email' in data && typeof data.email === 'string'
+    ? data.email
+    : undefined;
+
 export function validatedAction<S extends z.ZodTypeAny, T>(
+  policy: RateLimitPolicy,
   schema: S,
   action: ValidatedActionFunction<S, T>
 ): FormAction<T> {
   return async (prevState: ActionState, formData: FormData) => {
     const outcome = await runOrThrow(
-      parseFormEffect(schema, formData).pipe(
-        Effect.map((data) => ({ data })),
-        Effect.catchTag('ValidationError', validationState)
+      Effect.gen(function* () {
+        const data = yield* parseFormEffect(schema, formData);
+        yield* enforceRateLimit(policy, { email: emailIn(data) });
+        return { data };
+      }).pipe(
+        Effect.catchTag('ValidationError', validationState),
+        Effect.catchTag('RateLimitedError', rateLimitState),
+        Effect.provide(AuthLive)
       )
     );
     if ('state' in outcome) return outcome.state;
@@ -92,6 +114,7 @@ type ValidatedActionWithUserFunction<S extends z.ZodTypeAny, T> = (
 ) => Promise<T>;
 
 export function validatedActionWithUser<S extends z.ZodTypeAny, T>(
+  policy: RateLimitPolicy,
   schema: S,
   action: ValidatedActionWithUserFunction<S, T>
 ): FormAction<T> {
@@ -100,9 +123,11 @@ export function validatedActionWithUser<S extends z.ZodTypeAny, T>(
       Effect.gen(function* () {
         const user = yield* requireUserEffect;
         const data = yield* parseFormEffect(schema, formData);
+        yield* enforceRateLimit(policy, { userId: user.id });
         return { data, user };
       }).pipe(
         Effect.catchTag('ValidationError', validationState),
+        Effect.catchTag('RateLimitedError', rateLimitState),
         Effect.provide(AuthLive)
       )
     );
@@ -117,18 +142,21 @@ type ActionWithTeamFunction<T> = (
   team: TeamDataWithMembers
 ) => Promise<T>;
 
-export function withTeam<T>(action: ActionWithTeamFunction<T>) {
+export function withTeam<T>(policy: RateLimitPolicy, action: ActionWithTeamFunction<T>) {
   return async (formData: FormData): Promise<T> => {
     const outcome = await runOrThrow(
       Effect.gen(function* () {
-        yield* requireUserEffect;
+        const user = yield* requireUserEffect;
+        yield* enforceRateLimit(policy, { userId: user.id });
         return { team: yield* requireTeamEffect };
       }).pipe(
-        Effect.catchTag('UnauthenticatedError', () => Effect.succeed({ signIn: true as const })),
+        Effect.catchTag('UnauthenticatedError', () => Effect.succeed({ redirectTo: '/sign-in' })),
+        // These forms have no place to show a message.
+        Effect.catchTag('RateLimitedError', () => Effect.succeed({ redirectTo: '/dashboard' })),
         Effect.provide(AuthLive)
       )
     );
-    if ('signIn' in outcome) redirect('/sign-in');
+    if ('redirectTo' in outcome) redirect(outcome.redirectTo);
 
     return action(formData, outcome.team);
   };

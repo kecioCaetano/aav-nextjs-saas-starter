@@ -5,3 +5,7 @@ allowBuilds:
   esbuild: true
   msw: false
   sharp: true
+# Next pins or ranges these below their security fixes.
+overrides:
+  'next>postcss': ^8.5.35
+  'next>sharp': ^0.35.6

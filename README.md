@@ -162,6 +162,8 @@ This will create the following user and team:
 - User: `test@test.com`
 - Password: `admin123`
 
+Because this password is public, `pnpm db:seed` refuses to run unless the database is on your own machine.
+
 You can also create new users through the `/sign-up` route.
 
 Finally, run the Next.js development server:
@@ -206,12 +208,14 @@ When you're ready to deploy your SaaS application to production, follow these st
 
 In your Vercel project settings (or during deployment), add all the necessary environment variables. Make sure to update the values for the production environment, including:
 
-1. `BASE_URL`: Set this to your production domain.
+1. `BASE_URL`: Set this to your production domain, starting with `https://`.
 2. `STRIPE_SECRET_KEY`: Use your Stripe secret key for the production environment.
 3. `STRIPE_WEBHOOK_SECRET`: Use the webhook secret from the production webhook you created in step 1.
 4. `POSTGRES_URL`: Set this to your production database URL.
-5. `AUTH_SECRET`: Set this to a random string. `openssl rand -base64 32` will generate one.
+5. `AUTH_SECRET`: Set this to a random string of at least 32 characters. `openssl rand -base64 32` will generate one.
 6. `RESEND_API_KEY`: Use an API key from Resend for the verified sending domain.
+
+A production server checks these settings when it starts. If one is missing or invalid, every request fails and the log names the setting. This includes `pnpm start` on your own machine.
 
 ## Other Templates
 

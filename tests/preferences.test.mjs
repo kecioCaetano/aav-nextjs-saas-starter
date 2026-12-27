@@ -5,6 +5,15 @@ import { setLocale } from '../src/i18n/actions';
 import { setFontScale } from '../src/font-scale/actions';
 
 const mocks = vi.hoisted(() => ({ set: vi.fn(), cookies: vi.fn() }));
+vi.mock('@/lib/db/drizzle', () => ({ db: {} }));
+vi.mock('@/lib/auth/rate-limit', async (importOriginal) => {
+  const { Effect } = await import('effect');
+  return {
+    ...await importOriginal(),
+    enforceRateLimit: () => Effect.void,
+    isRateLimited: () => Effect.succeed(false)
+  };
+});
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 
 beforeEach(() => {

@@ -4,7 +4,7 @@ import { POST } from '../app/api/stripe/webhook/route';
 
 const mocks = vi.hoisted(() => ({ createCheckoutSession: vi.fn() }));
 
-vi.mock('@/lib/auth/middleware', () => ({ withTeam: (action) => (formData) => action(formData, { id: 1 }) }));
+vi.mock('@/lib/auth/middleware', () => ({ withTeam: (_policy, action) => (formData) => action(formData, { id: 1 }) }));
 vi.mock('next/navigation', () => ({ redirect: (path) => { throw new Error(`redirect:${path}`); } }));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: mocks.createCheckoutSession }));
 // lib/payments/actions imports the module by relative path.
@@ -31,7 +31,7 @@ describe('Stripe webhook configuration', () => {
     const response = await POST(request);
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ success: false, error: 'Webhook processing failed.' });
-    expect(consoleError.mock.lastCall[1].message).toBe('STRIPE_WEBHOOK_SECRET is not configured');
+    expect(consoleError.mock.lastCall[1].code).toBe('STRIPE_WEBHOOK_SECRET');
     consoleError.mockRestore();
   });
 });
