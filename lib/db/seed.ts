@@ -1,5 +1,6 @@
 import { stripe } from '../payments/stripe';
-import { db } from './drizzle';
+import { client, db } from './drizzle';
+import { assertLocalDatabase } from './local-database';
 import { people, peopleRoles, teams, teamMembers } from './schema';
 import { hashPassword } from '@/lib/auth/password';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
@@ -41,6 +42,8 @@ async function createStripeProducts() {
 }
 
 async function seed() {
+  assertLocalDatabase(client.options.host);
+
   const email = 'test@test.com';
   const password = 'admin123';
   const passwordHash = await hashPassword(password);

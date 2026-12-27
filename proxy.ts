@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { signToken, verifyToken } from '@/lib/auth/session';
 import { SESSION_DURATION_MS } from '@/lib/auth/constants';
+import { logError } from '@/lib/log';
 
 const protectedRoutes = '/dashboard';
 
@@ -33,7 +34,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
         expires: expiresAt
       });
     } catch (error) {
-      console.error('Error updating session:', error);
+      logError('Error updating session:', error);
       res.cookies.delete('session');
       if (isProtectedRoute) {
         return NextResponse.redirect(new URL('/sign-in', request.url));

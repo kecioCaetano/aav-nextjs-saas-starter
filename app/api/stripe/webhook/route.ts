@@ -3,6 +3,7 @@ import { handleSubscriptionChange, stripe } from '@/lib/payments/stripe';
 import { NextRequest } from 'next/server';
 import { apiError, apiSuccess } from '@/lib/api/response';
 import { requireEnv } from '@/lib/env';
+import { logError } from '@/lib/log';
 
 export async function POST(request: NextRequest): Promise<Response> {
   let webhookSecret: string;
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     webhookSecret = requireEnv('STRIPE_WEBHOOK_SECRET');
     payload = await request.text();
   } catch (error) {
-    console.error('Webhook could not be read.', error);
+    logError('Webhook could not be read.', error);
     return apiError('Webhook processing failed.', 500);
   }
 
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   try {
     event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
   } catch (err) {
-    console.error('Webhook signature verification failed.', err);
+    logError('Webhook signature verification failed.', err);
     return apiError('Webhook signature verification failed.', 400);
   }
 
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       try {
         await handleSubscriptionChange(subscription);
       } catch (error) {
-        console.error('Webhook processing failed.', error);
+        logError('Webhook processing failed.', error);
         // Stripe retries only when the response is not 2xx.
         return apiError('Webhook processing failed.', 500);
       }
