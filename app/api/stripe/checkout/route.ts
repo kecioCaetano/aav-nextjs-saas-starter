@@ -9,6 +9,7 @@ import { stripe } from '@/lib/payments/stripe';
 import Stripe from 'stripe';
 import { getUser } from '@/lib/db/queries';
 import { z } from 'zod';
+import { logError } from '@/lib/log';
 
 const sessionIdSchema = z.string().regex(/^cs_\w+$/).max(255);
 
@@ -102,7 +103,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     await setSession(user);
     return NextResponse.redirect(new URL('/dashboard', request.url));
   } catch (error) {
-    console.error('Error handling successful checkout:', error);
+    logError('Error handling successful checkout:', error);
     return NextResponse.redirect(new URL('/error', request.url));
   }
 }

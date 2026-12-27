@@ -31,7 +31,7 @@ describe('Stripe webhook configuration', () => {
     const response = await POST(request);
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ success: false, error: 'Webhook processing failed.' });
-    expect(consoleError.mock.lastCall[1].message).toBe('STRIPE_WEBHOOK_SECRET is not configured');
+    expect(consoleError.mock.lastCall[1].code).toBe('STRIPE_WEBHOOK_SECRET');
     consoleError.mockRestore();
   });
 });

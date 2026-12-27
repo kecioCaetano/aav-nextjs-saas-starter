@@ -1,4 +1,5 @@
 import { Effect, Layer } from 'effect';
+import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth/session';
 import { db } from '@/lib/db/drizzle';
@@ -9,8 +10,14 @@ import { Repositories, SessionStore } from './services';
 const messageOf = (cause: unknown, fallback: string) =>
   cause instanceof Error ? cause.message : fallback;
 
-const toDbError = (cause: unknown) =>
-  new DbError({ message: messageOf(cause, 'Database error'), cause });
+/** Drizzle's wrapper puts the query parameters in its message; keep only the driver error. */
+const driverError = (error: unknown) =>
+  error instanceof DrizzleQueryError ? error.cause : error;
+
+const toDbError = (error: unknown) => {
+  const cause = driverError(error);
+  return new DbError({ message: messageOf(cause, 'Database error'), cause });
+};
 
 export const RepositoriesLive = Layer.succeed(
   Repositories,

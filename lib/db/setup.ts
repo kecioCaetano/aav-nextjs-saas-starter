@@ -122,7 +122,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "54322:5432"
+      - "127.0.0.1:54322:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -191,7 +191,10 @@ async function writeEnvFile(envVars: Record<string, string>) {
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
 
-  await fs.writeFile(path.join(process.cwd(), '.env'), envContent);
+  const envPath = path.join(process.cwd(), '.env');
+  await fs.writeFile(envPath, envContent, { mode: 0o600 });
+  // The mode above only applies to a new file.
+  await fs.chmod(envPath, 0o600);
   console.log('.env file created with the necessary variables.');
 }
 

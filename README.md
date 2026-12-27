@@ -162,6 +162,8 @@ This will create the following user and team:
 - User: `test@test.com`
 - Password: `admin123`
 
+Because this password is public, `pnpm db:seed` refuses to run unless the database is on your own machine.
+
 You can also create new users through the `/sign-up` route.
 
 Finally, run the Next.js development server:

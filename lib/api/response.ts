@@ -1,4 +1,5 @@
 import { unstable_rethrow } from 'next/navigation';
+import { logError } from '@/lib/log';
 
 export type ApiResponse<T> =
   | { success: true; data: T; error?: never }
@@ -19,7 +20,7 @@ export async function apiRoute<T>(load: () => Promise<T>): Promise<Response> {
   } catch (error) {
     // Next signals dynamic rendering and redirects by throwing; those must pass through.
     unstable_rethrow(error);
-    console.error('API request failed:', error);
+    logError('API request failed:', error);
     return apiError('Request failed.', 500);
   }
 }
