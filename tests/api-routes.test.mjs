@@ -5,12 +5,21 @@ const mocks = vi.hoisted(() => ({
   getPublicUser: vi.fn(),
   getTeamForUser: vi.fn(),
   constructEvent: vi.fn(),
-  handleSubscriptionChange: vi.fn()
+  handleSubscriptionChange: vi.fn(),
+  hits: vi.fn()
 }));
 
 vi.mock('@/lib/db/queries', () => ({
   getPublicUser: mocks.getPublicUser,
   getTeamForUser: mocks.getTeamForUser
+}));
+vi.mock('@/lib/db/drizzle', () => ({ db: {} }));
+vi.mock('next/headers', () => ({
+  cookies: vi.fn(),
+  headers: async () => new Headers({ 'x-vercel-forwarded-for': '203.0.113.7' })
+}));
+vi.mock('@/lib/db/repositories', () => ({
+  makeRepositories: () => ({ rateLimit: { hit: mocks.hits, deleteExpired: async () => {} } })
 }));
 vi.mock('@/lib/payments/stripe', () => ({
   stripe: { webhooks: { constructEvent: mocks.constructEvent } },
@@ -24,13 +33,21 @@ let webhook;
 beforeAll(async () => {
   ({ GET: getUserRoute } = await import('../app/api/user/route'));
   ({ GET: getTeamRoute } = await import('../app/api/team/route'));
+  vi.stubEnv('AUTH_SECRET', 'test-only-session-signing-secret');
+  vi.stubEnv('VERCEL', '1');
   vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test');
   ({ POST: webhook } = await import('../app/api/stripe/webhook/route'));
 });
 
 beforeEach(() => {
   vi.resetAllMocks();
+  allowed();
 });
+
+const windowWith = (count) =>
+  mocks.hits.mockImplementation(async (_key, now) => ({ count, expiresAt: new Date(now.getTime() + 30_000) }));
+const allowed = () => windowWith(1);
+const exhausted = () => windowWith(1000);
 
 const webhookRequest = () =>
   new Request('https://example.test/api/stripe/webhook', {
@@ -71,6 +88,20 @@ describe('account and team routes', () => {
   });
 });
 
+describe('API rate limits', () => {
+  it('answers 429 with a retry time and does not load data', async () => {
+    exhausted();
+    for (const route of [getUserRoute, getTeamRoute]) {
+      const response = await route();
+      expect(response.status).toBe(429);
+      expect(response.headers.get('Retry-After')).toBe('30');
+      expect(await response.json()).toEqual(failed('Too many requests.'));
+    }
+    expect(mocks.getPublicUser).not.toHaveBeenCalled();
+    expect(mocks.getTeamForUser).not.toHaveBeenCalled();
+  });
+});
+
 describe('client fetcher', () => {
   const respond = (body) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body)));
 
@@ -91,6 +122,22 @@ describe('Stripe webhook route', () => {
     expect(response.status).toBe(400);
     expect(mocks.handleSubscriptionChange).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  it('stops logging a client that keeps sending bad signatures', async () => {
+    exhausted();
+    mocks.constructEvent.mockImplementation(() => { throw new Error('bad'); });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await webhook(webhookRequest())).status).toBe(429);
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('never limits events with a valid signature', async () => {
+    exhausted();
+    mocks.constructEvent.mockReturnValue(subscriptionEvent);
+    expect((await webhook(webhookRequest())).status).toBe(200);
+    expect(mocks.hits).not.toHaveBeenCalled();
   });
 
   it('acknowledges a processed subscription event', async () => {

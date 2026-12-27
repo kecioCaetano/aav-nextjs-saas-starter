@@ -2,8 +2,24 @@ import Stripe from 'stripe';
 import { handleSubscriptionChange, stripe } from '@/lib/payments/stripe';
 import { NextRequest } from 'next/server';
 import { apiError, apiSuccess } from '@/lib/api/response';
+import { Effect } from 'effect';
+import { isRateLimited, RATE_LIMITS } from '@/lib/auth/rate-limit';
+import { RepositoriesLive } from '@/lib/effect/auth-layers';
+import { runOrThrow } from '@/lib/effect/run';
 import { requireEnv } from '@/lib/env';
 import { logError } from '@/lib/log';
+
+/** Whether this client keeps sending bad signatures; those are no longer logged. */
+async function isFloodingFailures(): Promise<boolean> {
+  try {
+    return await runOrThrow(
+      isRateLimited(RATE_LIMITS.webhookFailure).pipe(Effect.provide(RepositoriesLive))
+    );
+  } catch (error) {
+    logError('Webhook rate limit failed.', error);
+    return false;
+  }
+}
 
 export async function POST(request: NextRequest): Promise<Response> {
   let webhookSecret: string;
@@ -24,6 +40,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   try {
     event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
   } catch (err) {
+    if (await isFloodingFailures()) return apiError('Too many requests.', 429);
     logError('Webhook signature verification failed.', err);
     return apiError('Webhook signature verification failed.', 400);
   }

@@ -4,7 +4,7 @@ import { POST } from '../app/api/stripe/webhook/route';
 
 const mocks = vi.hoisted(() => ({ createCheckoutSession: vi.fn() }));
 
-vi.mock('@/lib/auth/middleware', () => ({ withTeam: (action) => (formData) => action(formData, { id: 1 }) }));
+vi.mock('@/lib/auth/middleware', () => ({ withTeam: (_policy, action) => (formData) => action(formData, { id: 1 }) }));
 vi.mock('next/navigation', () => ({ redirect: (path) => { throw new Error(`redirect:${path}`); } }));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: mocks.createCheckoutSession }));
 // lib/payments/actions imports the module by relative path.

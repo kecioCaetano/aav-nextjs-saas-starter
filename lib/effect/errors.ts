@@ -52,6 +52,12 @@ export class LeaderRequiredError extends Data.TaggedError('LeaderRequiredError')
   readonly message: string;
 }> {}
 
+/** The client or account made too many requests. */
+export class RateLimitedError extends Data.TaggedError('RateLimitedError')<{
+  readonly message: string;
+  readonly retryAfterMs: number;
+}> {}
+
 /** Submitted form data failed its Zod schema; `issue` is the first problem found. */
 export class ValidationError extends Data.TaggedError('ValidationError')<{
   readonly message: string;

@@ -68,6 +68,15 @@ export const signupVerifications = pgTable('signup_verifications', {
   index('signup_verifications_expires_at_idx').on(table.expiresAt),
 ]);
 
+/** Request counters; keys are hashes, so no address is stored. */
+export const rateLimits = pgTable('rate_limits', {
+  key: varchar('key', { length: 64 }).primaryKey(),
+  count: integer('count').notNull(),
+  expiresAt: timestamp('expires_at').notNull(),
+}, (table) => [
+  index('rate_limits_expires_at_idx').on(table.expiresAt),
+]);
+
 export const teamsRelations = relations(teams, ({ many }) => ({
   teamMembers: many(teamMembers),
   activityLogs: many(activityLogs),

@@ -52,6 +52,14 @@ vi.mock('@/lib/auth/password', async (importOriginal) => ({
   comparePasswords: mocks.comparePasswords,
   hashPassword: mocks.hashPassword
 }));
+vi.mock('@/lib/auth/rate-limit', async (importOriginal) => {
+  const { Effect } = await import('effect');
+  return {
+    ...await importOriginal(),
+    enforceRateLimit: () => Effect.void,
+    isRateLimited: () => Effect.succeed(false)
+  };
+});
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('@/lib/payments/stripe', () => ({ createCheckoutSession: mocks.createCheckoutSession }));

@@ -220,6 +220,7 @@
     "tooShort": "The value must contain at least {count, plural, one {# character} other {# characters}}.",
     "tooLong": "The value must contain at most {count, plural, one {# character} other {# characters}}.",
     "email": "Invalid email address.",
+    "rateLimited": "Too many attempts. Try again in {count, plural, one {# minute} other {# minutes}}.",
     "invalid": "Please check the submitted information."
   },
   "ActionMessages": {

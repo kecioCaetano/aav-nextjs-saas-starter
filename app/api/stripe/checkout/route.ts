@@ -1,4 +1,5 @@
 import { Effect } from 'effect';
+import { enforceRateLimit, RATE_LIMITS } from '@/lib/auth/rate-limit';
 import { RepositoriesLive } from '@/lib/effect/auth-layers';
 import { LeaderRequiredError, TeamNotFoundError } from '@/lib/effect/errors';
 import { runOrThrow } from '@/lib/effect/run';
@@ -91,11 +92,15 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const details = await retrieveCheckoutDetails(sessionId.data);
-
-    const userId = details.session.client_reference_id;
     const user = await getUser();
-    if (!user || details.session.metadata?.identity !== 'people-role' || userId !== String(user.id)) {
+    if (!user) return NextResponse.redirect(new URL('/sign-in', request.url));
+    await runOrThrow(
+      enforceRateLimit(RATE_LIMITS.checkoutReturn, { userId: user.id }).pipe(Effect.provide(RepositoriesLive))
+    );
+
+    const details = await retrieveCheckoutDetails(sessionId.data);
+    const userId = details.session.client_reference_id;
+    if (details.session.metadata?.identity !== 'people-role' || userId !== String(user.id)) {
       throw new Error('Checkout session does not match the authenticated person role.');
     }
 
