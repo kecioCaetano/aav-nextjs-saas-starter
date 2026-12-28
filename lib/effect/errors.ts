@@ -1,5 +1,5 @@
 import { Data } from 'effect';
-import type { ZodIssue } from 'zod';
+import type { z } from 'zod';
 
 /** Email transport is misconfigured (missing key, bad port, unsupported transport). */
 export class EmailConfigError extends Data.TaggedError('EmailConfigError')<{
@@ -61,5 +61,5 @@ export class RateLimitedError extends Data.TaggedError('RateLimitedError')<{
 /** Submitted form data failed its Zod schema; `issue` is the first problem found. */
 export class ValidationError extends Data.TaggedError('ValidationError')<{
   readonly message: string;
-  readonly issue: ZodIssue;
+  readonly issue: z.core.$ZodIssue;
 }> {}
