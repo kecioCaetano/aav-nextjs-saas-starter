@@ -232,6 +232,8 @@
     "signupEmailFailed": "No se pudo enviar el correo de verificación. Inténtalo de nuevo.",
     "signupEmailSubject": "Completa tu registro",
     "signupEmailBody": "Para confirmar tu correo y elegir tu contraseña, abre este enlace: {url}\n\nEl enlace caduca en una hora. Si no lo solicitaste, ignora este correo.",
+    "accountExistsEmailSubject": "Ya tienes una cuenta",
+    "accountExistsEmailBody": "Alguien, probablemente tú, intentó registrarse con este correo, pero ya tiene una cuenta. Inicia sesión aquí: {url}\n\nSi no fuiste tú, ignora este correo.",
     "invalidSignupToken": "Este enlace de verificación no es válido o ha caducado. Inicia el registro de nuevo.",
     "invalidCredentials": "Correo electrónico o contraseña incorrectos. Inténtalo de nuevo.",
     "createUserFailed": "No se pudo crear el usuario. Inténtalo de nuevo.",

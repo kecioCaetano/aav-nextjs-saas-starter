@@ -27,7 +27,7 @@ This document describes the current implementation in the repository, the produc
 - Signup is an **email-verification-first, password-based** flow. Submitting an email creates a pending signup-verification record, not an account.
 - Verification uses a random 256-bit token; only its SHA-256 hash is stored. The link expires after one hour and can only be used once. Reading/opening the link does not create an account; submitting the password form consumes the token.
 - A new password is selected after opening the link. Successful completion atomically creates the person, account role, team membership, activity records, and either a new team or membership in the invited team. It then creates a session and redirects to the dashboard.
-- A new signup request for the same address is limited to one per minute. A later request replaces the previous pending token. The success response is intentionally generic for an existing account.
+- A new signup request for the same address is limited to one per minute. A later request replaces the previous pending token. An existing account gets the same response, limit and work as a new address, so neither the answer nor its timing reveals it; its email says the account exists and links to sign-in.
 - Signup email subject/body use the locale selected at request time (English, Portuguese, or Spanish; Portuguese is the default).
 - The chosen email sender is `signin@contact.prollersolution.online`. Production uses Resend; `EMAIL_TRANSPORT=mailpit` routes local/test mail to Mailpit and is rejected in production.
 

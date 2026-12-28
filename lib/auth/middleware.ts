@@ -18,13 +18,13 @@ export type ActionState = {
 /** A form action for `useActionState`; invalid input yields `{ error }`. */
 type FormAction<T> = (prevState: ActionState, formData: FormData) => Promise<T | { error: string }>;
 
-type ValidatedActionFunction<S extends z.ZodTypeAny, T> = (
+type ValidatedActionFunction<S extends z.ZodType, T> = (
   data: z.infer<S>,
   formData: FormData
 ) => Promise<T>;
 
 /** Parses form data with `schema`; fails with the first issue as a `ValidationError`. */
-export const parseFormEffect = <S extends z.ZodTypeAny>(
+export const parseFormEffect = <S extends z.ZodType>(
   schema: S,
   formData: FormData
 ): Effect.Effect<z.infer<S>, ValidationError> =>
@@ -32,7 +32,7 @@ export const parseFormEffect = <S extends z.ZodTypeAny>(
     const result = schema.safeParse(Object.fromEntries(formData));
     return result.success
       ? Effect.succeed(result.data as z.infer<S>)
-      : Effect.fail(new ValidationError({ message: 'Invalid form data', issue: result.error.errors[0] }));
+      : Effect.fail(new ValidationError({ message: 'Invalid form data', issue: result.error.issues[0] }));
   });
 
 /** The signed-in user, or `UnauthenticatedError`. */
@@ -49,7 +49,7 @@ export const requireTeamEffect = getTeamForUserEffect.pipe(
   )
 );
 
-const translateValidationError = (issue: z.ZodIssue) =>
+const translateValidationError = (issue: z.core.$ZodIssue) =>
   Effect.promise(() => getTranslations('Validation')).pipe(
     Effect.map((t) => {
       if (issue.code === 'too_small' && typeof issue.minimum === 'number') {
@@ -58,7 +58,7 @@ const translateValidationError = (issue: z.ZodIssue) =>
       if (issue.code === 'too_big' && typeof issue.maximum === 'number') {
         return t('tooLong', { count: issue.maximum });
       }
-      if (issue.code === 'invalid_string' && issue.validation === 'email') {
+      if (issue.code === 'invalid_format' && issue.format === 'email') {
         return t('email');
       }
       return t('invalid');
@@ -84,7 +84,7 @@ const emailIn = (data: unknown) =>
     ? data.email
     : undefined;
 
-export function validatedAction<S extends z.ZodTypeAny, T>(
+export function validatedAction<S extends z.ZodType, T>(
   policy: RateLimitPolicy,
   schema: S,
   action: ValidatedActionFunction<S, T>
@@ -107,13 +107,13 @@ export function validatedAction<S extends z.ZodTypeAny, T>(
   };
 }
 
-type ValidatedActionWithUserFunction<S extends z.ZodTypeAny, T> = (
+type ValidatedActionWithUserFunction<S extends z.ZodType, T> = (
   data: z.infer<S>,
   formData: FormData,
   user: User
 ) => Promise<T>;
 
-export function validatedActionWithUser<S extends z.ZodTypeAny, T>(
+export function validatedActionWithUser<S extends z.ZodType, T>(
   policy: RateLimitPolicy,
   schema: S,
   action: ValidatedActionWithUserFunction<S, T>
