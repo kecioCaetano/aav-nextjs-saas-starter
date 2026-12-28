@@ -94,18 +94,35 @@ const discardVerificationRequest = (tokenHash: string) =>
     repositories.use(({ signupVerification }) => signupVerification.deleteByTokenHash(tokenHash))
   );
 
-/** Sends the verification email; delivery failures are logged and reported as `false`. */
-const sendVerificationEmail = (message: EmailMessage) =>
+/** Sends the signup email; delivery failures are logged and reported as `false`. */
+const sendSignupEmail = (message: EmailMessage) =>
   Effect.tryPromise({
     try: () => sendEmail(message),
     catch: (cause) => cause
   }).pipe(
     Effect.as(true),
     Effect.catch((error) =>
-      Effect.sync(() => logError('Signup verification email delivery failed:', error)).pipe(Effect.as(false))
+      Effect.sync(() => logError('Signup email delivery failed:', error)).pipe(Effect.as(false))
     )
   );
 
+type Translate = Effect.Success<typeof translations>;
+
+function verificationMessage(t: Translate, baseUrl: URL, token: string) {
+  const url = new URL('/complete-sign-up', baseUrl);
+  url.hash = token;
+  return { subject: t('signupEmailSubject'), text: t('signupEmailBody', { url: url.toString() }) };
+}
+
+function accountExistsMessage(t: Translate, baseUrl: URL) {
+  const url = new URL('/sign-in', baseUrl);
+  return { subject: t('accountExistsEmailSubject'), text: t('accountExistsEmailBody', { url: url.toString() }) };
+}
+
+/**
+ * Existing accounts take the same steps as new addresses, so neither the answer nor its timing
+ * reveals them. Their stored token is never sent, so it cannot be used.
+ */
 export const signUpEffect = (data: SignUpInput): ActionEffect<ActionState> =>
   Effect.gen(function* () {
     const { email, inviteId } = data;
@@ -117,7 +134,6 @@ export const signUpEffect = (data: SignUpInput): ActionEffect<ActionState> =>
     }
 
     const exists = yield* repositories.use(({ account }) => account.existsWithPassword(email));
-    if (exists) return { success: t('signupEmailSent'), email };
 
     const baseUrl = getSignupBaseUrl();
     const token = randomBytes(32).toString('hex');
@@ -134,12 +150,9 @@ export const signUpEffect = (data: SignUpInput): ActionEffect<ActionState> =>
       return { success: t('signupEmailSent'), email };
     }
 
-    const url = new URL('/complete-sign-up', baseUrl);
-    url.hash = token;
-    const delivered = yield* sendVerificationEmail({
+    const delivered = yield* sendSignupEmail({
       to: email,
-      subject: t('signupEmailSubject'),
-      text: t('signupEmailBody', { url: url.toString() })
+      ...(exists ? accountExistsMessage(t, baseUrl) : verificationMessage(t, baseUrl, token))
     });
     if (!delivered) {
       yield* discardVerificationRequest(values.tokenHash);
