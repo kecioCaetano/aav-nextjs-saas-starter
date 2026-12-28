@@ -2,9 +2,23 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { signToken, verifyToken } from '@/lib/auth/session';
 import { SESSION_DURATION_MS } from '@/lib/auth/constants';
+import { optionalEnv } from '@/lib/env';
 import { logError } from '@/lib/log';
+import { contentSecurityPolicy } from '@/lib/security-headers';
 
 const protectedRoutes = '/dashboard';
+
+/** Continues to the page with a new script nonce; Next reads it from the request's policy header. */
+function continueWithNonce(request: NextRequest) {
+  const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64');
+  const policy = contentSecurityPolicy(optionalEnv('NODE_ENV'), nonce);
+  const headers = new Headers(request.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('Content-Security-Policy', policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set('Content-Security-Policy', policy);
+  return response;
+}
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
@@ -15,7 +29,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(new URL('/sign-in', request.url));
   }
 
-  const res = NextResponse.next();
+  const res = continueWithNonce(request);
 
   if (sessionCookie && request.method === 'GET') {
     try {

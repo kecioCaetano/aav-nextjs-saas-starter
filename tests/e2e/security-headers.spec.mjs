@@ -31,6 +31,21 @@ test('every page works within the content security policy', async ({ page }) => 
   expect(violations).toEqual([]);
 });
 
+test('blocks inline scripts that the server did not mark', async ({ page }) => {
+  const violations = await recordViolations(page);
+  await page.goto('/sign-in');
+  await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'window.injected = true';
+    document.body.append(script);
+    const image = document.createElement('div');
+    image.innerHTML = '<img src="/missing.png" onerror="window.injected = true">';
+    document.body.append(image);
+  });
+  await expect.poll(() => violations).toEqual(['script-src-elem inline', 'script-src-attr inline']);
+  expect(await page.evaluate(() => window.injected)).toBeUndefined();
+});
+
 test('forms can reach Stripe but no other site', async ({ page }) => {
   const violations = await recordViolations(page);
   const reached = [];
@@ -71,5 +86,6 @@ test('sends the security headers, and stricter ones where the signup token is', 
 
   const signupPage = (await request.get('/complete-sign-up')).headers();
   expect(signupPage['referrer-policy']).toBe('no-referrer');
-  expect(signupPage['content-security-policy']).toBe(home['content-security-policy']);
+  const withoutNonce = (headers) => headers['content-security-policy'].replace(/'nonce-[^']+'/, 'nonce');
+  expect(withoutNonce(signupPage)).toBe(withoutNonce(home));
 });
