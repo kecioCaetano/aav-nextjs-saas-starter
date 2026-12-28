@@ -22,7 +22,8 @@ const nextConfig: NextConfig = {
     }];
   },
   ...(process.env.PLAYWRIGHT_DIST_DIR
-    ? { distDir: process.env.PLAYWRIGHT_DIST_DIR }
+    // The development badge has role="status", which the browser tests look for.
+    ? { distDir: process.env.PLAYWRIGHT_DIST_DIR, devIndicators: false }
     : {}),
   ...(process.env.PLAYWRIGHT_TSCONFIG
     ? { typescript: { tsconfigPath: process.env.PLAYWRIGHT_TSCONFIG } }
