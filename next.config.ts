@@ -4,6 +4,9 @@ import { securityHeaders } from './lib/security-headers';
 
 const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
+  // Otherwise `next dev` writes its own instructions into AGENTS.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{
       source: '/:path*',
@@ -23,11 +26,7 @@ const nextConfig: NextConfig = {
     : {}),
   ...(process.env.PLAYWRIGHT_TSCONFIG
     ? { typescript: { tsconfigPath: process.env.PLAYWRIGHT_TSCONFIG } }
-    : {}),
-  experimental: {
-    ppr: true,
-    clientSegmentCache: true
-  }
+    : {})
 };
 
 export default withNextIntl(nextConfig);

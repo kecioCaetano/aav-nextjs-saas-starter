@@ -1,9 +1,6 @@
-import { FlatCompat } from '@eslint/eslintrc';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTypescript from 'eslint-config-next/typescript';
 import reactHooks from 'eslint-plugin-react-hooks';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
 const sources = '**/*.{ts,tsx,js,jsx,mjs,cjs}';
 // The data layer itself, and tests, which mock or inspect it.
@@ -83,7 +80,8 @@ const sourceSyntax = [...restrictedDynamicImports, formDataCast];
 
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...nextVitals,
+  ...nextTypescript,
   reactHooks.configs.flat.recommended,
   {
     // Existing code predates the linter; surface these as warnings instead of blocking.
