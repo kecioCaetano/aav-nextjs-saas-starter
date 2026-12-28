@@ -1,7 +1,7 @@
 type Header = { key: string; value: string };
 
 /**
- * Scripts allow 'unsafe-inline' because nonces need dynamic rendering and the app uses `ppr`;
+ * Scripts allow 'unsafe-inline' because `proxy.ts` does not issue nonces yet;
  * the policy still blocks scripts, connections and forms that point at other sites.
  */
 function contentSecurityPolicy(isDevelopment: boolean): string {

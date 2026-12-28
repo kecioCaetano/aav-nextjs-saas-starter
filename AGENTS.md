@@ -90,7 +90,7 @@ This document describes the current implementation in the repository, the produc
 
 ### Operations and validation
 
-- The Content Security Policy still allows inline scripts (`'unsafe-inline'`), because nonces need dynamic rendering and the app uses `ppr`. Revisit with Next 16.
+- The Content Security Policy still allows inline scripts (`'unsafe-inline'`), because `proxy.ts` does not issue nonces yet. Every page is already rendered per request, so nothing else prevents it.
 - HSTS is sent for this host only, without `includeSubDomains` or `preload`; add them once every subdomain is known to use HTTPS.
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe. A production server with a missing or invalid one answers every request with 500 and logs its name. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
