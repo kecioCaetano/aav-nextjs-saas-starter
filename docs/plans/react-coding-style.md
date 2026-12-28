@@ -1,6 +1,6 @@
 # Apply React coding-style rules across the codebase
 
-**Status:** Planned, not started. Worktree branch `worktree-react-coding-style`, from the same commit as `ref/reac-coding-style` (`0509d63`).
+**Status:** Planned, not started. Branch `ref/react-coding-style`, from the same commit as `ref/reac-coding-style` (`0509d63`).
 
 ## Context
 
