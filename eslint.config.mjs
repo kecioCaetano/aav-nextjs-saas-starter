@@ -61,6 +61,17 @@ const directServerRead = {
   selector: 'CallExpression[callee.name="useSWR"][arguments.0.value=/^\\u002Fapi\\u002F(user|team)$/]',
   message: 'Read the user and team with useUser and useTeam (hooks/).'
 };
+// .claude/rules/react/coding-style.md.
+const reactFiles = ['**/*.{jsx,tsx}', 'components/**/*.{js,ts}', 'hooks/**/*.{js,ts}'];
+const routeFiles = ['app/**/{page,layout,loading,error,not-found}.tsx'];
+const classComponent = {
+  selector: ':matches(ClassDeclaration, ClassExpression):matches([superClass.name=/^(Pure)?Component$/], [superClass.property.name=/^(Pure)?Component$/])',
+  message: 'Write a function component.'
+};
+const inlineJsxLogic = {
+  selector: 'JSXExpressionContainer ArrowFunctionExpression > BlockStatement.body',
+  message: 'Move multi-line logic out of the JSX into a function or component.'
+};
 // .claude/rules/common/security.md.
 const unsafeProperties = [
   { object: 'sql', property: 'raw', message: 'Pass values as query parameters.' },
@@ -157,8 +168,40 @@ const config = [
     files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['app/api/**', 'app/**/route.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead]
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic]
     }
+  },
+  {
+    // .claude/rules/react/coding-style.md. File names are covered by tests/react-style.test.mjs.
+    files: reactFiles,
+    rules: {
+      'react/self-closing-comp': 'error',
+      'react/jsx-no-leaked-render': ['error', { validStrategies: ['ternary', 'coerce'] }],
+      // disabled, asChild and inset mirror HTML, Radix and shadcn.
+      'react/boolean-prop-naming': ['error', {
+        rule: '^((is|has|can|should)[A-Z]|(disabled|asChild|inset)$)',
+        message: 'Name the boolean prop "{{propName}}" isX, hasX, canX or shouldX.'
+      }],
+      'react/destructuring-assignment': ['error', 'always'],
+      'react/jsx-filename-extension': ['error', { extensions: ['.tsx'] }],
+      'no-nested-ternary': 'error',
+      'import/order': ['error', {
+        groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
+        pathGroups: [
+          { pattern: 'react', group: 'builtin', position: 'before' },
+          { pattern: '@/**', group: 'internal' }
+        ],
+        pathGroupsExcludedImportTypes: ['react']
+      }],
+      '@typescript-eslint/consistent-type-imports': 'error',
+      'import/consistent-type-specifier-style': ['error', 'prefer-top-level']
+    }
+  },
+  {
+    // Next.js loads route files by their default export.
+    files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
+    ignores: routeFiles,
+    rules: { 'import/no-default-export': 'error' }
   },
   {
     // .claude/rules/web/patterns.md: server state goes through SWR and apiFetcher.

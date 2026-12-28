@@ -1,17 +1,18 @@
 "use client";
 
+import { useActionState } from "react";
+import type { ComponentProps } from "react";
 import Link from "next/link";
-import { useActionState, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
-import { signIn, signUp } from "./actions";
-import { ActionState } from "@/lib/auth/middleware";
-import { AuthHeader } from "./auth-header";
-import { useTranslations } from "next-intl";
+import type { ActionState } from "@/lib/auth/middleware";
 import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
+import { signIn, signUp } from "./actions";
+import { AuthHeader } from "./AuthHeader";
 
 const inputClassName =
   "appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-heading focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm";
@@ -40,25 +41,24 @@ function LoginField({
   );
 }
 
-type SubmitButtonProps = { pending: boolean; mode: AuthMode };
+type SubmitButtonProps = { isPending: boolean; mode: AuthMode };
 
-function SubmitButton({ pending, mode }: SubmitButtonProps) {
+function SubmitButton({ isPending, mode }: SubmitButtonProps) {
   const t = useTranslations("Login");
+  const label = mode === "signin" ? t("signIn") : t("signUp");
   return (
     <Button
       type="submit"
       className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-sm shadow-sm text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
-      disabled={pending}
+      disabled={isPending}
     >
-      {pending ? (
+      {isPending ? (
         <>
           <Loader2 className="animate-spin mr-2 h-4 w-4" />
           {t("loading")}
         </>
-      ) : mode === "signin" ? (
-        t("signIn")
       ) : (
-        t("signUp")
+        label
       )}
     </Button>
   );
@@ -77,6 +77,9 @@ function ModeSwitch({
   const query = new URLSearchParams(
     Object.entries(params).filter((entry): entry is [string, string] => !!entry[1]),
   ).toString();
+  const path = mode === "signin" ? "/sign-up" : "/sign-in";
+  const href = query ? `${path}?${query}` : path;
+
   return (
     <div className="mt-6">
       <div className="relative">
@@ -92,7 +95,7 @@ function ModeSwitch({
 
       <div className="mt-6">
         <Link
-          href={`${mode === "signin" ? "/sign-up" : "/sign-in"}${query ? `?${query}` : ""}`}
+          href={href}
           className="w-full flex justify-center py-2 px-4 border border-field-border rounded-sm shadow-sm text-sm font-medium text-label bg-white dark:bg-card hover:bg-gray-50 dark:hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
         >
           {mode === "signin" ? t("createAccount") : t("existingAccount")}
@@ -107,10 +110,10 @@ type FormMessagesProps = { state: ActionState };
 function FormMessages({ state }: FormMessagesProps) {
   return (
     <>
-      {state?.error && (
+      {!!state?.error && (
         <div className="text-danger text-sm">{state.error}</div>
       )}
-      {state?.success && (
+      {!!state?.success && (
         <div className="text-green-600 text-sm" role="status">{state.success}</div>
       )}
     </>
@@ -121,7 +124,7 @@ type LoginFormProps = {
   mode: AuthMode;
   state: ActionState;
   formAction: (formData: FormData) => void;
-  pending: boolean;
+  isPending: boolean;
   hidden: { redirect: string | null; priceId: string | null; inviteId: string | null };
 };
 
@@ -129,7 +132,7 @@ function LoginForm({
   mode,
   state,
   formAction,
-  pending,
+  isPending,
   hidden,
 }: LoginFormProps) {
   const t = useTranslations("Login");
@@ -164,9 +167,7 @@ function LoginForm({
 
       <FormMessages state={state} />
 
-      <div>
-        <SubmitButton pending={pending} mode={mode} />
-      </div>
+      <SubmitButton isPending={isPending} mode={mode} />
     </form>
   );
 }
@@ -179,7 +180,7 @@ export function Login({ mode = "signin" }: LoginProps) {
   const redirect = searchParams.get("redirect");
   const priceId = searchParams.get("priceId");
   const inviteId = searchParams.get("inviteId");
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
+  const [state, formAction, isPending] = useActionState<ActionState, FormData>(
     mode === "signin" ? signIn : signUp,
     { error: "" },
   );
@@ -198,7 +199,7 @@ export function Login({ mode = "signin" }: LoginProps) {
           mode={mode}
           state={state}
           formAction={formAction}
-          pending={pending}
+          isPending={isPending}
           hidden={{ redirect, priceId, inviteId }}
         />
         <ModeSwitch mode={mode} params={{ redirect, priceId, inviteId }} />

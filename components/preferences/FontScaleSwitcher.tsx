@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { usePreferenceSave } from '@/hooks/use-preference-save';
 import { setFontScale } from '@/src/font-scale/actions';
-import { useFontScale } from '@/src/font-scale/provider';
+import { useFontScale } from '@/src/font-scale/FontScaleProvider';
 
-export default function FontScaleSwitcher() {
+export function FontScaleSwitcher() {
   const scale = useFontScale();
   const t = useTranslations('FontScale');
   const { isPending, hasError, save } = usePreferenceSave();
@@ -23,7 +23,7 @@ export default function FontScaleSwitcher() {
         <option value="large">{t('large')}</option>
         <option value="extra-large">{t('extraLarge')}</option>
       </select>
-      {hasError && <p role="alert" className="text-sm text-danger">{t('error')}</p>}
+      {!!hasError && <p role="alert" className="text-sm text-danger">{t('error')}</p>}
     </div>
   );
 }

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { mutate } from "swr";
+import { Button } from "@/components/ui/button";
 import { signOut } from "@/app/(login)/actions";
-import { Sidebar } from "@/components/dashboard/sidebar";
+import { Sidebar } from "@/components/dashboard/Sidebar";
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -33,13 +33,9 @@ export function DashboardShell({
     <div className="flex flex-col min-h-[calc(100dvh-68px)] max-w-7xl mx-auto w-full">
       {/* Mobile header */}
       <div className="lg:hidden flex items-center justify-between bg-white dark:bg-background border-b border-hairline p-4">
-        <div className="flex items-center">
-          <span className="font-medium">
-            {pathname === "/dashboard"
-              ? t("welcome")
-              : t("settings")}
-          </span>
-        </div>
+        <span className="font-medium">
+          {pathname === "/dashboard" ? t("welcome") : t("settings")}
+        </span>
         <Button
           className="-mr-3"
           variant="ghost"

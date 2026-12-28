@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useContext, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext } from "react";
+import type { ComponentType, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Users, Settings, Shield, Activity, House, LogOut, List } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
@@ -14,6 +15,11 @@ import {
 } from "@/components/ui/accordion";
 
 const NavigateContext = createContext<() => void>(() => {});
+const NavigateProvider = NavigateContext.Provider;
+
+function useNavigate() {
+  return useContext(NavigateContext);
+}
 
 type NavLinkProps = {
   href: string;
@@ -29,14 +35,13 @@ function NavLink({
   children,
 }: NavLinkProps) {
   const isActive = usePathname() === href;
-  const onNavigate = useContext(NavigateContext);
+  const onNavigate = useNavigate();
+  const activeClassName = isActive ? "bg-gray-100 dark:bg-secondary" : "";
   return (
     <Button
       asChild
       variant={isActive ? "secondary" : "ghost"}
-      className={`shadow-none w-full justify-start ${
-        isActive ? "bg-gray-100 dark:bg-secondary" : ""
-      } ${className}`}
+      className={`shadow-none w-full justify-start ${activeClassName} ${className}`}
     >
       <Link
         href={href}
@@ -130,16 +135,15 @@ export function Sidebar({
 }: SidebarProps) {
   const t = useTranslations("Menu");
   const pathname = usePathname();
+  const displayClassName = isOpen ? "block" : "hidden";
+  const positionClassName = isOpen ? "translate-x-0" : "-translate-x-full";
+
   return (
     <aside
-      className={`w-64 bg-white lg:bg-gray-50 dark:bg-background lg:dark:bg-background border-r border-hairline lg:block ${
-        isOpen ? "block" : "hidden"
-      } lg:relative absolute inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-        isOpen ? "translate-x-0" : "-translate-x-full"
-      }`}
+      className={`w-64 bg-white lg:bg-gray-50 dark:bg-background lg:dark:bg-background border-r border-hairline lg:block ${displayClassName} lg:relative absolute inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${positionClassName}`}
     >
       <nav aria-label={t("sidebarNavigation")} className="h-full overflow-y-auto p-4">
-        <NavigateContext.Provider value={onNavigate}>
+        <NavigateProvider value={onNavigate}>
           <NavLink href="/dashboard" icon={House} className="mb-2">
             {t("welcome")}
           </NavLink>
@@ -151,7 +155,7 @@ export function Sidebar({
             <SettingsMenu onSignOut={onSignOut} />
             <AdminMenu />
           </Accordion>
-        </NavigateContext.Provider>
+        </NavigateProvider>
       </nav>
     </aside>
   );

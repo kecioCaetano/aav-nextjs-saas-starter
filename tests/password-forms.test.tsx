@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
+import type { ReactElement } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SecurityPage from '@/app/(dashboard)/dashboard/security/page';
-import { CompleteSignupForm } from '@/app/(login)/complete-sign-up/signup-form';
+import { CompleteSignupForm } from '@/app/(login)/complete-sign-up/CompleteSignupForm';
+import type { ActionState } from '@/lib/auth/middleware';
 import messages from '@/messages/en.json';
 
 const mocks = vi.hoisted(() => ({ completeSignUp: vi.fn(), deleteAccount: vi.fn(), updatePassword: vi.fn() }));
@@ -19,9 +21,13 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const renderForm = (form) =>
+const renderForm = (form: ReactElement) =>
   render(<NextIntlClientProvider locale="en" messages={messages}>{form}</NextIntlClientProvider>);
-const field = (id) => document.getElementById(id);
+const field = (id: string) => {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`No field with id ${id}`);
+  return element;
+};
 
 describe.each([
   ['signup', <CompleteSignupForm key="signup" />, 'password', messages.SignupVerification.submit],
@@ -45,7 +51,7 @@ describe.each([
 });
 
 describe('change password result', () => {
-  async function submitChange(result) {
+  async function submitChange(result: ActionState) {
     mocks.updatePassword.mockResolvedValue(result);
     renderForm(<SecurityPage />);
     await userEvent.type(field('current-password'), 'current-password');

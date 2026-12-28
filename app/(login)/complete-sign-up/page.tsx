@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { AuthHeader } from '../auth-header';
-import { CompleteSignupForm } from './signup-form';
+import { AuthHeader } from '../AuthHeader';
+import { CompleteSignupForm } from './CompleteSignupForm';
 
 export const metadata = { robots: { index: false, follow: false } };
 

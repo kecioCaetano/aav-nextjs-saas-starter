@@ -2,20 +2,22 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { completeSignUp } from '../actions';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { ActionState } from '@/lib/auth/middleware';
 import { usePasswordConfirmation } from '@/hooks/use-password-confirmation';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
-import { PasswordGuidance } from '@/components/password/password-guidance';
-import { PasswordInput } from '@/components/password/password-input';
+import { PasswordGuidance } from '@/components/password/PasswordGuidance';
+import { PasswordInput } from '@/components/password/PasswordInput';
+import { completeSignUp } from '../actions';
+
+const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 
 export function CompleteSignupForm() {
   const t = useTranslations('SignupVerification');
   const [token, setToken] = useState<string | null>(null);
   const { password, confirmation, setPassword, setConfirmation, isValid } = usePasswordConfirmation();
-  const [state, action, pending] = useActionState<ActionState, FormData>(completeSignUp, {});
+  const [state, action, isPending] = useActionState<ActionState, FormData>(completeSignUp, {});
 
   useEffect(() => {
     const readToken = () => setToken(window.location.hash.slice(1));
@@ -23,6 +25,10 @@ export function CompleteSignupForm() {
     window.addEventListener('hashchange', readToken);
     return () => window.removeEventListener('hashchange', readToken);
   }, []);
+
+  const isTokenValid = token !== null && TOKEN_PATTERN.test(token);
+  const linkError = token === null || isTokenValid ? undefined : t('invalidLink');
+  const error = state.error || linkError;
 
   return (
     <form action={action} className="space-y-4">
@@ -40,11 +46,9 @@ export function CompleteSignupForm() {
           onChange={(event) => setConfirmation(event.target.value)} aria-describedby="signup-password-rules" />
       </div>
       <PasswordGuidance id="signup-password-rules" password={password} confirmation={confirmation} />
-      {(state.error || (token !== null && !/^[a-f0-9]{64}$/.test(token))) && (
-        <p role="alert" className="text-danger">{state.error || t('invalidLink')}</p>
-      )}
-      <Button type="submit" disabled={pending || !token || !/^[a-f0-9]{64}$/.test(token) || !isValid}>
-        {pending ? t('loading') : t('submit')}
+      {!!error && <p role="alert" className="text-danger">{error}</p>}
+      <Button type="submit" disabled={isPending || !isTokenValid || !isValid}>
+        {isPending ? t('loading') : t('submit')}
       </Button>
     </form>
   );

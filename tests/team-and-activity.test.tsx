@@ -1,31 +1,48 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
+import type { ReactElement } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ActivityList } from '@/components/activity/activity-list';
-import { InviteForm } from '@/components/team/invite-form';
-import { SubscriptionCard } from '@/components/team/subscription-card';
+import { ActivityList } from '@/components/activity/ActivityList';
+import { InviteForm } from '@/components/team/InviteForm';
+import { SubscriptionCard } from '@/components/team/SubscriptionCard';
+import type { TeamDataWithMembers } from '@/lib/db/schema';
 import messages from '@/messages/en.json';
 
 vi.mock('@/lib/payments/actions', () => ({ customerPortalAction: vi.fn() }));
 afterEach(cleanup);
 
-const renderWithMessages = (ui) =>
+const renderWithMessages = (ui: ReactElement) =>
   render(<NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>);
 
+const teamWith = (fields: Partial<TeamDataWithMembers>): TeamDataWithMembers => ({
+  id: 1,
+  name: 'Team',
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  stripeCustomerId: null,
+  stripeSubscriptionId: null,
+  stripeProductId: null,
+  planName: null,
+  subscriptionStatus: null,
+  teamMembers: [],
+  isLeader: false,
+  ...fields
+});
+
 test('shows the plan it is given', () => {
-  renderWithMessages(<SubscriptionCard teamData={{ planName: 'Plus', subscriptionStatus: 'active' }} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ planName: 'Plus', subscriptionStatus: 'active' })} />);
   expect(screen.getByText(messages.Team.currentPlan.replace('{plan}', 'Plus'))).toBeInTheDocument();
   expect(screen.getByText(messages.Team.billedMonthly)).toBeInTheDocument();
 });
 
 test('offers billing only to the Leader', () => {
   const manage = { name: messages.Team.manageSubscription };
-  renderWithMessages(<SubscriptionCard teamData={{ isLeader: false }} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: false })} />);
   expect(screen.queryByRole('button', manage)).not.toBeInTheDocument();
   cleanup();
-  renderWithMessages(<SubscriptionCard teamData={{ isLeader: true }} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: true })} />);
   expect(screen.getByRole('button', manage)).toBeInTheDocument();
 });
 

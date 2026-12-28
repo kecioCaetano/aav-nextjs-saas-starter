@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ActivityList } from '@/components/activity/activity-list';
-import { getActivityLogs } from '@/lib/db/queries';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ActivityList } from '@/components/activity/ActivityList';
+import { getActivityLogs } from '@/lib/db/queries';
 
 export default async function ActivityPage() {
   const [logs, t, locale] = await Promise.all([

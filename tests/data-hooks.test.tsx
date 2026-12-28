@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { startTransition } from 'react';
+import type { ReactNode } from 'react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useTeam } from '@/hooks/use-team';
 import { useUser } from '@/hooks/use-user';
+import type { ActionState } from '@/lib/auth/middleware';
 
 const mocks = vi.hoisted(() => ({ apiFetcher: vi.fn() }));
 vi.mock('@/lib/api/fetcher', () => ({ apiFetcher: mocks.apiFetcher }));
@@ -15,7 +17,9 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-const wrapper = ({ children }) => (
+type WrapperProps = { children: ReactNode };
+
+const wrapper = ({ children }: WrapperProps) => (
   <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>{children}</SWRConfig>
 );
 
@@ -27,12 +31,12 @@ describe.each([
     mocks.apiFetcher.mockResolvedValue(data);
     const { result } = renderHook(() => useData(), { wrapper });
     await waitFor(() => expect(result.current.data).toEqual(data));
-    expect(mocks.apiFetcher.mock.lastCall[0]).toBe(key);
+    expect(mocks.apiFetcher.mock.lastCall?.[0]).toBe(key);
   });
 });
 
 describe('useRevalidatingAction', () => {
-  async function submit(outcome) {
+  async function submit(outcome: ActionState) {
     mocks.apiFetcher.mockResolvedValue({ id: 1 });
     const action = vi.fn().mockResolvedValue(outcome);
     const { result } = renderHook(

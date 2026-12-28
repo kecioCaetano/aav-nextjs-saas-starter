@@ -1,4 +1,4 @@
-import { DashboardWelcomeCarousel } from "@/components/welcome/dashboard-welcome-carousel";
+import { DashboardWelcomeCarousel } from "@/components/welcome/DashboardWelcomeCarousel";
 
 export default function DashboardHomePage() {
   return <DashboardWelcomeCarousel />;

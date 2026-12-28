@@ -1,6 +1,6 @@
 # Apply React coding-style rules across the codebase
 
-**Status:** Planned, not started. Branch `ref/react-coding-style`, from the same commit as `ref/reac-coding-style` (`0509d63`).
+**Status:** Done (2026-12-28). Branch `ref/react-coding-style`.
 
 ## Context
 
@@ -68,7 +68,7 @@ An audit covered 43 `.tsx` files, 5 hooks and 7 component tests. Violation count
    6.4. Some renames change only letter case, so a macOS or Windows checkout may need a fresh switch of branch.
 7. Rename booleans
    7.1. `pending` → `isPending` in `Login.tsx`, `CompleteSignupForm.tsx` and `SubmitButton.tsx`.
-   7.2. `dashboard` → `isDashboard` in `WelcomeContent.tsx`.
+   7.2. Delete the `dashboard` prop of `WelcomeContent.tsx`, which nothing passed, instead of renaming it.
    7.3. Carousel: `isPaused`, `isHovered`, `isFocused`, `isSuspended`, `isPageVisible`, `hasReducedMotion`, and `showPause` → `canPause`.
    7.4. `visible` → `isVisible` in `PasswordInput.tsx`; `isLengthValid` and `hasMatch` in `PasswordGuidance.tsx`.
 8. Complete the two contexts
@@ -105,6 +105,12 @@ An audit covered 43 `.tsx` files, 5 hooks and 7 component tests. Violation count
 ## Not included
 
 17. Found during the audit, left alone unless you ask:
-    17.1. Nothing passes `WelcomeContent`'s `dashboard` prop. Deleting it would be simpler than renaming it in 7.2.
-    17.2. Nothing imports `components/ui/dropdown-menu.tsx` or `radio-group.tsx`.
-    17.3. `security/page.tsx` resets password state in an effect, which is a `hooks.md` matter and already a lint warning.
+    17.1. Nothing imports `components/ui/dropdown-menu.tsx` or `radio-group.tsx`.
+    17.2. `security/page.tsx` resets password state in an effect, which is a `hooks.md` matter and already a lint warning.
+
+## Results
+
+18. As measured on 2026-12-28:
+    18.1. `pnpm lint` (0 errors, 3 earlier warnings), `pnpm test` (440 passed, with the local database), `pnpm build`, and `pnpm test:e2e` (24 passed).
+    18.2. The DOM and element boxes of 14 page states, in light and dark, were compared before and after. The differences were the removed wrapper elements, the `display` value of one hidden label, and the width of random test emails.
+    18.3. The pricing page was not compared (needs Stripe).

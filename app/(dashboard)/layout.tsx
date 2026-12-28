@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/use-user";
-import { ModeToggle } from "@/components/preferences/modeToggle";
-import Image from "next/image";
-import LanguageSwitcher from "@/components/preferences/languageSwitcher";
-import FontScaleSwitcher from "@/components/preferences/fontScaleSwitcher";
-import { useTranslations } from "next-intl";
+import { ModeToggle } from "@/components/preferences/ModeToggle";
+import { LanguageSwitcher } from "@/components/preferences/LanguageSwitcher";
+import { FontScaleSwitcher } from "@/components/preferences/FontScaleSwitcher";
 
 function UserLink() {
   const t = useTranslations("Header");

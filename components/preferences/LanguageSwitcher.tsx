@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePreferenceSave } from "@/hooks/use-preference-save";
 import { setLocale } from "@/src/i18n/actions";
 
-export default function LanguageSwitcher() {
+export function LanguageSwitcher() {
   const locale = useLocale();
   const t = useTranslations("LanguageSwitcher");
   const { isPending, hasError, save } = usePreferenceSave();
@@ -22,7 +22,7 @@ export default function LanguageSwitcher() {
         <option value="en">🇺🇸 English</option>
         <option value="es">🇪🇸 Spanish</option>
       </select>
-      {hasError && (
+      {!!hasError && (
         <p role="alert" className="text-sm text-danger">
           {t("error")}
         </p>

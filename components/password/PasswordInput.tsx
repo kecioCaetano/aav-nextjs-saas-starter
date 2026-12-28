@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,12 +18,12 @@ export function PasswordInput({
   ...props
 }: PasswordInputProps) {
   const t = useTranslations('PasswordVisibility');
-  const [visible, setVisible] = useState(false);
-  const actionLabel = t(visible ? 'hideField' : 'showField', { field: fieldLabel });
+  const [isVisible, setIsVisible] = useState(false);
+  const actionLabel = t(isVisible ? 'hideField' : 'showField', { field: fieldLabel });
 
   return (
     <div className="flex items-center gap-2">
-      <Input {...props} id={id} type={visible ? 'text' : 'password'} />
+      <Input {...props} id={id} type={isVisible ? 'text' : 'password'} />
       <Button
         type="button"
         variant="outline"
@@ -30,9 +31,9 @@ export function PasswordInput({
         aria-controls={id}
         aria-label={actionLabel}
         title={actionLabel}
-        onClick={() => setVisible((previous) => !previous)}
+        onClick={() => setIsVisible((previous) => !previous)}
       >
-        {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        {isVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
       </Button>
     </div>
   );
