@@ -6,7 +6,7 @@ import { SWRConfig } from "swr";
 import { ThemeProvider } from "@/components/preferences/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { DEFAULT_FONT_SCALE, isFontScale } from "@/src/font-scale/config";
 import { FontScaleProvider } from "@/src/font-scale/provider";
 
@@ -33,6 +33,7 @@ export default async function RootLayout({
   const locale = await getLocale();
   const savedScale = (await cookies()).get("font-scale")?.value;
   const fontScale = savedScale && isFontScale(savedScale) ? savedScale : DEFAULT_FONT_SCALE;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang={locale} data-font-scale={fontScale} suppressHydrationWarning className={manrope.className}>
       <body className="min-h-[100dvh] bg-gray-50 text-gray-950 dark:bg-background dark:text-foreground">
@@ -41,6 +42,7 @@ export default async function RootLayout({
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
           <SWRConfig
             value={{

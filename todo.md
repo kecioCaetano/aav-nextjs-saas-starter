@@ -66,6 +66,10 @@ check Effect TypeScript library, for future
 
 Refactor the app along new features creation.
 
+Set the free trial to 7 days in checkout (`lib/payments/stripe.ts` gives 14), to match the pricing page.
+
+Build password reset: a user who forgets the password is locked out today.
+
 Create a MCP SERVER.
 
 Add System entity into the schema.

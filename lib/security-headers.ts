@@ -1,14 +1,19 @@
 type Header = { key: string; value: string };
 
 /**
- * Scripts allow 'unsafe-inline' because `proxy.ts` does not issue nonces yet;
- * the policy still blocks scripts, connections and forms that point at other sites.
+ * Only scripts from this site run. Inline ones also need `nonce`, which `proxy.ts` makes for
+ * each page view, so injected markup cannot run code.
  */
-function contentSecurityPolicy(isDevelopment: boolean): string {
+export function contentSecurityPolicy(environment: string | undefined, nonce?: string): string {
+  const scripts = [
+    "'self'",
+    ...(nonce ? [`'nonce-${nonce}'`] : []),
+    // React's development build uses eval.
+    ...(environment === 'development' ? ["'unsafe-eval'"] : [])
+  ];
   return [
     "default-src 'self'",
-    // React's development build uses eval.
-    `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
+    `script-src ${scripts.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "object-src 'none'",
@@ -20,10 +25,10 @@ function contentSecurityPolicy(isDevelopment: boolean): string {
   ].join('; ');
 }
 
-/** Headers for every response. */
+/** Headers for every response; `proxy.ts` replaces the policy on pages with one that has a nonce. */
 export function securityHeaders(environment: string | undefined): Header[] {
   const headers = [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy(environment === 'development') },
+    { key: 'Content-Security-Policy', value: contentSecurityPolicy(environment) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
