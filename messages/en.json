@@ -230,6 +230,8 @@
     "signupEmailFailed": "Could not send the verification email. Please try again.",
     "signupEmailSubject": "Complete your sign up",
     "signupEmailBody": "To confirm your email and choose your password, open this link: {url}\n\nThe link expires in one hour. If you did not request this, ignore this email.",
+    "accountExistsEmailSubject": "You already have an account",
+    "accountExistsEmailBody": "Someone, probably you, tried to sign up with this email, but it already has an account. Sign in here: {url}\n\nIf this was not you, ignore this email.",
     "invalidSignupToken": "This verification link is invalid or expired. Please start sign up again.",
     "invalidCredentials": "Invalid email or password. Please try again.",
     "createUserFailed": "Failed to create user. Please try again.",

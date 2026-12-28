@@ -232,6 +232,8 @@
     "signupEmailFailed": "Não foi possível enviar o e-mail de verificação. Tente novamente.",
     "signupEmailSubject": "Conclua seu cadastro",
     "signupEmailBody": "Para confirmar seu e-mail e escolher sua senha, acesse este link: {url}\n\nO link expira em uma hora. Se você não fez esta solicitação, ignore este e-mail.",
+    "accountExistsEmailSubject": "Você já tem uma conta",
+    "accountExistsEmailBody": "Alguém, provavelmente você, tentou se cadastrar com este e-mail, mas ele já tem uma conta. Entre aqui: {url}\n\nSe não foi você, ignore este e-mail.",
     "invalidSignupToken": "Este link de verificação é inválido ou expirou. Inicie o cadastro novamente.",
     "invalidCredentials": "E-mail ou senha inválidos. Tente novamente.",
     "createUserFailed": "Não foi possível criar o usuário. Tente novamente.",

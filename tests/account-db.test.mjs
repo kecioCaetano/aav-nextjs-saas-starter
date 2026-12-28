@@ -334,10 +334,25 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
       .rejects.toThrow('redirect:/dashboard');
   });
 
-  it('does not send a signup link for an existing account', async () => {
-    expect(await actions.signUp({}, form({ email: owner.email })))
-      .toMatchObject({ success: 'signupEmailSent' });
-    expect(mocks.sendEmail).not.toHaveBeenCalled();
+  it('answers an existing account like a new one, and emails it a sign-in link instead', async () => {
+    const existing = await createAccount('existing@example.test');
+    const newResult = await actions.signUp({}, form({ email: 'not-registered@example.test' }));
+    expect(await actions.signUp({}, form({ email: existing.email })))
+      .toEqual({ ...newResult, email: existing.email });
+    expect(mocks.sendEmail).toHaveBeenCalledTimes(2);
+    expect(mocks.sendEmail).toHaveBeenLastCalledWith({
+      to: existing.email, subject: 'accountExistsEmailSubject', text: 'accountExistsEmailBody'
+    });
+  });
+
+  it('limits and reports emails to an existing account like those to a new one', async () => {
+    const existing = await createAccount('existing-limits@example.test');
+    mocks.sendEmail.mockRejectedValueOnce(new Error('delivery failure'));
+    expect(await actions.signUp({}, form({ email: existing.email }))).toMatchObject({ error: 'signupEmailFailed' });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(await actions.signUp({}, form({ email: existing.email }))).toMatchObject({ success: 'signupEmailSent' });
+    }
+    expect(mocks.sendEmail).toHaveBeenCalledTimes(2);
   });
 
   it('rejects invalid passwords without consuming the signup link or creating a session', async () => {
@@ -464,7 +479,7 @@ describe.skipIf(!databaseUrl)('account and team actions with PostgreSQL', () => 
     await expect(actions.signIn({}, form({ email: 'mixed.case@EXAMPLE.test', password: 'old-password' })))
       .rejects.toThrow('redirect:/dashboard');
     await actions.signUp({}, form({ email: 'mixed.case@example.test' }));
-    expect(mocks.sendEmail).not.toHaveBeenCalled();
+    expect(mocks.sendEmail.mock.lastCall[0].subject).toBe('accountExistsEmailSubject');
     await expect(createAccount('mixed.case@example.test')).rejects.toThrow();
   });
 
