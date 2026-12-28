@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test } from 'vitest';
-import { PasswordInput } from '@/components/password/password-input';
+import { PasswordInput } from '@/components/password/PasswordInput';
 import messages from '@/messages/en.json';
 
 afterEach(cleanup);

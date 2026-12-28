@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
+import type { ComponentType } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import FontScaleSwitcher from '@/components/preferences/fontScaleSwitcher';
-import LanguageSwitcher from '@/components/preferences/languageSwitcher';
+import { FontScaleSwitcher } from '@/components/preferences/FontScaleSwitcher';
+import { LanguageSwitcher } from '@/components/preferences/LanguageSwitcher';
 import messages from '@/messages/en.json';
-import { FontScaleProvider } from '@/src/font-scale/provider';
+import { FontScaleProvider } from '@/src/font-scale/FontScaleProvider';
 
 const mocks = vi.hoisted(() => ({ refresh: vi.fn(), setFontScale: vi.fn(), setLocale: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: mocks.refresh }) }));
@@ -19,7 +20,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function renderSwitcher(Switcher) {
+function renderSwitcher(Switcher: ComponentType) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <FontScaleProvider scale="normal">
@@ -35,8 +36,8 @@ describe.each([
   ['language', LanguageSwitcher, mocks.setLocale, 'es']
 ])('%s switcher', (_, Switcher, action, value) => {
   it('is disabled while saving, then refreshes the page', async () => {
-    let finish;
-    action.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    let finish = () => {};
+    action.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
     const select = renderSwitcher(Switcher);
 
     await userEvent.selectOptions(select, value);

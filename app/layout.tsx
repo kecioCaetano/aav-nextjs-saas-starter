@@ -1,14 +1,14 @@
 import "@/styles/global.css";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
-import { getPublicUser, getTeamForUser } from "@/lib/db/queries";
 import { SWRConfig } from "swr";
-import { ThemeProvider } from "@/components/preferences/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
+import { ThemeProvider } from "@/components/preferences/ThemeProvider";
+import { getPublicUser, getTeamForUser } from "@/lib/db/queries";
 import { DEFAULT_FONT_SCALE, isFontScale } from "@/src/font-scale/config";
-import { FontScaleProvider } from "@/src/font-scale/provider";
+import { FontScaleProvider } from "@/src/font-scale/FontScaleProvider";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");

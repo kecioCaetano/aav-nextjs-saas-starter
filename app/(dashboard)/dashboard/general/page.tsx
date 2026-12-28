@@ -1,16 +1,16 @@
 'use client';
 
+import { Suspense } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Loader2 } from 'lucide-react';
 import { updateAccount } from '@/app/(login)/actions';
 import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useUser } from '@/hooks/use-user';
-import { Suspense } from 'react';
-import { useTranslations } from 'next-intl';
-import { PasswordInput } from '@/components/password/password-input';
+import { PasswordInput } from '@/components/password/PasswordInput';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 
 type AccountFormProps = {
@@ -106,10 +106,10 @@ export default function GeneralPage() {
             <Suspense fallback={<AccountForm />}>
               <AccountFormWithData />
             </Suspense>
-            {state.error && (
+            {!!state.error && (
               <p className="text-danger text-sm">{state.error}</p>
             )}
-            {state.success && (
+            {!!state.success && (
               <p className="text-success text-sm">{state.success}</p>
             )}
             <Button

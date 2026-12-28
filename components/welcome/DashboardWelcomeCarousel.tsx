@@ -1,9 +1,11 @@
 "use client";
 
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type { FocusEvent, ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, Pause, Play, type LucideIcon } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 
 import { Button } from "@/components/ui/button";
@@ -36,15 +38,15 @@ function useCarouselSelection(emblaApi: EmblaApi) {
   return { selectedIndex, snapCount };
 }
 
-/** Advances the carousel on a timer unless `suspended`, motion is reduced, or the page is hidden. */
-function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, suspended: boolean) {
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [pageVisible, setPageVisible] = useState(false);
+/** Advances the carousel on a timer unless `isSuspended`, motion is reduced, or the page is hidden. */
+function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, isSuspended: boolean) {
+  const [hasReducedMotion, setHasReducedMotion] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(false);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReducedMotion(motionPreference.matches);
-    const updateVisibility = () => setPageVisible(!document.hidden);
+    const updateMotion = () => setHasReducedMotion(motionPreference.matches);
+    const updateVisibility = () => setIsPageVisible(!document.hidden);
     updateMotion();
     updateVisibility();
     motionPreference.addEventListener("change", updateMotion);
@@ -56,7 +58,7 @@ function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, suspended: b
   }, []);
 
   useEffect(() => {
-    if (!emblaApi || suspended || reducedMotion || !pageVisible) {
+    if (!emblaApi || isSuspended || hasReducedMotion || !isPageVisible) {
       return;
     }
 
@@ -68,25 +70,26 @@ function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, suspended: b
       }
     }, ROTATION_INTERVAL);
     return () => window.clearTimeout(timer);
-  }, [emblaApi, selectedIndex, suspended, reducedMotion, pageVisible]);
+  }, [emblaApi, selectedIndex, isSuspended, hasReducedMotion, isPageVisible]);
 
-  return reducedMotion;
+  return hasReducedMotion;
 }
 
 type CarouselState = {
   emblaApi: EmblaApi;
   selectedIndex: number;
   snapCount: number;
-  paused: boolean;
-  showPause: boolean;
+  isPaused: boolean;
+  canPause: boolean;
   togglePause: () => void;
 };
 
 const CarouselContext = createContext<CarouselState | null>(null);
+const CarouselProvider = CarouselContext.Provider;
 
 function useCarousel() {
   const state = useContext(CarouselContext);
-  if (!state) throw new Error("useCarousel must be used within the carousel");
+  if (!state) throw new Error("useCarousel must be used within CarouselProvider");
   return state;
 }
 
@@ -211,23 +214,50 @@ function CtaSlide() {
   );
 }
 
-function SlideDots() {
+function Slides() {
+  return (
+    <>
+      <Slide position={1}>
+        <IntroSlide />
+      </Slide>
+      <Slide position={2}>
+        <StorySlide />
+      </Slide>
+      <Slide position={3}>
+        <CtaSlide />
+      </Slide>
+    </>
+  );
+}
+
+type SlideDotProps = { position: number; isSelected: boolean; onClick: () => void };
+
+function SlideDot({ position, isSelected, onClick }: SlideDotProps) {
   const t = useTranslations("Introduction");
+  const stateClassName = isSelected
+    ? "w-6 bg-brand-600 dark:bg-brand-400"
+    : "w-2.5 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${t("slideLabel")} ${position}`}
+      aria-current={isSelected ? "true" : undefined}
+      className={`h-2.5 rounded-full transition-colors ${stateClassName}`}
+    />
+  );
+}
+
+function SlideDots() {
   const { emblaApi, selectedIndex, snapCount } = useCarousel();
   return (
     <div className="flex items-center gap-2">
       {Array.from({ length: snapCount }, (_, index) => (
-        <button
+        <SlideDot
           key={index}
-          type="button"
+          position={index + 1}
+          isSelected={selectedIndex === index}
           onClick={() => emblaApi?.scrollTo(index)}
-          aria-label={`${t("slideLabel")} ${index + 1}`}
-          aria-current={selectedIndex === index ? "true" : undefined}
-          className={`h-2.5 rounded-full transition-colors ${
-            selectedIndex === index
-              ? "w-6 bg-brand-600 dark:bg-brand-400"
-              : "w-2.5 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500"
-          }`}
         />
       ))}
     </div>
@@ -263,18 +293,18 @@ function StepButton({
 
 function CarouselControls() {
   const t = useTranslations("Introduction");
-  const { emblaApi, selectedIndex, snapCount, paused, showPause, togglePause } = useCarousel();
+  const { emblaApi, selectedIndex, snapCount, isPaused, canPause, togglePause } = useCarousel();
   return (
     <div className="mt-6 flex items-center justify-between gap-4">
-      {showPause && (
+      {!!canPause && (
         <Button
           type="button"
           variant="outline"
           size="icon"
           onClick={togglePause}
-          aria-label={paused ? t("carouselResume") : t("carouselPause")}
+          aria-label={isPaused ? t("carouselResume") : t("carouselPause")}
         >
-          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
         </Button>
       )}
       <StepButton
@@ -300,49 +330,43 @@ export function DashboardWelcomeCarousel() {
     loop: false,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const { selectedIndex, snapCount } = useCarouselSelection(emblaApi);
-  const reducedMotion = useAutoRotation(emblaApi, selectedIndex, paused || hovered || focused);
+  const hasReducedMotion = useAutoRotation(emblaApi, selectedIndex, isPaused || isHovered || isFocused);
   const carousel: CarouselState = {
     emblaApi,
     selectedIndex,
     snapCount,
-    paused,
-    showPause: !reducedMotion,
-    togglePause: () => setPaused((value) => !value),
+    isPaused,
+    canPause: !hasReducedMotion,
+    togglePause: () => setIsPaused((value) => !value),
   };
 
+  function handleBlur(event: FocusEvent<HTMLElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+  }
+
   return (
-    <CarouselContext.Provider value={carousel}>
+    <CarouselProvider value={carousel}>
       <section
         aria-label={t("eyebrow")}
         aria-roledescription={t("carouselDescription")}
         className="mx-auto w-4/5 max-w-[44.8rem] px-4 py-6 sm:px-6 sm:py-8"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={handleBlur}
       >
-        <div className="overflow-hidden" ref={emblaRef} onTouchStart={() => setPaused(true)}>
+        <div className="overflow-hidden" ref={emblaRef} onTouchStart={() => setIsPaused(true)}>
           <div className="flex touch-pan-y">
-            <Slide position={1}>
-              <IntroSlide />
-            </Slide>
-            <Slide position={2}>
-              <StorySlide />
-            </Slide>
-            <Slide position={3}>
-              <CtaSlide />
-            </Slide>
+            <Slides />
           </div>
         </div>
 
         <CarouselControls />
       </section>
-    </CarouselContext.Provider>
+    </CarouselProvider>
   );
 }

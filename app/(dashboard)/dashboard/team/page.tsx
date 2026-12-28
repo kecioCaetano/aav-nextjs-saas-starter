@@ -1,5 +1,8 @@
 'use client';
 
+import { Suspense, useActionState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -8,16 +11,13 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card';
-import { useActionState, type ReactNode } from 'react';
 import type { TeamDataWithMembers, PublicUser } from '@/lib/db/schema';
 import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useTeam } from '@/hooks/use-team';
 import { useUser } from '@/hooks/use-user';
-import { Suspense } from 'react';
-import { InviteForm } from '@/components/team/invite-form';
-import { SubscriptionCard } from '@/components/team/subscription-card';
-import { useTranslations } from 'next-intl';
+import { InviteForm } from '@/components/team/InviteForm';
+import { SubscriptionCard } from '@/components/team/SubscriptionCard';
 import type { ActionState } from '@/lib/auth/middleware';
 
 function SubscriptionSkeleton() {
@@ -44,13 +44,11 @@ function TeamMembersSkeleton() {
         <CardTitle>{t('members')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="animate-pulse space-y-4 mt-1">
-          <div className="flex items-center space-x-4">
-            <div className="size-8 rounded-full bg-gray-200 dark:bg-muted"></div>
-            <div className="space-y-2">
-              <div className="h-4 w-32 bg-gray-200 dark:bg-muted rounded"></div>
-              <div className="h-3 w-14 bg-gray-200 dark:bg-muted rounded"></div>
-            </div>
+        <div className="flex animate-pulse items-center space-x-4 mt-1">
+          <div className="size-8 rounded-full bg-gray-200 dark:bg-muted" />
+          <div className="space-y-2">
+            <div className="h-4 w-32 bg-gray-200 dark:bg-muted rounded" />
+            <div className="h-3 w-14 bg-gray-200 dark:bg-muted rounded" />
           </div>
         </div>
       </CardContent>
@@ -93,6 +91,7 @@ function MemberRow({
 }: MemberRowProps) {
   const t = useTranslations('Team');
   const displayName = getUserDisplayName(member.user, t('unknownUser'));
+  const initials = displayName.split(' ').map((word) => word[0]).join('');
 
   return (
     <li className="flex items-center justify-between">
@@ -107,16 +106,9 @@ function MemberRow({
               alt={displayName}
             />
           */}
-          <AvatarFallback>
-            {displayName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
-          </AvatarFallback>
+          <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
-        <div>
-          <p className="font-medium">{displayName}</p>
-        </div>
+        <p className="font-medium">{displayName}</p>
       </div>
       {canRemove ? (
         <form action={removeAction}>
@@ -166,10 +158,10 @@ function TeamMembers() {
           />
         ))}
       </ul>
-      {removeState?.error && (
+      {!!removeState?.error && (
         <p className="text-danger mt-4">{removeState.error}</p>
       )}
-      {removeState?.success && (
+      {!!removeState?.success && (
         <p className="text-success mt-4">{removeState.success}</p>
       )}
     </MembersCard>

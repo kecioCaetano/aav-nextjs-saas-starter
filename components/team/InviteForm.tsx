@@ -1,5 +1,3 @@
-'use client';
-
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ActionState } from '@/lib/auth/middleware';
@@ -77,10 +75,10 @@ export function InviteForm({
       <CardContent>
         <form action={action} className="space-y-4">
           <InviteEmailField disabled={!isLeader} />
-          {state?.error && (
+          {!!state?.error && (
             <p className="text-danger">{state.error}</p>
           )}
-          {state?.success && (
+          {!!state?.success && (
             <p className="text-success">{state.success}</p>
           )}
           <InviteSubmitButton isPending={isPending} disabled={!isLeader} />

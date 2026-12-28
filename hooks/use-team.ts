@@ -1,4 +1,5 @@
-import useSWR, { type SWRResponse } from 'swr';
+import useSWR from 'swr';
+import type { SWRResponse } from 'swr';
 import { apiFetcher } from '@/lib/api/fetcher';
 import type { TeamDataWithMembers } from '@/lib/db/schema';
 

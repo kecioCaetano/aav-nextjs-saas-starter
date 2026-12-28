@@ -8,8 +8,8 @@ import {
   UserMinus,
   Mail,
   CheckCircle,
-  type LucideIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { ActivityType } from '@/lib/db/schema';
 import type { getActivityLogs } from '@/lib/db/queries';
 
@@ -57,10 +57,37 @@ function EmptyActivity({ title, description }: EmptyActivityProps) {
   );
 }
 
+type Translate = (key: string, values?: Record<string, string>) => string;
+type ActivityLog = Awaited<ReturnType<typeof getActivityLogs>>[number];
+type ActivityItemProps = { log: ActivityLog; locale: string; t: Translate };
+
+function ActivityItem({ log, locale, t }: ActivityItemProps) {
+  const Icon = iconMap[log.action as ActivityType] || Settings;
+  const action = Object.values(ActivityType).find(value => value === log.action);
+  const formattedAction = action ? t(`actions.${action}`) : t('unknownAction');
+
+  return (
+    <li className="flex items-center space-x-4">
+      <div className="bg-brand-100 rounded-full p-2">
+        <Icon className="w-5 h-5 text-brand-600" />
+      </div>
+      <div className="flex-1">
+        <p className="text-sm font-medium text-heading">
+          {formattedAction}
+          {!!log.ipAddress && t('fromIp', { ip: log.ipAddress })}
+        </p>
+        <p className="text-xs text-hint">
+          {getRelativeTime(new Date(log.timestamp), locale)}
+        </p>
+      </div>
+    </li>
+  );
+}
+
 type ActivityListProps = {
-  logs: Awaited<ReturnType<typeof getActivityLogs>>;
+  logs: ActivityLog[];
   locale: string;
-  t: (key: string, values?: Record<string, string>) => string;
+  t: Translate;
 };
 
 export function ActivityList({
@@ -70,28 +97,9 @@ export function ActivityList({
 }: ActivityListProps) {
   return logs.length > 0 ? (
     <ul className="space-y-4">
-      {logs.map((log) => {
-        const Icon = iconMap[log.action as ActivityType] || Settings;
-        const action = Object.values(ActivityType).find(value => value === log.action);
-        const formattedAction = action ? t(`actions.${action}`) : t('unknownAction');
-
-        return (
-          <li key={log.id} className="flex items-center space-x-4">
-            <div className="bg-brand-100 rounded-full p-2">
-              <Icon className="w-5 h-5 text-brand-600" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-medium text-heading">
-                {formattedAction}
-                {log.ipAddress && t('fromIp', { ip: log.ipAddress })}
-              </p>
-              <p className="text-xs text-hint">
-                {getRelativeTime(new Date(log.timestamp), locale)}
-              </p>
-            </div>
-          </li>
-        );
-      })}
+      {logs.map((log) => (
+        <ActivityItem key={log.id} log={log} locale={locale} t={t} />
+      ))}
     </ul>
   ) : (
     <EmptyActivity title={t('empty')} description={t('emptyDescription')} />

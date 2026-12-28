@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { DashboardWelcomeCarousel } from '@/components/welcome/dashboard-welcome-carousel';
+import { DashboardWelcomeCarousel } from '@/components/welcome/DashboardWelcomeCarousel';
 import messages from '@/messages/en.json';
 
 const api = vi.hoisted(() => ({
@@ -22,9 +22,12 @@ vi.mock('embla-carousel-react', () => ({ default: () => [() => {}, api] }));
 const copy = messages.Introduction;
 
 beforeEach(() => {
-  window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 test('offers one dot per slide and toggles rotation', async () => {
   render(
@@ -32,7 +35,7 @@ test('offers one dot per slide and toggles rotation', async () => {
       <DashboardWelcomeCarousel />
     </NextIntlClientProvider>
   );
-  const dot = (position) => screen.getByRole('button', { name: `${copy.slideLabel} ${position}` });
+  const dot = (position: number) => screen.getByRole('button', { name: `${copy.slideLabel} ${position}` });
   expect(dot(1)).toHaveAttribute('aria-current', 'true');
   expect(screen.getByRole('button', { name: copy.carouselPrevious })).toBeDisabled();
 

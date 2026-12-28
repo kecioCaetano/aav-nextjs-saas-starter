@@ -5,8 +5,6 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-type SectionProps = { dashboard: boolean };
-
 type GetStartedButtonProps = { className: string };
 
 function GetStartedButton({ className }: GetStartedButtonProps) {
@@ -21,7 +19,7 @@ function GetStartedButton({ className }: GetStartedButtonProps) {
   );
 }
 
-function HeroCopy({ dashboard }: SectionProps) {
+function HeroCopy() {
   const intro = useTranslations("Introduction");
   return (
     <div>
@@ -30,9 +28,7 @@ function HeroCopy({ dashboard }: SectionProps) {
       </p>
       <h1
         id="hero-heading"
-        className={`mt-5 text-4xl font-bold tracking-tight text-heading sm:text-5xl ${
-          dashboard ? "" : "lg:text-6xl"
-        }`}
+        className="mt-5 text-4xl font-bold tracking-tight text-heading sm:text-5xl lg:text-6xl"
       >
         {intro("headline")}
         <span className="block text-brand-500">
@@ -57,7 +53,7 @@ function HeroCopy({ dashboard }: SectionProps) {
   );
 }
 
-function HeroImage({ dashboard }: SectionProps) {
+function HeroImage() {
   const intro = useTranslations("Introduction");
   return (
     <div className="relative">
@@ -72,11 +68,7 @@ function HeroImage({ dashboard }: SectionProps) {
           width={563}
           height={452}
           priority
-          sizes={
-            dashboard
-              ? "(min-width: 1024px) 60vw, 100vw"
-              : "(min-width: 1024px) 50vw, 100vw"
-          }
+          sizes="(min-width: 1024px) 50vw, 100vw"
           className="aspect-[5/4] w-full object-cover"
         />
         <div className="flex items-center gap-3 p-5">
@@ -93,22 +85,16 @@ function HeroImage({ dashboard }: SectionProps) {
   );
 }
 
-function HeroSection({ dashboard }: SectionProps) {
+function HeroSection() {
   return (
     <section aria-labelledby="hero-heading"
-      className={
-        dashboard
-          ? "overflow-hidden py-8 sm:py-10"
-          : "overflow-hidden py-16 sm:py-24 lg:py-28"
-      }
+      className="overflow-hidden py-16 sm:py-24 lg:py-28"
     >
       <div
-        className={`mx-auto grid max-w-7xl items-center px-4 sm:px-6 ${
-          dashboard ? "gap-8 lg:px-6" : "gap-12 lg:grid-cols-2 lg:gap-16 lg:px-8"
-        }`}
+        className="mx-auto grid max-w-7xl items-center px-4 sm:px-6 gap-12 lg:grid-cols-2 lg:gap-16 lg:px-8"
       >
-        <HeroCopy dashboard={dashboard} />
-        <HeroImage dashboard={dashboard} />
+        <HeroCopy />
+        <HeroImage />
       </div>
     </section>
   );
@@ -142,21 +128,15 @@ function StoryPhotos() {
   );
 }
 
-function StorySection({ dashboard }: SectionProps) {
+function StorySection() {
   const intro = useTranslations("Introduction");
   return (
     <section aria-labelledby="story-heading"
       id="story"
-      className={`bg-white dark:bg-card ${
-        dashboard ? "py-8 sm:py-10" : "py-16 sm:py-24"
-      }`}
+      className="bg-white dark:bg-card py-16 sm:py-24"
     >
       <div
-        className={`mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 ${
-          dashboard
-            ? "lg:px-6"
-            : "lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-8"
-        }`}
+        className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-8"
       >
         <StoryPhotos />
         <div>
@@ -178,10 +158,10 @@ function StorySection({ dashboard }: SectionProps) {
   );
 }
 
-function CtaSection({ dashboard }: SectionProps) {
+function CtaSection() {
   const intro = useTranslations("Introduction");
   return (
-    <section aria-labelledby="cta-heading" className={dashboard ? "py-8 sm:py-10" : "py-16 sm:py-24"}>
+    <section aria-labelledby="cta-heading" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-brand-200 bg-brand-50 p-8 dark:border-brand-900 dark:bg-brand-950/30 sm:p-12 lg:flex lg:items-center lg:justify-between lg:gap-12">
           <div className="max-w-2xl">
@@ -202,14 +182,12 @@ function CtaSection({ dashboard }: SectionProps) {
   );
 }
 
-type WelcomeContentProps = { dashboard?: boolean };
-
-export function WelcomeContent({ dashboard = false }: WelcomeContentProps) {
+export function WelcomeContent() {
   return (
-    <div className={dashboard ? "mx-auto w-full max-w-4xl" : undefined}>
-      <HeroSection dashboard={dashboard} />
-      <StorySection dashboard={dashboard} />
-      <CtaSection dashboard={dashboard} />
-    </div>
+    <>
+      <HeroSection />
+      <StorySection />
+      <CtaSection />
+    </>
   );
 }

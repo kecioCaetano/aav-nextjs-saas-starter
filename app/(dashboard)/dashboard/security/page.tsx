@@ -1,18 +1,20 @@
 'use client';
 
+import { useActionState, useEffect } from 'react';
+import type { ComponentProps } from 'react';
+import { Lock, Trash2, Loader2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Lock, Trash2, Loader2, type LucideIcon } from 'lucide-react';
-import { useActionState, useEffect, type ComponentProps } from 'react';
 import { updatePassword, deleteAccount } from '@/app/(login)/actions';
-import { useTranslations } from 'next-intl';
 import type { ActionState } from '@/lib/auth/middleware';
 import { usePasswordConfirmation } from '@/hooks/use-password-confirmation';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
-import { PasswordGuidance } from '@/components/password/password-guidance';
-import { PasswordInput } from '@/components/password/password-input';
+import { PasswordGuidance } from '@/components/password/PasswordGuidance';
+import { PasswordInput } from '@/components/password/PasswordInput';
 
 type PasswordFieldProps = {
   id: string;
@@ -157,10 +159,10 @@ function ChangePasswordCard() {
             onNewPasswordChange={setPassword}
             onConfirmationChange={setConfirmation}
           />
-          {passwordState.error && (
+          {!!passwordState.error && (
             <p role="alert" className="text-danger text-sm">{passwordState.error}</p>
           )}
-          {passwordState.success && (
+          {!!passwordState.success && (
             <p className="text-success text-sm">{passwordState.success}</p>
           )}
           <PendingButton
@@ -207,7 +209,7 @@ function DeleteAccountCard() {
               maxLength={PASSWORD_MAX_INPUT_LENGTH}
             />
           </div>
-          {deleteState.error && (
+          {!!deleteState.error && (
             <p className="text-danger text-sm">{deleteState.error}</p>
           )}
           <PendingButton

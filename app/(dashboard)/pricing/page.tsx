@@ -1,8 +1,8 @@
-import { checkoutAction } from '@/lib/payments/actions';
 import { Check } from 'lucide-react';
-import { getOfferedPlans } from '@/lib/payments/stripe';
-import { SubmitButton } from './submit-button';
 import { getTranslations } from 'next-intl/server';
+import { checkoutAction } from '@/lib/payments/actions';
+import { getOfferedPlans } from '@/lib/payments/stripe';
+import { SubmitButton } from './SubmitButton';
 
 // Prices are fresh for one hour max
 export const revalidate = 3600;
@@ -44,6 +44,8 @@ export default async function PricingPage() {
   );
 }
 
+const BILLING_INTERVALS = ['day', 'week', 'month', 'year'] as const;
+
 type PricingCardProps = {
   name: string;
   price: number;
@@ -62,11 +64,8 @@ async function PricingCard({
   priceId,
 }: PricingCardProps) {
   const t = await getTranslations('Pricing');
-  const translatedInterval =
-    interval === 'day' ? t('day') :
-    interval === 'week' ? t('week') :
-    interval === 'month' ? t('month') :
-    interval === 'year' ? t('year') : interval;
+  const knownInterval = BILLING_INTERVALS.find((value) => value === interval);
+  const translatedInterval = knownInterval ? t(knownInterval) : interval;
   return (
     <div className="pt-6">
       <h2 className="text-2xl font-medium text-heading mb-2">{name}</h2>

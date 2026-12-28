@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import LanguageSwitcher from '@/components/preferences/languageSwitcher';
-import FontScaleSwitcher from '@/components/preferences/fontScaleSwitcher';
+import { LanguageSwitcher } from '@/components/preferences/LanguageSwitcher';
+import { FontScaleSwitcher } from '@/components/preferences/FontScaleSwitcher';
 
 export function AuthHeader() {
   return (

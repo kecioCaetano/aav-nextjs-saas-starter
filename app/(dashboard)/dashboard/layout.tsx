@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getUser } from '@/lib/db/queries';
-import { DashboardShell } from './dashboard-shell';
+import { DashboardShell } from './DashboardShell';
 
 type DashboardLayoutProps = { children: React.ReactNode };
 

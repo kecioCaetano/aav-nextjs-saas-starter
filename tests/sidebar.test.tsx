@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Sidebar } from '@/components/dashboard/sidebar';
+import { Sidebar } from '@/components/dashboard/Sidebar';
 import messages from '@/messages/en.json';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard/team' }));
