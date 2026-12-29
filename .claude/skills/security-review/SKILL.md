@@ -1,6 +1,7 @@
 ---
 name: security-review
 description: Security review checklist and patterns for adding authentication, handling user input, managing secrets, creating API endpoints, or implementing payment and sensitive features.
+disable-model-invocation: true
 ---
 
 # Security Review Skill
