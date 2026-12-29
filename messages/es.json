@@ -218,6 +218,11 @@
     "description": "La página que buscas puede haber sido eliminada, renombrada o estar temporalmente no disponible.",
     "back": "Volver al inicio"
   },
+  "ErrorPage": {
+    "title": "Algo salió mal",
+    "description": "No pudimos cargar este contenido. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo"
+  },
   "Validation": {
     "tooShort": "El valor debe contener al menos {count, plural, one {# carácter} other {# caracteres}}.",
     "tooLong": "El valor debe contener como máximo {count, plural, one {# carácter} other {# caracteres}}.",

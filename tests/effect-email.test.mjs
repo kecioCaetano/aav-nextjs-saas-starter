@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Effect, Exit, Layer } from 'effect';
 
-vi.mock('server-only', () => ({}));
-
 import { EmailDeliveryError } from '../lib/effect/errors';
 import { Email } from '../lib/effect/services';
 import { sendEmailEffect } from '../lib/email/send';

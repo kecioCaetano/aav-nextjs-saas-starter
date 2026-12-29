@@ -60,6 +60,7 @@ This document describes the current implementation in the repository, the produc
 | Roles | Role 1 account/member and system-wide role 4 Leader; new creators receive both, invitees receive role 1 | Available as fixed roles; no role-management UI |
 | Activity | Records key sign-in, sign-out, signup, account/password changes, team creation, invitations, invitation acceptance, member removal; activity screen shows the current user’s latest 10 entries | Available |
 | Billing | Stripe pricing, subscription checkout, customer portal, webhook processing, and team subscription state | Available when Stripe credentials/products/prices and webhook configuration are set |
+| Error screens | A failed page shows a translated message with a retry button; dashboard failures keep the sidebar, and team-page cards fail separately | Available |
 | Localization | English, Portuguese, Spanish; locale can be changed from the shared auth header and dashboard | Available |
 | Accessibility/preferences | Font-size selector and persisted light/dark/system theme | Available |
 | Vehicle/quote/order domain | PostgreSQL schema and views exist for people/addresses, makes/models/trims/conditions, vehicles, quotes/photos, orders, and order vehicles | Data-model foundation only; current app does not expose a complete CRUD workflow or corresponding dashboard pages/API |

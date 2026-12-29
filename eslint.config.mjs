@@ -72,6 +72,18 @@ const inlineJsxLogic = {
   selector: 'JSXExpressionContainer ArrowFunctionExpression > BlockStatement.body',
   message: 'Move multi-line logic out of the JSX into a function or component.'
 };
+// .claude/rules/react/patterns.md.
+const forwardedRef = {
+  selector: ':matches(ImportSpecifier[imported.name="forwardRef"], MemberExpression[property.name="forwardRef"])',
+  message: 'Accept ref as a regular prop.'
+};
+const propsMessage = 'Load data in a container and pass it as props.';
+const containerImports = [
+  ...restrictedImports,
+  { regex: '^swr(/.*)?$', message: propsMessage },
+  { regex: '(^|/)hooks/use-(user|team)' + extension + '$', message: propsMessage },
+  { regex: '(^|/)db/queries' + extension + '$', allowTypeImports: true, message: propsMessage }
+];
 // .claude/rules/react/hooks.md.
 const effectCall = ':matches(CallExpression[callee.name="useEffect"], CallExpression[callee.property.name="useEffect"])';
 const browserStoreMessage = 'Read browser state with useSyncExternalStore.';
@@ -87,6 +99,10 @@ const hookSyntax = [
   {
     selector: 'CallExpression[callee.name=/^set[A-Z]/] > UnaryExpression.arguments[operator="!"] > Identifier',
     message: 'Toggle with a functional updater: setX((x) => !x).'
+  },
+  {
+    selector: effectCall + ' CallExpression[callee.name="apiFetcher"]',
+    message: 'Load server state with SWR (hooks/).'
   }
 ];
 // .claude/rules/common/security.md.
@@ -186,7 +202,7 @@ const config = [
     files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['app/api/**', 'app/**/route.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic, ...hookSyntax]
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic, forwardedRef, ...hookSyntax]
     }
   },
   {
@@ -201,6 +217,8 @@ const config = [
     files: reactFiles,
     rules: {
       'react/self-closing-comp': 'error',
+      // .claude/rules/react/patterns.md.
+      'react/no-array-index-key': 'error',
       'react/jsx-no-leaked-render': ['error', { validStrategies: ['ternary', 'coerce'] }],
       // disabled, asChild and inset mirror HTML, Radix and shadcn.
       'react/boolean-prop-naming': ['error', {
@@ -236,19 +254,21 @@ const config = [
     }
   },
   {
-    // .claude/rules/web/patterns.md: shared components get data through props. A later block
-    // replaces a rule's options, so restrictedImports is repeated here.
+    // .claude/rules/web/patterns.md: shared components get data and actions through props.
     files: ['components/**'],
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', {
         patterns: [
-          ...restrictedImports,
-          { regex: '^swr(/.*)?$', message: 'Load data in a container and pass it as props.' },
-          { regex: '(^|/)hooks/use-(user|team)' + extension + '$', message: 'Load data in a container and pass it as props.' },
-          { regex: '(^|/)db/queries' + extension + '$', allowTypeImports: true, message: 'Load data in a container and pass it as props.' }
+          ...containerImports,
+          { regex: '(^|/)actions' + extension + '$', allowTypeImports: true, message: 'Take the Server Action as a prop.' }
         ]
       }]
     }
+  },
+  {
+    // Self-contained containers that save a preference themselves (.claude/rules/react/patterns.md).
+    files: ['components/preferences/{LanguageSwitcher,FontScaleSwitcher}.tsx'],
+    rules: { '@typescript-eslint/no-restricted-imports': ['error', { patterns: containerImports }] }
   },
   {
     // .claude/rules/typescript/patterns.md: lookups return T | null.

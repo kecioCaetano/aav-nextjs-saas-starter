@@ -16,9 +16,11 @@ import { removeTeamMember, inviteTeamMember } from '@/app/(login)/actions';
 import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useTeam } from '@/hooks/use-team';
 import { useUser } from '@/hooks/use-user';
+import { SectionErrorBoundary } from '@/components/errors/SectionErrorBoundary';
 import { InviteForm } from '@/components/team/InviteForm';
 import { SubscriptionCard } from '@/components/team/SubscriptionCard';
 import type { ActionState } from '@/lib/auth/middleware';
+import { customerPortalAction } from '@/lib/payments/actions';
 
 function SubscriptionSkeleton() {
   const t = useTranslations('Team');
@@ -33,7 +35,7 @@ function SubscriptionSkeleton() {
 
 function ManageSubscription() {
   const { data: teamData } = useTeam();
-  return <SubscriptionCard teamData={teamData} />;
+  return <SubscriptionCard teamData={teamData} portalAction={customerPortalAction} />;
 }
 
 function TeamMembersSkeleton() {
@@ -191,15 +193,21 @@ export default function TeamPage() {
   return (
     <section className="flex-1 p-4 lg:p-8">
       <h1 className="text-lg lg:text-2xl font-medium mb-6">{t('title')}</h1>
-      <Suspense fallback={<SubscriptionSkeleton />}>
-        <ManageSubscription />
-      </Suspense>
-      <Suspense fallback={<TeamMembersSkeleton />}>
-        <TeamMembers />
-      </Suspense>
-      <Suspense fallback={<InviteTeamMemberSkeleton />}>
-        <InviteTeamMember />
-      </Suspense>
+      <SectionErrorBoundary title={t('subscription')}>
+        <Suspense fallback={<SubscriptionSkeleton />}>
+          <ManageSubscription />
+        </Suspense>
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title={t('members')}>
+        <Suspense fallback={<TeamMembersSkeleton />}>
+          <TeamMembers />
+        </Suspense>
+      </SectionErrorBoundary>
+      <SectionErrorBoundary title={t('invite')}>
+        <Suspense fallback={<InviteTeamMemberSkeleton />}>
+          <InviteTeamMember />
+        </Suspense>
+      </SectionErrorBoundary>
     </section>
   );
 }

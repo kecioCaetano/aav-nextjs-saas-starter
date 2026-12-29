@@ -2,9 +2,11 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { TeamDataWithMembers } from '@/lib/db/schema';
-import { customerPortalAction } from '@/lib/payments/actions';
 
-type SubscriptionCardProps = { teamData?: TeamDataWithMembers | null };
+type SubscriptionCardProps = {
+  teamData?: TeamDataWithMembers | null;
+  portalAction: (formData: FormData) => Promise<void>;
+};
 
 function statusKey(status?: string | null) {
   if (status === 'active') return 'billedMonthly';
@@ -12,7 +14,7 @@ function statusKey(status?: string | null) {
   return 'noSubscription';
 }
 
-export function SubscriptionCard({ teamData }: SubscriptionCardProps) {
+export function SubscriptionCard({ teamData, portalAction }: SubscriptionCardProps) {
   const t = useTranslations('Team');
 
   return (
@@ -31,7 +33,7 @@ export function SubscriptionCard({ teamData }: SubscriptionCardProps) {
             </p>
           </div>
           {!!teamData?.isLeader && (
-            <form action={customerPortalAction}>
+            <form action={portalAction}>
               <Button type="submit" variant="outline">
                 {t('manageSubscription')}
               </Button>

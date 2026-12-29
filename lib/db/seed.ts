@@ -1,9 +1,15 @@
-import { stripe } from '../payments/stripe';
+import Stripe from 'stripe';
 import { client, db } from './drizzle';
 import { assertLocalDatabase } from './local-database';
 import { people, peopleRoles, teams, teamMembers } from './schema';
 import { hashPassword } from '@/lib/auth/password';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
+import { requireEnv } from '@/lib/env';
+
+// lib/payments/stripe is server-only, which throws outside Next.
+const stripe = new Stripe(requireEnv('STRIPE_SECRET_KEY'), {
+  apiVersion: '2025-04-30.basil'
+});
 
 async function createStripeProducts() {
   console.log('Creating Stripe products and prices...');

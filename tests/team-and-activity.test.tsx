@@ -10,7 +10,6 @@ import { SubscriptionCard } from '@/components/team/SubscriptionCard';
 import type { TeamDataWithMembers } from '@/lib/db/schema';
 import messages from '@/messages/en.json';
 
-vi.mock('@/lib/payments/actions', () => ({ customerPortalAction: vi.fn() }));
 afterEach(cleanup);
 
 const renderWithMessages = (ui: ReactElement) =>
@@ -32,17 +31,17 @@ const teamWith = (fields: Partial<TeamDataWithMembers>): TeamDataWithMembers => 
 });
 
 test('shows the plan it is given', () => {
-  renderWithMessages(<SubscriptionCard teamData={teamWith({ planName: 'Plus', subscriptionStatus: 'active' })} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ planName: 'Plus', subscriptionStatus: 'active' })} portalAction={vi.fn()} />);
   expect(screen.getByText(messages.Team.currentPlan.replace('{plan}', 'Plus'))).toBeInTheDocument();
   expect(screen.getByText(messages.Team.billedMonthly)).toBeInTheDocument();
 });
 
 test('offers billing only to the Leader', () => {
   const manage = { name: messages.Team.manageSubscription };
-  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: false })} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: false })} portalAction={vi.fn()} />);
   expect(screen.queryByRole('button', manage)).not.toBeInTheDocument();
   cleanup();
-  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: true })} />);
+  renderWithMessages(<SubscriptionCard teamData={teamWith({ isLeader: true })} portalAction={vi.fn()} />);
   expect(screen.getByRole('button', manage)).toBeInTheDocument();
 });
 
