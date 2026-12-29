@@ -1,3 +1,4 @@
+import 'server-only';
 import { Effect, Layer } from 'effect';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { cookies } from 'next/headers';

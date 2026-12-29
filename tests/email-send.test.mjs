@@ -6,7 +6,6 @@ const mocks = vi.hoisted(() => ({
   createTransport: vi.fn()
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('resend', () => ({
   Resend: class {
     emails = { send: mocks.send };

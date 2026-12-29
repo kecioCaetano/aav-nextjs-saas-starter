@@ -5,7 +5,9 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('.', import.meta.url))
+      '@': fileURLToPath(new URL('.', import.meta.url)),
+      // The marker throws outside Next's server bundles.
+      'server-only': fileURLToPath(new URL('node_modules/server-only/empty.js', import.meta.url))
     }
   },
   test: {

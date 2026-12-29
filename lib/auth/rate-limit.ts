@@ -1,3 +1,4 @@
+import 'server-only';
 import { createHmac } from 'node:crypto';
 import { Effect } from 'effect';
 import { getClientNetwork } from '@/lib/auth/client-ip';

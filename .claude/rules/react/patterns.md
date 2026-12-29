@@ -30,6 +30,8 @@ export function UserCard({ user, onSelect }: { user: User; onSelect: (id: string
 }
 ```
 
+Exception: `components/preferences/LanguageSwitcher.tsx` and `FontScaleSwitcher.tsx` are self-contained containers. They save a preference with their own Server Action, because passing it from every header would repeat code.
+
 ## State Location Decision Tree
 
 1. Used by one component → `useState` inside it
@@ -79,7 +81,10 @@ Every Suspense boundary needs an Error Boundary above it. The pair handles both 
 
 - Place Suspense boundaries close to where data is needed, not at the route root
 - Multiple narrower boundaries reveal loaded content progressively
-- Error Boundary must be a Class Component (React 19 has no functional equivalent yet) OR use a library wrapper such as `react-error-boundary`
+- Use Next.js's boundaries: `error.tsx` for a route segment and `catchError` (`next/error`) for part of a page. Do not write a class or add a library
+- `error.tsx` does not catch errors in the `layout.tsx` of its own folder; the one above does
+- Recover with `retry`, which fetches again; `reset` only re-renders the failed data
+- Never show `error.message`
 
 ## Forms
 
@@ -114,7 +119,7 @@ return <input value={email} onChange={(e) => setEmail(e.target.value)} />;
 
 ### Form Libraries
 
-For complex forms (multi-step, dynamic field arrays, cross-field validation), use a library:
+For complex forms (multi-step, dynamic field arrays, validation across several fields), use a library. A single match check, such as a password confirmation, does not need one:
 
 - React Hook Form — minimal re-renders, uncontrolled-first
 - TanStack Form — typed, framework-agnostic
@@ -133,7 +138,7 @@ Never fetch in a `useEffect` when a real cache library is available — they han
 
 ## Lists and Keys
 
-- `key` must be stable across renders — never `index` for any list that can reorder, insert, or delete
+- `key` must be stable across renders — never `index` for any list that can reorder, insert, or delete. `index` is fine when position is the item's identity (carousel dots)
 - `key` must be unique among siblings, not globally
 - A reordered list with index keys causes state in child components to attach to the wrong row
 
@@ -182,6 +187,12 @@ Older codebases on React 18 still need `forwardRef`.
 - Server Actions, Route Handlers, Middleware, Parallel/Intercepted Routes, streaming Metadata
 - Treated as a separate framework concern — when adding deep Next-specific patterns, propose a dedicated `rules/nextjs/` track
 - For now follow Next.js official docs for App Router specifics
+
+## Enforcement
+
+- ESLint (`eslint.config.mjs`) rejects index keys in `.map`, `forwardRef`, `apiFetcher` inside `useEffect`, and data hooks or Server Actions imported by `components/**`.
+- `tests/react-patterns.test.mjs` checks those rules, that an `error.tsx` sits above every `<Suspense>` and `loading.tsx` in `app/`, and that the sensitive modules import `server-only`. The build then rejects client imports of them.
+- Left to review: state location, controlled inputs, boundary placement, compound components and portals.
 
 ## Skill Reference
 

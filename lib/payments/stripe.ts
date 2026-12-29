@@ -1,3 +1,4 @@
+import 'server-only';
 import Stripe from 'stripe';
 import { Effect, Layer } from 'effect';
 import { redirect } from 'next/navigation';

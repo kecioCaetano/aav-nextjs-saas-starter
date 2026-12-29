@@ -216,6 +216,11 @@
     "description": "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.",
     "back": "Back to Home"
   },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "description": "We could not load this content. Please try again.",
+    "retry": "Try again"
+  },
   "Validation": {
     "tooShort": "The value must contain at least {count, plural, one {# character} other {# characters}}.",
     "tooLong": "The value must contain at most {count, plural, one {# character} other {# characters}}.",
