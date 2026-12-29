@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -13,18 +13,19 @@ import { completeSignUp } from '../actions';
 
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+const readToken = () => window.location.hash.slice(1);
+// The server never receives the hash.
+const readServerToken = () => null;
+
 export function CompleteSignupForm() {
   const t = useTranslations('SignupVerification');
-  const [token, setToken] = useState<string | null>(null);
+  const token = useSyncExternalStore<string | null>(subscribeToHash, readToken, readServerToken);
   const { password, confirmation, setPassword, setConfirmation, isValid } = usePasswordConfirmation();
   const [state, action, isPending] = useActionState<ActionState, FormData>(completeSignUp, {});
-
-  useEffect(() => {
-    const readToken = () => setToken(window.location.hash.slice(1));
-    readToken();
-    window.addEventListener('hashchange', readToken);
-    return () => window.removeEventListener('hashchange', readToken);
-  }, []);
 
   const isTokenValid = token !== null && TOKEN_PATTERN.test(token);
   const linkError = token === null || isTokenValid ? undefined : t('invalidLink');

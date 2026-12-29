@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import type { FocusEvent, ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -15,47 +15,44 @@ const ROTATION_INTERVAL = 10000;
 type EmblaApi = ReturnType<typeof useEmblaCarousel>[1];
 
 function useCarouselSelection(emblaApi: EmblaApi) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const updateSelection = useCallback(() => {
-    if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    updateSelection();
-    emblaApi.on("select", updateSelection);
-    emblaApi.on("reInit", updateSelection);
+  // Memoized because a new function would make React subscribe again.
+  const subscribe = useCallback((onChange: () => void) => {
+    emblaApi?.on("select", onChange);
+    emblaApi?.on("reInit", onChange);
 
     return () => {
-      emblaApi.off("select", updateSelection);
-      emblaApi.off("reInit", updateSelection);
+      emblaApi?.off("select", onChange);
+      emblaApi?.off("reInit", onChange);
     };
-  }, [emblaApi, updateSelection]);
+  }, [emblaApi]);
 
-  const snapCount = emblaApi?.scrollSnapList().length ?? 0;
+  const selectedIndex = useSyncExternalStore(subscribe, () => emblaApi?.selectedScrollSnap() ?? 0, () => 0);
+  const snapCount = useSyncExternalStore(subscribe, () => emblaApi?.scrollSnapList().length ?? 0, () => 0);
   return { selectedIndex, snapCount };
+}
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(onChange: () => void) {
+  const motionPreference = window.matchMedia(REDUCED_MOTION_QUERY);
+  motionPreference.addEventListener("change", onChange);
+  return () => motionPreference.removeEventListener("change", onChange);
+}
+
+function subscribeToVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
 }
 
 /** Advances the carousel on a timer unless `isSuspended`, motion is reduced, or the page is hidden. */
 function useAutoRotation(emblaApi: EmblaApi, selectedIndex: number, isSuspended: boolean) {
-  const [hasReducedMotion, setHasReducedMotion] = useState(true);
-  const [isPageVisible, setIsPageVisible] = useState(false);
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setHasReducedMotion(motionPreference.matches);
-    const updateVisibility = () => setIsPageVisible(!document.hidden);
-    updateMotion();
-    updateVisibility();
-    motionPreference.addEventListener("change", updateMotion);
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => {
-      motionPreference.removeEventListener("change", updateMotion);
-      document.removeEventListener("visibilitychange", updateVisibility);
-    };
-  }, []);
+  // The server knows neither, so it renders the carousel without rotation.
+  const hasReducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => true,
+  );
+  const isPageVisible = useSyncExternalStore(subscribeToVisibility, () => !document.hidden, () => false);
 
   useEffect(() => {
     if (!emblaApi || isSuspended || hasReducedMotion || !isPageVisible) {
@@ -328,7 +325,7 @@ export function DashboardWelcomeCarousel() {
   const t = useTranslations("Introduction");
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
-    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+    breakpoints: { [REDUCED_MOTION_QUERY]: { duration: 0 } },
   });
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);

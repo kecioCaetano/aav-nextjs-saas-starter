@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState } from 'react';
 import type { ComponentProps } from 'react';
 import { Lock, Trash2, Loader2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -137,14 +137,17 @@ function ChangePasswordCard() {
   const [passwordState, passwordAction, isPasswordPending] = useActionState<
     ActionState,
     FormData
-  >(updatePassword, {});
-
-  useEffect(() => {
-    if (passwordState.success) {
-      setPassword('');
-      setConfirmation('');
+  >(async (state, formData) => {
+    const result: ActionState = await updatePassword(state, formData);
+    if (result.success) {
+      // After an await, only a transition keeps this in step with the success message.
+      startTransition(() => {
+        setPassword('');
+        setConfirmation('');
+      });
     }
-  }, [passwordState, setPassword, setConfirmation]);
+    return result;
+  }, {});
 
   return (
     <Card className="mb-8">
