@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   hasValidPasswordLength,
@@ -29,7 +28,7 @@ export function PasswordGuidance({
   const t = useTranslations('PasswordPolicy');
   const isLengthValid = hasValidPasswordLength(password);
   const hasMatch = !!password && password === confirmation;
-  const strength = useMemo(() => estimatePasswordStrength(password), [password]);
+  const strength = estimatePasswordStrength(password);
   const strengthText = strength === null ? t('strengthNotRated') : t(`strength${strength}`);
   const score = strength === null ? 0 : strength + 1;
   const meterColor = strength === null ? '' : strengthColors[strength];

@@ -72,6 +72,23 @@ const inlineJsxLogic = {
   selector: 'JSXExpressionContainer ArrowFunctionExpression > BlockStatement.body',
   message: 'Move multi-line logic out of the JSX into a function or component.'
 };
+// .claude/rules/react/hooks.md.
+const effectCall = ':matches(CallExpression[callee.name="useEffect"], CallExpression[callee.property.name="useEffect"])';
+const browserStoreMessage = 'Read browser state with useSyncExternalStore.';
+const hookSyntax = [
+  {
+    selector: effectCall + ' CallExpression[callee.property.name="addEventListener"][arguments.0.value=/^(hashchange|popstate|visibilitychange|online|offline|storage)$/]',
+    message: browserStoreMessage
+  },
+  {
+    selector: effectCall + ' CallExpression:matches([callee.name="matchMedia"], [callee.property.name="matchMedia"])',
+    message: browserStoreMessage
+  },
+  {
+    selector: 'CallExpression[callee.name=/^set[A-Z]/] > UnaryExpression.arguments[operator="!"] > Identifier',
+    message: 'Toggle with a functional updater: setX((x) => !x).'
+  }
+];
 // .claude/rules/common/security.md.
 const unsafeProperties = [
   { object: 'sql', property: 'raw', message: 'Pass values as query parameters.' },
@@ -95,9 +112,10 @@ const config = [
   ...nextTypescript,
   reactHooks.configs.flat.recommended,
   {
-    // Existing code predates the linter; surface these as warnings instead of blocking.
+    // .claude/rules/react/hooks.md.
     rules: {
-      'react-hooks/set-state-in-effect': 'warn'
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/set-state-in-effect': 'error'
     }
   },
   {
@@ -168,7 +186,14 @@ const config = [
     files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['app/api/**', 'app/**/route.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic]
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic, ...hookSyntax]
+    }
+  },
+  {
+    // .claude/rules/react/hooks.md. A later block replaces a rule's options, so sourceSyntax is repeated.
+    files: ['hooks/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...sourceSyntax, ...hookSyntax]
     }
   },
   {

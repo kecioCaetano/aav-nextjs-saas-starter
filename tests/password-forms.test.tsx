@@ -50,6 +50,32 @@ describe.each([
   });
 });
 
+describe('signup link', () => {
+  const submit = () => screen.getByRole('button', { name: messages.SignupVerification.submit });
+
+  it('rejects a malformed token', async () => {
+    window.location.hash = 'not-a-token';
+    renderForm(<CompleteSignupForm />);
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.SignupVerification.invalidLink);
+
+    await userEvent.type(field('password'), valid);
+    await userEvent.type(field('confirm-password'), valid);
+    expect(submit()).toBeDisabled();
+  });
+
+  it('follows a hash change after mount', async () => {
+    window.location.hash = 'not-a-token';
+    renderForm(<CompleteSignupForm />);
+    await userEvent.type(field('password'), valid);
+    await userEvent.type(field('confirm-password'), valid);
+
+    window.location.hash = 'b'.repeat(64);
+
+    await waitFor(() => expect(submit()).toBeEnabled());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
 describe('change password result', () => {
   async function submitChange(result: ActionState) {
     mocks.updatePassword.mockResolvedValue(result);

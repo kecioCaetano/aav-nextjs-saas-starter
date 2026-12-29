@@ -39,7 +39,7 @@ export function DashboardShell({
         <Button
           className="-mr-3"
           variant="ghost"
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}
         >
           <Menu className="h-6 w-6" />
           <span className="sr-only">{t("toggleSidebar")}</span>
