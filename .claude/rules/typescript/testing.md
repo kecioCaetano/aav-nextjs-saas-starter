@@ -15,4 +15,6 @@ Use **Playwright** as the E2E testing framework for critical user flows.
 
 ## Agent Support
 
+Parked agents: ask the user for access before using one (see [common/agents.md](../common/agents.md)).
+
 - **e2e-runner** - Playwright E2E testing specialist

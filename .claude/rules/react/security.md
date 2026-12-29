@@ -176,5 +176,7 @@ Production builds should ship without source maps, or with sourcemaps uploaded t
 
 ## Agent Support
 
+Parked agents: ask the user for access before using one (see [common/agents.md](../common/agents.md)).
+
 - Use `security-reviewer` agent for comprehensive security audits across the codebase
 - Use `react-reviewer` agent for React-specific patterns and the above rules in active code review

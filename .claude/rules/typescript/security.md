@@ -25,4 +25,6 @@ if (!apiKey) {
 
 ## Agent Support
 
-- Use **security-reviewer** skill for comprehensive security audits
+Parked agents: ask the user for access before using one (see [common/agents.md](../common/agents.md)).
+
+- Use **security-reviewer** agent for comprehensive security audits
