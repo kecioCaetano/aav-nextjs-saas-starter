@@ -35,6 +35,6 @@ export function securityHeaders(environment: string | undefined): Header[] {
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' }
   ];
   return environment === 'production'
-    ? [...headers, { key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
+    ? [...headers, { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
     : headers;
 }
