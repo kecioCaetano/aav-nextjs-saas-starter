@@ -4,7 +4,7 @@
 
 When implementing new functionality:
 1. Search for battle-tested skeleton projects
-2. Use parallel agents to evaluate options:
+2. Use parallel agents to evaluate options (ask the user for access to parked ones, see [agents.md](./agents.md)):
    - Security assessment
    - Extensibility analysis
    - Relevance scoring

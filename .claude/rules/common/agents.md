@@ -1,16 +1,24 @@
 # Agent Orchestration
 
-## Immediate Agent Usage
+## Parked Agents
 
-No user prompt needed:
-1. Complex feature requests - Use **planner** agent
-2. Code just written/modified - Use **code-reviewer** agent
-3. Bug fix or new feature - Use **tdd-guide** agent
-4. Architectural decision - Use **architect** agent
+Only the agents in `.claude/agents/` are active. The others are parked in `.claude/agents_repository/`; never use one without the user's permission.
+
+When a parked agent would help:
+1. Ask the user to grant access. Name the agent, the task and why it helps
+2. If granted, start a `general-purpose` agent and tell it to follow `.claude/agents_repository/<name>.md`, including its `tools` limits. Leave the file where it is
+3. If refused, or without an answer, do the work yourself
+4. Permission covers that agent for that task only. Ask again for the next one
+
+Ask for:
+1. Complex feature requests - **planner** agent
+2. Code just written/modified - **code-reviewer** agent
+3. Bug fix or new feature - **tdd-guide** agent
+4. Architectural decision - **architect** agent
 
 ## Parallel Task Execution
 
-ALWAYS use parallel Task execution for independent operations:
+ALWAYS use parallel Task execution for independent operations, once the user has granted any parked agent involved:
 
 ```markdown
 # GOOD: Parallel execution

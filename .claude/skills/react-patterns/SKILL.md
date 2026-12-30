@@ -267,7 +267,7 @@ This skill is router-agnostic. The patterns above work with React Router, TanSta
 
 - Rules: [rules/react/](../../rules/react/) — coding-style, hooks, patterns, security, testing
 - Skills: [react-performance](../react-performance/SKILL.md) for the Vercel-derived performance ruleset, [frontend-patterns](../frontend-patterns/SKILL.md) for cross-framework UI concerns, [accessibility](../accessibility/SKILL.md) for framework comparison
-- Agents: `react-reviewer` for code review, `react-build-resolver` for build/bundler errors
+- Agents (parked, ask the user for access first, see [agents.md](../../rules/common/agents.md)): `react-reviewer` for code review, `react-build-resolver` for build/bundler errors
 
 ## Examples
 

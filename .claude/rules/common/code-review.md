@@ -38,7 +38,7 @@ Before marking code complete:
 
 ## Security Review Triggers
 
-**STOP and use security-reviewer agent when:**
+**STOP and ask the user for access to the security-reviewer agent when the change touches:**
 
 - Authentication or authorization code
 - User input handling
@@ -59,7 +59,7 @@ Before marking code complete:
 
 ## Agent Usage
 
-Use these agents for code review:
+These agents are parked. Ask the user for access before using one (see [agents.md](agents.md)):
 
 | Agent | Purpose |
 |-------|---------|
@@ -75,7 +75,7 @@ Use these agents for code review:
 3. Review code quality checklist
 4. Run relevant tests
 5. Verify coverage >= 80%
-6. Use appropriate agent for detailed review
+6. Ask the user for access to the appropriate agent for detailed review
 ```
 
 ## Common Issues to Catch
