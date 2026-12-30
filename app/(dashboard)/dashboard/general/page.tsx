@@ -11,6 +11,7 @@ import { updateAccount } from '@/app/(login)/actions';
 import { useRevalidatingAction } from '@/hooks/use-revalidating-action';
 import { useUser } from '@/hooks/use-user';
 import { PasswordInput } from '@/components/password/PasswordInput';
+import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH } from '@/lib/auth/constants';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 
 type AccountFormProps = {
@@ -57,6 +58,7 @@ function AccountForm({
           placeholder={t('namePlaceholder')}
           defaultValue={nameValue}
           required
+          maxLength={NAME_MAX_LENGTH}
         />
       </div>
       <div>
@@ -70,6 +72,7 @@ function AccountForm({
           placeholder={t('emailPlaceholder')}
           defaultValue={emailValue}
           required
+          maxLength={EMAIL_MAX_LENGTH}
         />
       </div>
       <CurrentPasswordField />

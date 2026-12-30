@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EMAIL_MAX_LENGTH } from "@/lib/auth/constants";
 import type { ActionState } from "@/lib/auth/middleware";
 import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
 import { signIn, signUp } from "./actions";
@@ -148,7 +149,7 @@ function LoginForm({
         autoComplete="email"
         defaultValue={state.email}
         required
-        maxLength={255}
+        maxLength={EMAIL_MAX_LENGTH}
         placeholder={t("emailPlaceholder")}
       />
 
