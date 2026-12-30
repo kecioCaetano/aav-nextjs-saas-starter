@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # PostgreSQL Patterns
 
-Quick reference for PostgreSQL best practices. For detailed guidance, use the `database-reviewer` agent.
+Quick reference for PostgreSQL best practices. For detailed guidance, ask the user for access to the parked `database-reviewer` agent (see [agents.md](../../rules/common/agents.md)).
 
 ## When to Activate
 
@@ -139,7 +139,7 @@ SELECT pg_reload_conf();
 
 ## Related
 
-- Agent: `database-reviewer` - Full database review workflow
+- Agent (parked, ask the user for access first): `database-reviewer` - Full database review workflow
 - Skill: `backend-patterns` - API and backend patterns
 
 ---
