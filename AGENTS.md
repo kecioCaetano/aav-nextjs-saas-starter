@@ -91,9 +91,10 @@ This document describes the current implementation in the repository, the produc
 
 ### Operations and validation
 
-- The Content Security Policy blocks inline scripts that lack the page's nonce, but still allows inline styles (`style-src 'unsafe-inline'`).
+- The Content Security Policy blocks inline scripts that lack the page's nonce, but still allows inline styles (`style-src 'unsafe-inline'`), because `next/image`, Radix and `next-themes` write them and a nonce cannot cover `style` attributes. Injected markup could therefore restyle a page, but not run code.
 - HSTS covers this host and its subdomains (`includeSubDomains`), so every subdomain must serve HTTPS; browsers remember this for a year. `preload` is deliberately left out because it is hard to undo.
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe. A production server with a missing or invalid one answers every request with 500 and logs its name. `.env.example` lists the settings; git ignores every other `.env*` file. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
+- Dependencies have exact versions in `package.json`; Dependabot proposes upgrades. The `overrides` in `pnpm-workspace.yaml` stay ranges, as minimum versions for security fixes.
 - Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console`, the security rules and the TypeScript, React style and React hooks rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
 - `todo.md` is separate user-maintained planning material; this architecture summary does not replace or rewrite it.
