@@ -15,7 +15,13 @@ const modules = {
   schema: '(^|/)db/schema(/.*)?$'
 };
 
-const restrictedImports = [
+// .claude/rules/web/performance.md: hundreds of kilobytes of dictionaries.
+const estimatorImports = ['^@zxcvbn-ts/', '(^|/)password-strength' + extension + '$'].map((regex) => ({
+  regex,
+  allowTypeImports: true,
+  message: 'Load the strength estimator on demand with import().'
+}));
+const dataImports = [
   { regex: modules.orm, message: queryMessage },
   { regex: modules.client, message: queryMessage },
   {
@@ -30,6 +36,7 @@ const restrictedImports = [
     message: 'Import schema types with "import type"; tables belong to the repositories.'
   }
 ];
+const restrictedImports = [...dataImports, ...estimatorImports];
 
 // no-restricted-imports does not see import() or require().
 const restrictedDynamicImports = Object.values(modules).flatMap((pattern) => {
@@ -232,6 +239,11 @@ const config = [
       '@typescript-eslint/no-restricted-imports': ['error', { patterns: restrictedImports }],
       'no-restricted-syntax': ['error', ...sourceSyntax]
     }
+  },
+  {
+    // The estimator itself, and the server's check for common passwords.
+    files: ['lib/auth/password-strength.ts', 'lib/auth/password.ts'],
+    rules: { '@typescript-eslint/no-restricted-imports': ['error', { patterns: dataImports }] }
   },
   {
     // Every JSON response uses the ApiResponse envelope. A later block replaces a rule's
