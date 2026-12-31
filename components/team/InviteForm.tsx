@@ -1,5 +1,6 @@
 import { Loader2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { EMAIL_MAX_LENGTH } from '@/lib/auth/constants';
 import type { ActionState } from '@/lib/auth/middleware';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +22,7 @@ function InviteEmailField({ disabled }: InviteEmailFieldProps) {
         type="email"
         placeholder={t('emailPlaceholder')}
         required
+        maxLength={EMAIL_MAX_LENGTH}
         disabled={disabled}
       />
     </div>

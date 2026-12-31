@@ -79,10 +79,21 @@ test('sends the security headers, and stricter ones where the signup token is', 
   expect(home).toMatchObject({
     'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY',
-    'referrer-policy': 'strict-origin-when-cross-origin'
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()'
   });
   expect(home['content-security-policy']).toContain("frame-ancestors 'none'");
   expect((await request.get('/api/user')).headers()['x-content-type-options']).toBe('nosniff');
+
+  const redirect = await request.get('/dashboard', { maxRedirects: 0 });
+  expect(redirect.status()).toBe(307);
+  expect(redirect.headers()).toMatchObject({
+    'content-security-policy': expect.stringContaining("default-src 'self'"),
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'DENY',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+  });
 
   const signupPage = (await request.get('/complete-sign-up')).headers();
   expect(signupPage['referrer-policy']).toBe('no-referrer');

@@ -38,7 +38,7 @@ describe('allowed patterns', () => {
     [imports, 'components/Item.tsx', 'import type { setLocale } from "@/src/i18n/actions";'],
     [imports, 'app/Item.tsx', setLocale],
     ...switchers.map((path) => [imports, path, setLocale]),
-    [syntax, 'components/Item.tsx', 'import type { Ref } from "react"; type ItemProps = { ref?: Ref<HTMLInputElement> }; export function Item({ ref }: ItemProps) { return <input ref={ref} />; }']
+    [syntax, 'components/Item.tsx', 'import type { Ref } from "react"; type ItemProps = { ref?: Ref<HTMLInputElement> }; export function Item({ ref }: ItemProps) { return <input ref={ref} maxLength={100} />; }']
   ])('%s in %s: %s', async (ruleId, filePath, code) => {
     expect(await violations(code, filePath, ruleId)).toHaveLength(0);
   }, 30_000);

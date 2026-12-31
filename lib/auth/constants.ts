@@ -7,3 +7,6 @@ export const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 export const SIGNUP_TOKEN_TTL_MS = 60 * 60 * 1000;
 export const SIGNUP_COOLDOWN_MS = 60 * 1000;
 export const MAX_INT4 = 2147483647;
+/** Column lengths, enforced by the schemas and the inputs. */
+export const EMAIL_MAX_LENGTH = 255;
+export const NAME_MAX_LENGTH = 100;

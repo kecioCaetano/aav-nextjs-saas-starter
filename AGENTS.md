@@ -72,7 +72,7 @@ This document describes the current implementation in the repository, the produc
 
 - Require verified email for sign-in and for access through already-issued sessions. The current login and `getUser()` path do not enforce this.
 - Replace immediate email changes with a verify-new-address flow that retains the current address until confirmation.
-- Rate limits per client address need Vercel's system environment variables (`VERCEL=1`); without them only the per-account limits and the signup cooldown apply. Page views are not limited in the app, and there is no bot protection at signup.
+- Rate limits per client address need Vercel's system environment variables (`VERCEL=1`); without them only the per-account limits and the signup cooldown apply. Page views are not limited in the app. Signup deliberately has no honeypot or CAPTCHA; its rate limit and cooldown are the anti-abuse controls.
 - Implement forgot-password/reset flow if self-service recovery is required.
 - Consider a recovery policy, a way to sign out all devices without changing the password, and multi-factor authentication if required by the product; neither is currently implemented.
 
@@ -92,7 +92,7 @@ This document describes the current implementation in the repository, the produc
 ### Operations and validation
 
 - The Content Security Policy blocks inline scripts that lack the page's nonce, but still allows inline styles (`style-src 'unsafe-inline'`).
-- HSTS is sent for this host only, without `includeSubDomains` or `preload`; add them once every subdomain is known to use HTTPS.
+- HSTS covers this host and its subdomains (`includeSubDomains`), so every subdomain must serve HTTPS; browsers remember this for a year. `preload` is deliberately left out because it is hard to undo.
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe. A production server with a missing or invalid one answers every request with 500 and logs its name. Never point test commands at production data.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
 - Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console`, the security rules and the TypeScript, React style and React hooks rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.

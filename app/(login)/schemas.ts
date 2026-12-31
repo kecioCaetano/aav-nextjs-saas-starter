@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { MAX_INT4 } from '@/lib/auth/constants';
+import { EMAIL_MAX_LENGTH, MAX_INT4, NAME_MAX_LENGTH } from '@/lib/auth/constants';
 import { PASSWORD_MAX_INPUT_LENGTH } from '@/lib/auth/password-policy';
 
-/** Addresses are stored and compared in lower case; 255 is the column length. */
-const emailSchema = z.string().trim().toLowerCase().email().max(255);
+/** Addresses are stored and compared in lower case. */
+const emailSchema = z.string().trim().toLowerCase().email().max(EMAIL_MAX_LENGTH);
 const parameterSchema = z.string().max(255).optional();
 
 export const signInSchema = z.object({
@@ -37,7 +37,7 @@ export const deleteAccountSchema = z.object({
 });
 
 export const updateAccountSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100),
+  name: z.string().min(1, 'Name is required').max(NAME_MAX_LENGTH),
   email: emailSchema,
   /** Needed only when the address changes. */
   currentPassword: z.string().max(PASSWORD_MAX_INPUT_LENGTH).optional()

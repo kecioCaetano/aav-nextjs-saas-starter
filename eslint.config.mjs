@@ -105,14 +105,16 @@ const hookSyntax = [
     message: 'Load server state with SWR (hooks/).'
   }
 ];
-// .claude/rules/common/security.md.
+// .claude/rules/common/security.md and .claude/rules/web/security.md.
+const escapedMessage = 'Render text through React, which escapes it.';
 const unsafeProperties = [
   { object: 'sql', property: 'raw', message: 'Pass values as query parameters.' },
   { property: 'unsafe', message: 'Pass values as query parameters.' },
-  ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
-    property,
-    message: 'Render text through React, which escapes it.'
-  }))
+  ...[
+    'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'setHTMLUnsafe', 'srcdoc',
+    'createContextualFragment', 'parseFromString'
+  ].map((property) => ({ property, message: escapedMessage })),
+  ...['write', 'writeln'].map((property) => ({ object: 'document', property, message: escapedMessage }))
 ];
 const directEnv = {
   object: 'process',
@@ -120,7 +122,31 @@ const directEnv = {
   message: 'Read settings through lib/env, and add required ones to lib/required-env.'
 };
 const componentType = { message: 'Type the props parameter instead of using React.FC.' };
-const sourceSyntax = [...restrictedDynamicImports, formDataCast];
+// .claude/rules/web/security.md.
+const embeddedMessage = 'Bundle the code instead. An external resource needs a review, async loading, an integrity hash (SRI) and an entry in lib/security-headers.ts.';
+const embeddedElements = '/^(script|iframe|object|embed|link|base)$/';
+const embeddedContent = [
+  { selector: 'JSXOpeningElement[name.name=' + embeddedElements + ']', message: embeddedMessage },
+  {
+    selector: 'CallExpression[callee.property.name="createElement"][arguments.0.value=' + embeddedElements + ']',
+    message: embeddedMessage
+  },
+  {
+    selector: 'ImportDeclaration[source.value=/^(next\\u002Fscript|@next\\u002Fthird-parties)/]',
+    message: embeddedMessage
+  },
+  { selector: 'JSXAttribute[name.name=/^srcdoc$/i]', message: escapedMessage },
+  // react/no-danger sees only the JSX attribute.
+  { selector: 'Property[key.name="dangerouslySetInnerHTML"]', message: escapedMessage }
+];
+const unlimitedInput = {
+  selector: 'JSXOpeningElement[name.name=/^(input|Input|PasswordInput)$/]' +
+    ':not(:has(> JSXAttribute[name.name="maxLength"]))' +
+    ':not(:has(> JSXAttribute[name.name="type"][value.value="hidden"]))' +
+    ':not(:has(> JSXSpreadAttribute))',
+  message: 'Set maxLength to the limit in the Zod schema (lib/auth/constants).'
+};
+const sourceSyntax = [...restrictedDynamicImports, formDataCast, ...embeddedContent];
 
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
@@ -166,10 +192,11 @@ const config = [
     }
   },
   {
-    // .claude/rules/common/security.md. Endpoints are covered by tests/security-style.test.mjs.
+    // .claude/rules/common/security.md and web/security.md. Endpoints are covered by tests/security-style.test.mjs.
     rules: {
       'no-restricted-properties': ['error', directEnv, ...unsafeProperties],
-      'react/no-danger': 'error',
+      'react/no-danger': ['error', { customComponentNames: ['*'] }],
+      'no-script-url': 'error',
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error'
@@ -202,7 +229,7 @@ const config = [
     files: ['app/**/*.tsx', 'components/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['app/api/**', 'app/**/route.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic, forwardedRef, ...hookSyntax]
+      'no-restricted-syntax': ['error', ...sourceSyntax, inlineProps, directServerRead, classComponent, inlineJsxLogic, forwardedRef, unlimitedInput, ...hookSyntax]
     }
   },
   {
