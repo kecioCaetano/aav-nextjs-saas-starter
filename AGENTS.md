@@ -10,7 +10,7 @@ This document describes the current implementation in the repository, the produc
 - **Authentication and authorization:** Signed JWT session cookie, with the current account and team resolved from PostgreSQL. Zod schemas and shared action wrappers validate form submissions and require an authenticated user or team where appropriate.
 - **UI and preferences:** Tailwind/shadcn-style components in feature folders, design tokens in `styles/`, `next-intl` translations, cookie-selected locale and font scale, and persisted light/dark/system theme.
 - **External services:** Resend for production email, Mailpit for local/test SMTP capture, and Stripe for subscriptions and the billing portal.
-- **Testing:** Vitest unit tests, optional PostgreSQL integration tests, and Playwright browser tests using an isolated schema and Mailpit.
+- **Testing:** Vitest unit tests, optional PostgreSQL integration tests, Playwright browser tests using an isolated schema and Mailpit, and Playwright size and layout-shift checks against a production build.
 
 ## Decisions that shape the current system
 
@@ -94,7 +94,10 @@ This document describes the current implementation in the repository, the produc
 - The Content Security Policy blocks inline scripts that lack the page's nonce, but still allows inline styles (`style-src 'unsafe-inline'`), because `next/image`, Radix and `next-themes` write them and a nonce cannot cover `style` attributes. Injected markup could therefore restyle a page, but not run code.
 - HSTS covers this host and its subdomains (`includeSubDomains`), so every subdomain must serve HTTPS; browsers remember this for a year. `preload` is deliberately left out because it is hard to undo.
 - Set production environment variables for PostgreSQL, `AUTH_SECRET`, `BASE_URL`, Resend, and Stripe. A production server with a missing or invalid one answers every request with 500 and logs its name. `.env.example` lists the settings; git ignores every other `.env*` file. Never point test commands at production data.
+- The landing page downloads about 163 kB of JavaScript, above its 150 kB target; React and Next alone take 130 kB. CI holds it at 165 kB. Going lower means removing SWR, next-themes or tailwind-merge from public pages.
+- Load timings are measured on every CI run but only layout shift can fail it, because shared machines vary in speed. The pricing page is not measured, because it needs a Stripe account.
+- Translations are compiled at build time with next-intl's experimental `precompile` option; check it when upgrading next-intl.
 - Email delivery failures are shown to the user and logged without token contents, but there is no queue or retry.
 - Dependencies have exact versions in `package.json`; Dependabot proposes upgrades. The `overrides` in `pnpm-workspace.yaml` stay ranges, as minimum versions for security fixes.
-- Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console`, the security rules and the TypeScript, React style and React hooks rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, and `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage.
+- Use `pnpm lint` for ESLint (`eslint.config.mjs`; `max-lines` 800, `max-lines-per-function` 50, `max-depth` 4, `no-console`, the security rules and the TypeScript, React style and React hooks rules are errors), `pnpm build` for production compilation/type-checking, `pnpm test` for Vitest, `pnpm test:e2e` with a dedicated test database and Mailpit for browser coverage, and `pnpm test:performance` with that database for page sizes.
 - `todo.md` is separate user-maintained planning material; this architecture summary does not replace or rewrite it.
