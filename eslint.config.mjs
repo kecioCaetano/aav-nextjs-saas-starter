@@ -116,11 +116,11 @@ const unsafeProperties = [
   ].map((property) => ({ property, message: escapedMessage })),
   ...['write', 'writeln'].map((property) => ({ object: 'document', property, message: escapedMessage }))
 ];
-const directEnv = {
-  object: 'process',
-  property: 'env',
-  message: 'Read settings through lib/env, and add required ones to lib/required-env.'
-};
+const envMessage = 'Read settings through lib/env, and add required ones to lib/required-env.';
+const directEnv = [
+  { object: 'process', property: 'env', message: envMessage },
+  ...['globalThis', 'global'].map((object) => ({ object, property: 'process', message: envMessage }))
+];
 const componentType = { message: 'Type the props parameter instead of using React.FC.' };
 // .claude/rules/web/security.md.
 const embeddedMessage = 'Bundle the code instead. An external resource needs a review, async loading, an integrity hash (SRI) and an entry in lib/security-headers.ts.';
@@ -192,9 +192,13 @@ const config = [
     }
   },
   {
-    // .claude/rules/common/security.md and web/security.md. Endpoints are covered by tests/security-style.test.mjs.
+    // .claude/rules/common/security.md, typescript/security.md and web/security.md. Endpoints are covered by tests/security-style.test.mjs.
     rules: {
-      'no-restricted-properties': ['error', directEnv, ...unsafeProperties],
+      'no-restricted-properties': ['error', ...directEnv, ...unsafeProperties],
+      // The core rule, so it does not replace the options of the @typescript-eslint one below.
+      'no-restricted-imports': ['error', {
+        paths: ['process', 'node:process'].map((name) => ({ name, message: envMessage }))
+      }],
       'react/no-danger': ['error', { customComponentNames: ['*'] }],
       'no-script-url': 'error',
       'no-eval': 'error',
@@ -203,8 +207,8 @@ const config = [
     }
   },
   {
-    // Where settings are read or checked; the configs run outside the app.
-    files: ['lib/env.ts', 'instrumentation.ts', '*.config.{ts,mjs}'],
+    // Where settings are read or checked; these two configs run outside the app.
+    files: ['lib/env.ts', 'instrumentation.ts', 'next.config.ts', 'playwright.config.mjs'],
     rules: { 'no-restricted-properties': ['error', ...unsafeProperties] }
   },
   {

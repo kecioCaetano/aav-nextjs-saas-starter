@@ -29,7 +29,8 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -41,4 +42,3 @@ next-env.d.ts
 
 # Docker
 postgres_data/
-.env*.local

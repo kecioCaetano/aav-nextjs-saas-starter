@@ -8,7 +8,10 @@ const secret = z.string().trim().min(1);
 
 const productionEnv = z.object({
   POSTGRES_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a postgres:// address'),
-  AUTH_SECRET: z.string().min(AUTH_SECRET_MIN_LENGTH, `must have at least ${AUTH_SECRET_MIN_LENGTH} characters`),
+  AUTH_SECRET: z.string().refine(
+    (value) => value.trim().length >= AUTH_SECRET_MIN_LENGTH,
+    `must have at least ${AUTH_SECRET_MIN_LENGTH} characters`
+  ),
   BASE_URL: z.string().refine(isHttps, 'must be an https:// address'),
   STRIPE_SECRET_KEY: secret,
   STRIPE_WEBHOOK_SECRET: secret,
