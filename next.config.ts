@@ -2,7 +2,12 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { securityHeaders } from './lib/security-headers';
 
-const withNextIntl = createNextIntlPlugin();
+const withNextIntl = createNextIntlPlugin({
+  experimental: {
+    // Compiles messages at build time, so pages do not download the message parser.
+    messages: { path: './messages', format: 'json', locales: 'infer', precompile: true }
+  }
+});
 const nextConfig: NextConfig = {
   // Otherwise `next dev` writes its own instructions into AGENTS.md.
   agentRules: false,
