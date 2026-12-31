@@ -25,10 +25,17 @@ import { customerPortalAction } from '@/lib/payments/actions';
 function SubscriptionSkeleton() {
   const t = useTranslations('Team');
   return (
-    <Card className="mb-8 h-[140px]">
+    <Card className="mb-8">
       <CardHeader>
         <CardTitle>{t('subscription')}</CardTitle>
       </CardHeader>
+      <CardContent>
+        {/* Text lines, and a button that is below them on mobile. */}
+        <div className="flex flex-col sm:flex-row justify-between">
+          <div className="mb-4 h-11 sm:mb-0" />
+          <div className="h-9" />
+        </div>
+      </CardContent>
     </Card>
   );
 }
@@ -41,17 +48,14 @@ function ManageSubscription() {
 function TeamMembersSkeleton() {
   const t = useTranslations('Team');
   return (
-    <Card className="mb-8 h-[140px]">
+    <Card className="mb-8">
       <CardHeader>
         <CardTitle>{t('members')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex animate-pulse items-center space-x-4 mt-1">
+        <div className="flex animate-pulse items-center space-x-4">
           <div className="size-8 rounded-full bg-gray-200 dark:bg-muted" />
-          <div className="space-y-2">
-            <div className="h-4 w-32 bg-gray-200 dark:bg-muted rounded" />
-            <div className="h-3 w-14 bg-gray-200 dark:bg-muted rounded" />
-          </div>
+          <div className="h-4 w-32 bg-gray-200 dark:bg-muted rounded" />
         </div>
       </CardContent>
     </Card>
@@ -173,10 +177,12 @@ function TeamMembers() {
 function InviteTeamMemberSkeleton() {
   const t = useTranslations('Team');
   return (
-    <Card className="h-[260px]">
+    <Card>
       <CardHeader>
         <CardTitle>{t('invite')}</CardTitle>
       </CardHeader>
+      {/* The label, the input and the button. */}
+      <CardContent className="min-h-[6.875rem]" />
     </Card>
   );
 }

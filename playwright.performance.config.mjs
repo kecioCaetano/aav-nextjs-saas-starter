@@ -11,8 +11,9 @@ if (!process.env.E2E_DATABASE_URL) {
 export default defineConfig({
   testDir: './tests/performance',
   testMatch: '**/*.spec.mjs',
-  fullyParallel: false,
-  workers: 1,
+  fullyParallel: true,
+  // The CPU limit is per page, so two pages do not slow each other on a multi-core machine.
+  workers: 2,
   timeout: 60_000,
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL },
