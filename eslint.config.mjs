@@ -163,7 +163,18 @@ const unlimitedInput = {
     ':not(:has(> JSXSpreadAttribute))',
   message: 'Set maxLength to the limit in the Zod schema (lib/auth/constants).'
 };
-const sourceSyntax = [...restrictedDynamicImports, formDataCast, ...embeddedContent];
+// .claude/rules/web/performance.md.
+const slowPatterns = [
+  {
+    selector: 'JSXOpeningElement[name.name="Image"] > JSXAttribute[name.name="priority"]',
+    message: 'Give hero images preload, loading="eager" and fetchPriority="high".'
+  },
+  {
+    selector: 'CallExpression[callee.property.name="addEventListener"][arguments.0.value=/^(scroll|resize)$/]',
+    message: 'Use IntersectionObserver, ResizeObserver or CSS.'
+  }
+];
+const sourceSyntax = [...restrictedDynamicImports, formDataCast, ...embeddedContent, ...slowPatterns];
 
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
@@ -176,6 +187,10 @@ const config = [
       'react-hooks/exhaustive-deps': 'error',
       'react-hooks/set-state-in-effect': 'error'
     }
+  },
+  {
+    // .claude/rules/web/performance.md: next/image sets dimensions, formats and lazy loading.
+    rules: { '@next/next/no-img-element': 'error' }
   },
   {
     // .claude/rules/typescript/coding-style.md.
