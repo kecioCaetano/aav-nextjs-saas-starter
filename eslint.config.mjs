@@ -107,14 +107,21 @@ const hookSyntax = [
 ];
 // .claude/rules/common/security.md and .claude/rules/web/security.md.
 const escapedMessage = 'Render text through React, which escapes it.';
+// .claude/rules/react/security.md.
+const webStorage = ['localStorage', 'sessionStorage'].map((name) => ({
+  name,
+  message: 'Any injected script can read web storage. Keep sessions and preferences in cookies set by the server.'
+}));
 const unsafeProperties = [
   { object: 'sql', property: 'raw', message: 'Pass values as query parameters.' },
   { property: 'unsafe', message: 'Pass values as query parameters.' },
   ...[
     'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'setHTMLUnsafe', 'srcdoc',
-    'createContextualFragment', 'parseFromString'
+    'createContextualFragment', 'parseFromString', 'dangerouslySetInnerHTML'
   ].map((property) => ({ property, message: escapedMessage })),
-  ...['write', 'writeln'].map((property) => ({ object: 'document', property, message: escapedMessage }))
+  ...['write', 'writeln'].map((property) => ({ object: 'document', property, message: escapedMessage })),
+  ...webStorage.flatMap(({ name, message }) =>
+    ['window', 'globalThis'].map((object) => ({ object, property: name, message })))
 ];
 const envMessage = 'Read settings through lib/env, and add required ones to lib/required-env.';
 const directEnv = [
@@ -137,7 +144,10 @@ const embeddedContent = [
   },
   { selector: 'JSXAttribute[name.name=/^srcdoc$/i]', message: escapedMessage },
   // react/no-danger sees only the JSX attribute.
-  { selector: 'Property[key.name="dangerouslySetInnerHTML"]', message: escapedMessage }
+  {
+    selector: 'Property:matches([key.name="dangerouslySetInnerHTML"], [key.value="dangerouslySetInnerHTML"])',
+    message: escapedMessage
+  }
 ];
 const unlimitedInput = {
   selector: 'JSXOpeningElement[name.name=/^(input|Input|PasswordInput)$/]' +
@@ -192,8 +202,11 @@ const config = [
     }
   },
   {
-    // .claude/rules/common/security.md, typescript/security.md and web/security.md. Endpoints are covered by tests/security-style.test.mjs.
+    // The security.md files in .claude/rules. Endpoints are covered by tests/security-style.test.mjs.
+    settings: { linkComponents: ['Link'] },
     rules: {
+      'no-restricted-globals': ['error', ...webStorage],
+      'react/jsx-no-target-blank': ['error', { allowReferrer: false, forms: true }],
       'no-restricted-properties': ['error', ...directEnv, ...unsafeProperties],
       // The core rule, so it does not replace the options of the @typescript-eslint one below.
       'no-restricted-imports': ['error', {
@@ -279,9 +292,10 @@ const config = [
   },
   {
     // .claude/rules/web/patterns.md: server state goes through SWR and apiFetcher.
+    // A later block replaces a rule's options, so webStorage is repeated.
     files: ['components/**', 'hooks/**', 'src/**', 'app/**/*.tsx'],
     rules: {
-      'no-restricted-globals': ['error', { name: 'fetch', message: 'Load server state with SWR and apiFetcher (lib/api/fetcher).' }]
+      'no-restricted-globals': ['error', ...webStorage, { name: 'fetch', message: 'Load server state with SWR and apiFetcher (lib/api/fetcher).' }]
     }
   },
   {

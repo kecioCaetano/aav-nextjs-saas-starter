@@ -14,6 +14,7 @@ export function contentSecurityPolicy(environment: string | undefined, nonce?: s
   return [
     "default-src 'self'",
     `script-src ${scripts.join(' ')}`,
+    // next/image, Radix and next-themes write inline styles. A nonce cannot cover style attributes.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "object-src 'none'",

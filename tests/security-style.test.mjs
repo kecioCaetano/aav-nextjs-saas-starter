@@ -4,34 +4,36 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { RATE_LIMITS } from '../lib/auth/rate-limit';
 
-// Guards .claude/rules/common/security.md: every endpoint declares who may call it and its limit.
+// Guards .claude/rules/common/security.md and react/security.md: every endpoint declares who may
+// call it, whether it takes input, and its limit.
 
 /**
  * A new Server Action or route fails this test until it is listed here.
  * `access`: public, user (signed in), team (signed in with a team) or signature.
+ * `input`: validated (checked by a schema, a type guard or a signature) or none (takes nothing).
  * `changesState` is only for GET routes; those skip Next's Origin check, so avoid them.
  */
 const ENDPOINTS = {
-  'app/(login)/actions.ts signIn': { access: 'public', limit: 'signIn' },
-  'app/(login)/actions.ts signUp': { access: 'public', limit: 'signUp' },
-  'app/(login)/actions.ts completeSignUp': { access: 'public', limit: 'completeSignUp' },
+  'app/(login)/actions.ts signIn': { access: 'public', input: 'validated', limit: 'signIn' },
+  'app/(login)/actions.ts signUp': { access: 'public', input: 'validated', limit: 'signUp' },
+  'app/(login)/actions.ts completeSignUp': { access: 'public', input: 'validated', limit: 'completeSignUp' },
   // Clears the caller's own cookie, whether or not its session is still valid.
-  'app/(login)/actions.ts signOut': { access: 'public', limit: 'signOut' },
-  'app/(login)/actions.ts updatePassword': { access: 'user', limit: 'updatePassword' },
-  'app/(login)/actions.ts deleteAccount': { access: 'user', limit: 'deleteAccount' },
-  'app/(login)/actions.ts updateAccount': { access: 'user', limit: 'updateAccount' },
-  'app/(login)/actions.ts removeTeamMember': { access: 'user', limit: 'removeTeamMember' },
-  'app/(login)/actions.ts inviteTeamMember': { access: 'user', limit: 'inviteTeamMember' },
-  'lib/payments/actions.ts checkoutAction': { access: 'team', limit: 'checkout' },
-  'lib/payments/actions.ts customerPortalAction': { access: 'team', limit: 'customerPortal' },
-  'src/i18n/actions.ts setLocale': { access: 'public', limit: 'setLocale' },
-  'src/font-scale/actions.ts setFontScale': { access: 'public', limit: 'setFontScale' },
+  'app/(login)/actions.ts signOut': { access: 'public', input: 'none', limit: 'signOut' },
+  'app/(login)/actions.ts updatePassword': { access: 'user', input: 'validated', limit: 'updatePassword' },
+  'app/(login)/actions.ts deleteAccount': { access: 'user', input: 'validated', limit: 'deleteAccount' },
+  'app/(login)/actions.ts updateAccount': { access: 'user', input: 'validated', limit: 'updateAccount' },
+  'app/(login)/actions.ts removeTeamMember': { access: 'user', input: 'validated', limit: 'removeTeamMember' },
+  'app/(login)/actions.ts inviteTeamMember': { access: 'user', input: 'validated', limit: 'inviteTeamMember' },
+  'lib/payments/actions.ts checkoutAction': { access: 'team', input: 'validated', limit: 'checkout' },
+  'lib/payments/actions.ts customerPortalAction': { access: 'team', input: 'none', limit: 'customerPortal' },
+  'src/i18n/actions.ts setLocale': { access: 'public', input: 'validated', limit: 'setLocale' },
+  'src/font-scale/actions.ts setFontScale': { access: 'public', input: 'validated', limit: 'setFontScale' },
   // Both answer null when signed out, and only ever the caller's own data.
-  'app/api/user/route.ts GET': { access: 'public', limit: 'readUser' },
-  'app/api/team/route.ts GET': { access: 'public', limit: 'readTeam' },
+  'app/api/user/route.ts GET': { access: 'public', input: 'none', limit: 'readUser' },
+  'app/api/team/route.ts GET': { access: 'public', input: 'none', limit: 'readTeam' },
   // Stripe redirects the browser here; the session must belong to the signed-in user.
-  'app/api/stripe/checkout/route.ts GET': { access: 'user', limit: 'checkoutReturn', changesState: true },
-  'app/api/stripe/webhook/route.ts POST': { access: 'signature', limit: 'webhookFailure' }
+  'app/api/stripe/checkout/route.ts GET': { access: 'user', input: 'validated', limit: 'checkoutReturn', changesState: true },
+  'app/api/stripe/webhook/route.ts POST': { access: 'signature', input: 'validated', limit: 'webhookFailure' }
 };
 
 const PROOF_OF_ACCESS = {
@@ -39,6 +41,12 @@ const PROOF_OF_ACCESS = {
   user: /\bvalidatedActionWithUser\(|\bgetUser\(\)/,
   team: /\bwithTeam\(/,
   signature: /\bconstructEvent\(/
+};
+
+const PROOF_OF_INPUT = {
+  validated: /\b(validatedAction|validatedActionWithUser|isLocale|isFontScale|constructEvent)\(|\.safeParse\(/,
+  // No parameters, or a wrapped action that ignores the form data.
+  none: /\bexport async function \w+\(\)|\basync \(_[,)]/
 };
 
 /** The policy is an argument of a call that enforces it. */
@@ -101,6 +109,10 @@ describe('endpoint inventory', () => {
     const source = endpoints.get(endpoint);
     expect(source).toMatch(PROOF_OF_ACCESS[access]);
     expect(source).toMatch(enforces(limit));
+  });
+
+  it.each(Object.entries(ENDPOINTS))('%s validates its input or takes none', (endpoint, { input }) => {
+    expect(endpoints.get(endpoint)).toMatch(PROOF_OF_INPUT[input]);
   });
 
   it('gives every endpoint its own limit', () => {
@@ -167,6 +179,17 @@ describe('lint rules for security', () => {
     ['no-restricted-syntax', 'components/example.tsx', 'export const Field = () => <Input name="nickname" type="text" required />;'],
     ['no-restricted-syntax', 'components/example.tsx', 'export const Field = () => <PasswordInput name="secret" />;'],
     ['react/no-danger', 'components/example.tsx', 'export const Item = () => <p dangerouslySetInnerHTML={{ __html: "" }} />;'],
+    ['no-restricted-syntax', 'components/example.tsx', `const props = { 'dangerouslySetInnerHTML': { __html: "" } }; export const Item = () => <p {...props} />;`],
+    ['no-restricted-properties', 'lib/example.ts', 'export const show = (props: Props, html: string) => { props.dangerouslySetInnerHTML = { __html: html }; };'],
+    ['react/jsx-no-target-blank', 'components/example.tsx', 'export const Item = () => <a href="https://example.com" target="_blank">Open</a>;'],
+    ['react/jsx-no-target-blank', 'components/example.tsx', 'export const Item = () => <a href="https://example.com" target="_blank" rel="noopener">Open</a>;'],
+    ['react/jsx-no-target-blank', 'app/example.tsx', 'export const Item = ({ url }: ItemProps) => <Link href={url} target="_blank">Open</Link>;'],
+    ['react/jsx-no-target-blank', 'app/example.tsx', 'export const Item = () => <form action="https://example.com" target="_blank" />;'],
+    ['no-restricted-globals', 'components/example.tsx', "export const save = (token: string) => localStorage.setItem('token', token);"],
+    ['no-restricted-globals', 'lib/example.ts', "export const read = (): string | null => sessionStorage.getItem('token');"],
+    ['no-restricted-properties', 'components/example.tsx', "export const save = (token: string) => window.localStorage.setItem('token', token);"],
+    ['no-restricted-properties', 'lib/example.ts', "export const read = (): string | null => globalThis.sessionStorage.getItem('token');"],
+    ['no-restricted-globals', 'components/example.tsx', "export const load = () => fetch('/api/user');"],
     ['no-eval', 'lib/example.ts', 'export const run = (code: string): unknown => eval(code);'],
     ['no-new-func', 'lib/example.ts', 'export const run = (code: string): unknown => new Function(code);'],
     ['no-console', 'app/example.ts', "try { run(); } catch (error) { console.error('Failed', error); }"],
@@ -184,10 +207,31 @@ describe('lint rules for security', () => {
     expect(await errors(code, 'components/example.tsx')).not.toContain('no-restricted-syntax');
   }, 30_000);
 
+  it.each(['a', 'Link'])('accepts a new tab from <%s> with rel="noopener noreferrer"', async (element) => {
+    const code = `export const Item = ({ url }: ItemProps) => <${element} href={url} target="_blank" rel="noopener noreferrer">Open</${element}>;`;
+    expect(await errors(code, 'components/example.tsx')).not.toContain('react/jsx-no-target-blank');
+  }, 30_000);
+
   it('lets lib/env read the environment', async () => {
     expect(await errors('export const read = (name: string): string | undefined => process.env[name];', 'lib/env.ts'))
       .toEqual([]);
   }, 30_000);
+});
+
+describe('public settings', () => {
+  it('exist in no source file, since the browser bundle would contain them', () => {
+    const files = [...parsed.map(({ path }) => path), 'proxy.ts', 'instrumentation.ts', 'next.config.ts', '.env.example'];
+    expect(files.filter((path) => readFileSync(path, 'utf8').includes('NEXT_PUBLIC_'))).toEqual([]);
+  });
+});
+
+describe('dependencies', () => {
+  it('have exact versions, so an upgrade is always a reviewed change', () => {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+    const ranges = Object.entries({ ...dependencies, ...devDependencies })
+      .filter(([, version]) => !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version));
+    expect(ranges).toEqual([]);
+  });
 });
 
 describe('stylesheets', () => {

@@ -57,6 +57,11 @@ describe('security headers', () => {
     expect(nextConfig.serverActions?.allowedOrigins).toBeUndefined();
   });
 
+  it('puts no settings or source maps in the browser bundle', () => {
+    expect(nextConfig.env).toBeUndefined();
+    expect(nextConfig.productionBrowserSourceMaps).toBeFalsy();
+  });
+
   it('allows eval only in development', () => {
     expect(valueOf('development', 'Content-Security-Policy')).toContain("'unsafe-eval'");
     expect(valueOf('production', 'Content-Security-Policy')).not.toContain("'unsafe-eval'");
