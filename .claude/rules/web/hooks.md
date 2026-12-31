@@ -16,9 +16,13 @@ paths:
 
 Prefer project-local tooling. Do not wire hooks to remote one-off package execution.
 
+How the examples below work:
+- The hook receives JSON on stdin; the edited file is `tool_input.file_path`. The examples read it with `jq`, which must be installed.
+- Of the exit codes, only 2 reports a failure to Claude, with stderr as the message. Tools usually exit 1 and may print to stdout, hence `>&2 || exit 2`.
+
 ### Format on Save
 
-Use the project's existing formatter entrypoint after edits:
+Use the project's existing formatter entrypoint after edits. This example applies only when the project has Prettier installed:
 
 ```json
 {
@@ -26,8 +30,12 @@ Use the project's existing formatter entrypoint after edits:
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
-        "command": "pnpm prettier --write \"$FILE_PATH\"",
-        "description": "Format edited frontend files"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path'); case \"$f\" in *.css|*.scss|*.html|*.js|*.jsx|*.ts|*.tsx) pnpm prettier --write \"$f\" >&2 || exit 2;; esac"
+          }
+        ]
       }
     ]
   }
@@ -44,8 +52,12 @@ Equivalent local commands via `yarn prettier` or `npm exec prettier --` are fine
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
-        "command": "pnpm eslint --fix \"$FILE_PATH\"",
-        "description": "Run ESLint on edited frontend files"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path'); case \"$f\" in *.js|*.jsx|*.mjs|*.ts|*.tsx) pnpm eslint --fix \"$f\" >&2 || exit 2;; esac"
+          }
+        ]
       }
     ]
   }
@@ -62,8 +74,12 @@ Use `--incremental` so re-runs reuse the previous `.tsbuildinfo` (1-3s on unchan
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
-        "command": "timeout 60 pnpm tsc --noEmit --pretty false --incremental --tsBuildInfoFile node_modules/.cache/tsc-hook.tsbuildinfo",
-        "description": "Type-check after frontend edits (incremental + timeout-capped)"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path'); case \"$f\" in *.ts|*.tsx) timeout 60 pnpm tsc --noEmit --pretty false --incremental --tsBuildInfoFile node_modules/.cache/tsc-hook.tsbuildinfo >&2 || exit 2;; esac"
+          }
+        ]
       }
     ]
   }
@@ -79,14 +95,20 @@ If you're on Windows without GNU coreutils, swap `timeout 60` for a PowerShell w
 
 ### CSS Lint
 
+Applies only when the project has Stylelint installed:
+
 ```json
 {
   "hooks": {
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
-        "command": "pnpm stylelint --fix \"$FILE_PATH\"",
-        "description": "Lint edited stylesheets"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path'); case \"$f\" in *.css|*.scss) pnpm stylelint --fix \"$f\" >&2 || exit 2;; esac"
+          }
+        ]
       }
     ]
   }
@@ -105,8 +127,12 @@ Block oversized writes from tool input content, not from a file that may not exi
     "PreToolUse": [
       {
         "matcher": "Write",
-        "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const c=i.tool_input?.content||'';const lines=c.split('\\n').length;if(lines>800){console.error('[Hook] BLOCKED: File exceeds 800 lines ('+lines+' lines)');console.error('[Hook] Split into smaller modules');process.exit(2)}console.log(d)})\"",
-        "description": "Block writes that exceed 800 lines"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const c=i.tool_input?.content||'';const lines=c.replace(/\\n$/,'').split('\\n').length;if(lines>800){console.error('[Hook] BLOCKED: File exceeds 800 lines ('+lines+' lines)');console.error('[Hook] Split into smaller modules');process.exit(2)}})\""
+          }
+        ]
       }
     ]
   }
@@ -117,13 +143,19 @@ Block oversized writes from tool input content, not from a file that may not exi
 
 ### Final Build Verification
 
+Stop fires each time Claude finishes responding, not only when the session ends. `stop_hook_active` is true when Claude is already continuing because of a Stop hook; exiting then keeps a failing build from looping:
+
 ```json
 {
   "hooks": {
     "Stop": [
       {
-        "command": "pnpm build",
-        "description": "Verify the production build at session end"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -e '.stop_hook_active' >/dev/null && exit 0; pnpm build >&2 || exit 2"
+          }
+        ]
       }
     ]
   }
@@ -137,3 +169,5 @@ Recommended order:
 2. lint
 3. type check
 4. build verification
+
+Matching hooks run in parallel, so listing them in this order does not sequence them. Put steps that depend on each other in one script.
