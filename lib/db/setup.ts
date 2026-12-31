@@ -5,6 +5,7 @@ import readline from 'node:readline';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
+import { logError } from '@/lib/log';
 
 const execAsync = promisify(exec);
 
@@ -218,4 +219,4 @@ async function main() {
   console.log('🎉 Setup completed successfully!');
 }
 
-main().catch(console.error);
+main().catch((error: unknown) => logError('Setup failed.', error));

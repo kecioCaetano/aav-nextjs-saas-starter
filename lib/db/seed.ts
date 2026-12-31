@@ -5,6 +5,10 @@ import { people, peopleRoles, teams, teamMembers } from './schema';
 import { hashPassword } from '@/lib/auth/password';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { requireEnv } from '@/lib/env';
+import { logError } from '@/lib/log';
+
+// Outside seed(), whose failures are logged without their message.
+assertLocalDatabase(client.options.host);
 
 // lib/payments/stripe is server-only, which throws outside Next.
 const stripe = new Stripe(requireEnv('STRIPE_SECRET_KEY'), {
@@ -48,8 +52,6 @@ async function createStripeProducts() {
 }
 
 async function seed() {
-  assertLocalDatabase(client.options.host);
-
   const email = 'test@test.com';
   const password = 'admin123';
   const passwordHash = await hashPassword(password);
@@ -93,7 +95,7 @@ async function seed() {
 
 seed()
   .catch((error: unknown) => {
-    console.error('Seed process failed:', error);
+    logError('Seed process failed.', error);
     process.exit(1);
   })
   .finally(() => {

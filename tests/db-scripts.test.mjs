@@ -20,6 +20,13 @@ describe('seed guard', () => {
   });
 });
 
+describe('script failures', () => {
+  it.each(['seed', 'setup'])('%s logs its final error without the message', (script) => {
+    const lastCatch = readFileSync(`lib/db/${script}.ts`, 'utf8').split('.catch(').at(-1);
+    expect(lastCatch).toMatch(/^\(error: unknown\) => (\{\s*)?logError\(/);
+  });
+});
+
 describe('setup script', () => {
   const setup = readFileSync('lib/db/setup.ts', 'utf8');
 
