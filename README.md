@@ -141,6 +141,8 @@ Use the included setup script to create your `.env` file:
 pnpm db:setup
 ```
 
+Or copy `.env.example`, which lists every setting, to `.env` and fill it in.
+
 Run the database migrations and seed the database with a default user and team:
 
 ```bash

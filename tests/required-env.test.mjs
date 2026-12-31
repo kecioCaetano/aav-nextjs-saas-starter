@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { register } from '../instrumentation';
 import { assertProductionEnv } from '../lib/required-env';
@@ -40,6 +42,28 @@ describe('production settings', () => {
   it('reports every problem at once', () => {
     expect(() => assertProductionEnv({ ...valid, AUTH_SECRET: 'short', RESEND_API_KEY: undefined }))
       .toThrow(/AUTH_SECRET must.*RESEND_API_KEY is missing/);
+  });
+});
+
+describe('.env.example', () => {
+  const example = Object.fromEntries(
+    readFileSync('.env.example', 'utf8').split('\n').filter((line) => /^\w+=/.test(line)).map((line) => line.split('=', 2))
+  );
+
+  it('lists every required setting', () => {
+    expect(Object.keys(example)).toEqual(expect.arrayContaining(Object.keys(valid)));
+  });
+
+  it('leaves secrets blank, so a forgotten one is reported by name', () => {
+    const secrets = Object.entries(example).filter(([name]) => /SECRET|KEY/.test(name));
+    expect(secrets.filter(([, value]) => value)).toEqual([]);
+  });
+
+  it('is the only environment file git accepts', () => {
+    const files = ['.env', '.env.local', '.env.production', '.env.test', '.env.bak', '.env.example'];
+    // --no-index applies the ignore rules to tracked files too.
+    const ignored = execFileSync('git', ['check-ignore', '--no-index', ...files], { encoding: 'utf8' });
+    expect(ignored.trim().split('\n')).toEqual(files.slice(0, -1));
   });
 });
 
