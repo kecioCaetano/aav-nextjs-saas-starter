@@ -225,6 +225,15 @@ describe('public settings', () => {
   });
 });
 
+describe('dependencies', () => {
+  it('have exact versions, so an upgrade is always a reviewed change', () => {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+    const ranges = Object.entries({ ...dependencies, ...devDependencies })
+      .filter(([, version]) => !/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version));
+    expect(ranges).toEqual([]);
+  });
+});
+
 describe('stylesheets', () => {
   it('load nothing from other sites', () => {
     const stylesheets = ['app', 'components', 'src', 'styles'].flatMap((directory) =>

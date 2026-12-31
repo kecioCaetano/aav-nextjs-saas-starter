@@ -9,3 +9,5 @@ allowBuilds:
 overrides:
   'next>postcss': ^8.5.35
   'next>sharp': ^0.35.6
+# `pnpm add` writes exact versions; tests/security-style.test.mjs rejects ranges.
+saveExact: true
