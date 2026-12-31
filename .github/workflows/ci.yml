@@ -86,3 +86,6 @@ jobs:
       - run: pnpm test:e2e security-headers
         env:
           TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci
+      - run: pnpm test:performance
+        env:
+          TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci

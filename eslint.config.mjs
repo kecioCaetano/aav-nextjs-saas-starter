@@ -221,7 +221,7 @@ const config = [
   },
   {
     // Where settings are read or checked; these two configs run outside the app.
-    files: ['lib/env.ts', 'instrumentation.ts', 'next.config.ts', 'playwright.config.mjs'],
+    files: ['lib/env.ts', 'instrumentation.ts', 'next.config.ts', 'playwright.config.mjs', 'playwright.performance.config.mjs'],
     rules: { 'no-restricted-properties': ['error', ...unsafeProperties] }
   },
   {
