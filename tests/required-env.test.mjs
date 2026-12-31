@@ -21,10 +21,12 @@ describe('production settings', () => {
   it.each(Object.keys(valid))('names a missing or blank %s', (name) => {
     expect(() => assertProductionEnv({ ...valid, [name]: undefined })).toThrow(`${name} is missing`);
     expect(() => assertProductionEnv({ ...valid, [name]: ' ' })).toThrow(`${name} is missing`);
+    expect(() => assertProductionEnv({ ...valid, [name]: ' '.repeat(32) })).toThrow(`${name} is missing`);
   });
 
   it.each([
     ['AUTH_SECRET', 'short-secret'],
+    ['AUTH_SECRET', `short-secret${' '.repeat(32)}`],
     ['BASE_URL', 'http://app.example.test'],
     ['BASE_URL', 'app.example.test'],
     ['POSTGRES_URL', 'mysql://user:db-password@db.example.test/app']
