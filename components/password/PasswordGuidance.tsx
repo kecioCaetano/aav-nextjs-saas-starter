@@ -4,7 +4,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH
 } from '@/lib/auth/password-policy';
-import { estimatePasswordStrength } from '@/lib/auth/password-strength';
+import { usePasswordStrength } from './use-password-strength';
 
 const strengthColors = [
   'bg-red-600',
@@ -28,7 +28,7 @@ export function PasswordGuidance({
   const t = useTranslations('PasswordPolicy');
   const isLengthValid = hasValidPasswordLength(password);
   const hasMatch = !!password && password === confirmation;
-  const strength = estimatePasswordStrength(password);
+  const strength = usePasswordStrength(password);
   const strengthText = strength === null ? t('strengthNotRated') : t(`strength${strength}`);
   const score = strength === null ? 0 : strength + 1;
   const meterColor = strength === null ? '' : strengthColors[strength];

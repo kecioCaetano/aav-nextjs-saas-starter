@@ -15,7 +15,13 @@ const modules = {
   schema: '(^|/)db/schema(/.*)?$'
 };
 
-const restrictedImports = [
+// .claude/rules/web/performance.md: hundreds of kilobytes of dictionaries.
+const estimatorImports = ['^@zxcvbn-ts/', '(^|/)password-strength' + extension + '$'].map((regex) => ({
+  regex,
+  allowTypeImports: true,
+  message: 'Load the strength estimator on demand with import().'
+}));
+const dataImports = [
   { regex: modules.orm, message: queryMessage },
   { regex: modules.client, message: queryMessage },
   {
@@ -30,6 +36,7 @@ const restrictedImports = [
     message: 'Import schema types with "import type"; tables belong to the repositories.'
   }
 ];
+const restrictedImports = [...dataImports, ...estimatorImports];
 
 // no-restricted-imports does not see import() or require().
 const restrictedDynamicImports = Object.values(modules).flatMap((pattern) => {
@@ -156,7 +163,18 @@ const unlimitedInput = {
     ':not(:has(> JSXSpreadAttribute))',
   message: 'Set maxLength to the limit in the Zod schema (lib/auth/constants).'
 };
-const sourceSyntax = [...restrictedDynamicImports, formDataCast, ...embeddedContent];
+// .claude/rules/web/performance.md.
+const slowPatterns = [
+  {
+    selector: 'JSXOpeningElement[name.name="Image"] > JSXAttribute[name.name="priority"]',
+    message: 'Give hero images preload, loading="eager" and fetchPriority="high".'
+  },
+  {
+    selector: 'CallExpression[callee.property.name="addEventListener"][arguments.0.value=/^(scroll|resize)$/]',
+    message: 'Use IntersectionObserver, ResizeObserver or CSS.'
+  }
+];
+const sourceSyntax = [...restrictedDynamicImports, formDataCast, ...embeddedContent, ...slowPatterns];
 
 const config = [
   { ignores: ['.next/**', '.next-e2e/**', 'node_modules/**', 'next-env.d.ts', 'lib/db/migrations/**'] },
@@ -169,6 +187,10 @@ const config = [
       'react-hooks/exhaustive-deps': 'error',
       'react-hooks/set-state-in-effect': 'error'
     }
+  },
+  {
+    // .claude/rules/web/performance.md: next/image sets dimensions, formats and lazy loading.
+    rules: { '@next/next/no-img-element': 'error' }
   },
   {
     // .claude/rules/typescript/coding-style.md.
@@ -221,7 +243,7 @@ const config = [
   },
   {
     // Where settings are read or checked; these two configs run outside the app.
-    files: ['lib/env.ts', 'instrumentation.ts', 'next.config.ts', 'playwright.config.mjs'],
+    files: ['lib/env.ts', 'instrumentation.ts', 'next.config.ts', 'playwright.config.mjs', 'playwright.performance.config.mjs'],
     rules: { 'no-restricted-properties': ['error', ...unsafeProperties] }
   },
   {
@@ -232,6 +254,11 @@ const config = [
       '@typescript-eslint/no-restricted-imports': ['error', { patterns: restrictedImports }],
       'no-restricted-syntax': ['error', ...sourceSyntax]
     }
+  },
+  {
+    // The estimator itself, and the server's check for common passwords.
+    files: ['lib/auth/password-strength.ts', 'lib/auth/password.ts'],
+    rules: { '@typescript-eslint/no-restricted-imports': ['error', { patterns: dataImports }] }
   },
   {
     // Every JSON response uses the ApiResponse envelope. A later block replaces a rule's

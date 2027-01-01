@@ -6,6 +6,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
+    "test:performance": "node tests/e2e/run.mjs --config playwright.performance.config.mjs",
     "db:setup": "tsx lib/db/setup.ts",
     "db:seed": "tsx lib/db/seed.ts",
     "db:generate": "drizzle-kit generate",

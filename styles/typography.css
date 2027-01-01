@@ -9,9 +9,3 @@ html[data-font-scale='large'] {
 html[data-font-scale='extra-large'] {
   font-size: 125%;
 }
-
-@layer utilities {
-  body {
-    font-family: "Manrope", Arial, Helvetica, sans-serif;
-  }
-}

@@ -16,10 +16,14 @@ describe('web coding style', () => {
   it.each([
     ['the brand palette comes from brand-* tokens', /-orange-\d/],
     ['theme color pairs come from role tokens', /text-gray-(900|700|600|500) dark:text-(foreground|card-foreground|muted-foreground)|border-gray-[23]00 dark:border-border/],
-    ['status text comes from danger and success tokens', /text-(red|green)-500/],
-    ['transitions name compositor-friendly or paint properties', /transition-all|transition-\[[^\]]*(width|height|top|left|margin|padding|font-size)/]
+    ['status text comes from danger and success tokens', /text-(red|green)-500/]
   ])('%s', (_rule, pattern) => {
     expect(offenders(components, pattern)).toEqual([]);
+  });
+
+  it('transitions name compositor-friendly or paint properties', () => {
+    const paths = [...['app', 'components', 'src'].flatMap((dir) => files(dir, '.tsx')), ...files('hooks', '.ts'), ...files('styles', '.css')];
+    expect(offenders(paths, /transition-all|transition-\[[^\]]*(width|height|top|left|margin|padding|font-size)|transition(-property)?:[^;]*\b(all|width|height|top|left|margin|padding|font-size)\b/)).toEqual([]);
   });
 
   it('keeps stylesheets in styles/', () => {

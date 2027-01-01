@@ -26,7 +26,11 @@ const NAMED_SECRET =
 const HARMLESS = {
   'lib/db/seed.ts password': 'the documented demo account; the seed refuses non-local databases',
   'playwright.config.mjs AUTH_SECRET': 'signs sessions of the isolated browser-test server',
-  'playwright.config.mjs STRIPE_SECRET_KEY': 'a placeholder; browser tests never call Stripe'
+  'playwright.config.mjs STRIPE_SECRET_KEY': 'a placeholder; browser tests never call Stripe',
+  'playwright.performance.config.mjs AUTH_SECRET': 'signs sessions of the isolated performance-test server',
+  'playwright.performance.config.mjs STRIPE_SECRET_KEY': 'a placeholder; performance tests never call Stripe',
+  'playwright.performance.config.mjs STRIPE_WEBHOOK_SECRET': 'a placeholder; performance tests receive no webhooks',
+  'playwright.performance.config.mjs RESEND_API_KEY': 'a placeholder; performance tests send no email'
 };
 
 const isAppSource = (path) => /\.[cm]?[jt]sx?$/.test(path) && !path.startsWith('tests/');

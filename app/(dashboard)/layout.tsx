@@ -1,30 +1,18 @@
-"use client";
-
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { useUser } from "@/hooks/use-user";
+import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { ModeToggle } from "@/components/preferences/ModeToggle";
 import { LanguageSwitcher } from "@/components/preferences/LanguageSwitcher";
 import { FontScaleSwitcher } from "@/components/preferences/FontScaleSwitcher";
+import { SignUpLink } from "./SignUpLink";
+import { UserLink } from "./UserLink";
 
-function UserLink() {
-  const t = useTranslations("Header");
-  const { data: user } = useUser();
-
-  if (user) return null;
-
-  return (
-    <Button asChild className="rounded-sm">
-      <Link href="/sign-up">{t("signUp")}</Link>
-    </Button>
-  );
-}
-
-function Header() {
-  const t = useTranslations("Header");
+async function Header() {
+  const t = await getTranslations("Header");
+  // Visitors see the button at once, and signed-in people never see it flash.
+  const hasSession = (await cookies()).has("session");
   return (
     <header className="border-b border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-4">
@@ -48,7 +36,7 @@ function Header() {
           <FontScaleSwitcher />
           <LanguageSwitcher />
           <ModeToggle />
-          <Suspense fallback={<div className="h-9" />}>
+          <Suspense fallback={hasSession ? null : <SignUpLink />}>
             <UserLink />
           </Suspense>
         </nav>

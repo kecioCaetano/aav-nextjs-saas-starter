@@ -21,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const manrope = Manrope({ subsets: ["latin"] });
+// next/font puts its size-adjusted fallback first; these are for systems without Arial.
+const manrope = Manrope({ subsets: ["latin"], fallback: ["Arial", "Helvetica", "sans-serif"] });
 
 type RootLayoutProps = {
   children: React.ReactNode;

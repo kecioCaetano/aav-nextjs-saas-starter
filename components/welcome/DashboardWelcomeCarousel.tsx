@@ -11,6 +11,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@/components/ui/button";
 
 const ROTATION_INTERVAL = 10000;
+const SLIDE_COUNT = 3;
 
 type EmblaApi = ReturnType<typeof useEmblaCarousel>[1];
 
@@ -27,7 +28,7 @@ function useCarouselSelection(emblaApi: EmblaApi) {
   }, [emblaApi]);
 
   const selectedIndex = useSyncExternalStore(subscribe, () => emblaApi?.selectedScrollSnap() ?? 0, () => 0);
-  const snapCount = useSyncExternalStore(subscribe, () => emblaApi?.scrollSnapList().length ?? 0, () => 0);
+  const snapCount = useSyncExternalStore(subscribe, () => emblaApi?.scrollSnapList().length ?? SLIDE_COUNT, () => SLIDE_COUNT);
   return { selectedIndex, snapCount };
 }
 
@@ -132,7 +133,9 @@ function IntroSlide() {
           alt={t("modernImageAlt")}
           width={563}
           height={452}
-          priority
+          preload
+          loading="eager"
+          fetchPriority="high"
           sizes="(min-width: 1024px) 44rem, 80vw"
           className="aspect-[16/9] w-full object-cover"
         />
@@ -293,7 +296,7 @@ function CarouselControls() {
   const { emblaApi, selectedIndex, snapCount, isPaused, canPause, togglePause } = useCarousel();
   return (
     <div className="mt-6 flex items-center justify-between gap-4">
-      {!!canPause && (
+      {canPause ? (
         <Button
           type="button"
           variant="outline"
@@ -303,6 +306,9 @@ function CarouselControls() {
         >
           {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
         </Button>
+      ) : (
+        // Keeps the other controls in place until the browser says that motion is allowed.
+        <span className="size-9" aria-hidden="true" />
       )}
       <StepButton
         onClick={() => emblaApi?.scrollPrev()}

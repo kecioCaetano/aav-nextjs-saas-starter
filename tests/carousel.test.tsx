@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import { DashboardWelcomeCarousel } from '@/components/welcome/DashboardWelcomeCarousel';
@@ -147,4 +148,13 @@ describe('rotation', () => {
     wait(ROTATION_INTERVAL);
     expect(api.scrollNext).not.toHaveBeenCalled();
   });
+});
+
+test('renders every control on the server, so none appears later', () => {
+  const html = renderToString(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DashboardWelcomeCarousel />
+    </NextIntlClientProvider>
+  );
+  expect(html.match(new RegExp(`<button[^>]*aria-label="${copy.slideLabel} \\d"`, 'g'))).toHaveLength(3);
 });

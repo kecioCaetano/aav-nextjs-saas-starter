@@ -67,7 +67,9 @@ function HeroImage() {
           alt={intro("modernImageAlt")}
           width={563}
           height={452}
-          priority
+          preload
+          loading="eager"
+          fetchPriority="high"
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="aspect-[5/4] w-full object-cover"
         />
