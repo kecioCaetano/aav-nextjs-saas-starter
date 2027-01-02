@@ -16,31 +16,15 @@
     "historicYardAlt": "Historic photograph of a scrap processing yard",
     "ctaEyebrow": "A clearer way forward",
     "ctaTitle": "Turn your data into opportunity.",
-    "ctaDescription": "Cut through the clutter, automate your heaviest workflows, and uncover hidden value in your data. Step inside and start engineering your success.",
-    "carouselDescription": "carousel",
-    "slideDescription": "slide",
-    "slideLabel": "Slide",
-    "carouselPrevious": "Previous slide",
-    "carouselNext": "Next slide",
-    "carouselPause": "Pause slide rotation",
-    "carouselResume": "Resume slide rotation"
+    "ctaDescription": "Cut through the clutter, automate your heaviest workflows, and uncover hidden value in your data. Step inside and start engineering your success."
   },
-  "HomePage": {
-    "title": "Welcome to the Proller solution system",
-    "headline": "Build Your SaaS",
-    "headlineAccent": "Faster Than Ever",
-    "intro": "Launch your SaaS product in record time with our powerful, ready-to-use template. Packed with modern technologies and essential integrations.",
-    "deploy": "Deploy your own",
-    "reactTitle": "Next.js and React",
-    "reactDescription": "Leverage the power of modern web technologies for optimal performance and developer experience.",
-    "databaseTitle": "Postgres and Drizzle ORM",
-    "databaseDescription": "Robust database solution with an intuitive ORM for efficient data management and scalability.",
-    "stripeTitle": "Stripe Integration",
-    "stripeDescription": "Seamless payment processing and subscription management with industry-leading Stripe integration.",
-    "ctaTitle": "Ready to launch your SaaS?",
-    "ctaDescription": "Our template provides everything you need to get your SaaS up and running quickly. Don't waste time on boilerplate - focus on what makes your product unique.",
-    "viewCode": "View the code",
-    "copy": "Copy to clipboard"
+  "Home": {
+    "greeting": "Welcome, {name}",
+    "greetingWithoutName": "Welcome",
+    "members": "Team members",
+    "manageTeam": "Manage team",
+    "viewTeam": "View team",
+    "viewActivity": "View all activity"
   },
   "Menu": {
     "welcome": "Welcome",
@@ -51,6 +35,7 @@
     "settings": "Settings",
     "admin": "Admin",
     "menus": "Menus",
+    "menusUnavailable": "Menu management is not available yet.",
     "toggleSidebar": "Toggle sidebar",
     "sidebarNavigation": "Dashboard navigation"
   },
@@ -65,7 +50,7 @@
     "label": "Select language",
     "error": "Could not change language. Please try again."
   },
-  "Metadata": { "description": "Management tool for your junk yard business" },
+  "Metadata": { "description": "Management tool for your auto recycling business" },
   "Header": {
     "pricing": "Pricing",
     "signUp": "Sign Up",

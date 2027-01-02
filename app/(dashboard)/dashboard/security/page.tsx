@@ -69,12 +69,12 @@ function PendingButton({
     <Button type="submit" {...buttonProps}>
       {isPending ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="animate-spin" />
           {pendingLabel}
         </>
       ) : (
         <>
-          <Icon className="mr-2 h-4 w-4" />
+          <Icon />
           {label}
         </>
       )}
@@ -150,12 +150,12 @@ function ChangePasswordCard() {
   }, {});
 
   return (
-    <Card className="mb-8">
+    <Card className="mb-12">
       <CardHeader>
         <CardTitle>{t('password')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4" action={passwordAction}>
+        <form className="max-w-lg space-y-5" action={passwordAction}>
           <PasswordFormFields
             newPassword={password}
             confirmation={confirmation}
@@ -169,7 +169,6 @@ function ChangePasswordCard() {
             <p className="text-success text-sm">{passwordState.success}</p>
           )}
           <PendingButton
-            className="bg-brand-500 hover:bg-brand-600 text-white"
             disabled={isPasswordPending || !isValid}
             isPending={isPasswordPending}
             pendingLabel={t('updating')}
@@ -190,15 +189,15 @@ function DeleteAccountCard() {
   >(deleteAccount, {});
 
   return (
-    <Card>
+    <Card tone="danger">
       <CardHeader>
-        <CardTitle>{t('deleteAccount')}</CardTitle>
+        <CardTitle className="text-danger">{t('deleteAccount')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-hint mb-4">
+        <p className="text-sm text-body-copy mb-5">
           {t('deleteWarning')}
         </p>
-        <form action={deleteAction} className="space-y-4">
+        <form action={deleteAction} className="max-w-lg space-y-5">
           <div>
             <Label htmlFor="delete-password" className="mb-2">
               {t('confirmPassword')}
@@ -217,7 +216,6 @@ function DeleteAccountCard() {
           )}
           <PendingButton
             variant="destructive"
-            className="bg-red-600 hover:bg-red-700"
             disabled={isDeletePending}
             isPending={isDeletePending}
             pendingLabel={t('deleting')}
@@ -235,7 +233,7 @@ export default function SecurityPage() {
 
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium bold text-heading mb-6">
+      <h1 className="title-page mb-6 lg:mb-8">
         {t('title')}
       </h1>
       <ChangePasswordCard />

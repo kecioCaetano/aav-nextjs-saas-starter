@@ -6,6 +6,7 @@ import { hashPassword } from '@/lib/auth/password';
 import { ACCOUNT_ROLE_ID, LEADER_ROLE_ID } from '@/lib/auth/constants';
 import { requireEnv } from '@/lib/env';
 import { logError } from '@/lib/log';
+import { TRIAL_DAYS } from '@/lib/payments/trial';
 
 // Outside seed(), whose failures are logged without their message.
 assertLocalDatabase(client.options.host);
@@ -29,7 +30,7 @@ async function createStripeProducts() {
     currency: 'usd',
     recurring: {
       interval: 'month',
-      trial_period_days: 7,
+      trial_period_days: TRIAL_DAYS,
     },
   });
 
@@ -44,7 +45,7 @@ async function createStripeProducts() {
     currency: 'usd',
     recurring: {
       interval: 'month',
-      trial_period_days: 7,
+      trial_period_days: TRIAL_DAYS,
     },
   });
 

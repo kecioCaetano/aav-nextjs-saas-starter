@@ -9,6 +9,30 @@ import { Button } from "@/components/ui/button";
 import { signOut } from "@/app/(login)/actions";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 
+type MobileBarProps = { isOpen: boolean; onToggle: () => void };
+
+function MobileBar({ isOpen, onToggle }: MobileBarProps) {
+  const pathname = usePathname();
+  const t = useTranslations("Menu");
+  return (
+    <div className="flex items-center justify-between border-b border-hairline bg-card px-4 py-2 lg:hidden">
+      <span className="title-section">
+        {pathname === "/dashboard" ? t("welcome") : t("settings")}
+      </span>
+      <Button
+        className="-mr-2"
+        variant="ghost"
+        size="icon"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+      >
+        <Menu className="size-6" />
+        <span className="sr-only">{t("toggleSidebar")}</span>
+      </Button>
+    </div>
+  );
+}
+
 type DashboardShellProps = {
   children: React.ReactNode;
 };
@@ -16,10 +40,8 @@ type DashboardShellProps = {
 export function DashboardShell({
   children,
 }: DashboardShellProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const t = useTranslations("Menu");
 
   async function handleSignOut() {
     await signOut();
@@ -29,32 +51,31 @@ export function DashboardShell({
     router.push("/");
   }
 
-  return (
-    <div className="flex flex-col min-h-[calc(100dvh-68px)] max-w-7xl mx-auto w-full">
-      {/* Mobile header */}
-      <div className="lg:hidden flex items-center justify-between bg-white dark:bg-background border-b border-hairline p-4">
-        <span className="font-medium">
-          {pathname === "/dashboard" ? t("welcome") : t("settings")}
-        </span>
-        <Button
-          className="-mr-3"
-          variant="ghost"
-          onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}
-        >
-          <Menu className="h-6 w-6" />
-          <span className="sr-only">{t("toggleSidebar")}</span>
-        </Button>
-      </div>
+  function handleKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "Escape") setIsSidebarOpen(false);
+  }
 
-      <div className="flex flex-1 overflow-hidden h-full">
+  return (
+    <div className="flex flex-1 flex-col max-w-7xl mx-auto w-full lg:pl-8" onKeyDown={handleKeyDown}>
+      <MobileBar isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen((isOpen) => !isOpen)} />
+
+      <div className="relative flex flex-1 overflow-hidden">
         <Sidebar
           isOpen={isSidebarOpen}
           onNavigate={() => setIsSidebarOpen(false)}
           onSignOut={handleSignOut}
         />
 
+        {!!isSidebarOpen && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 z-30 bg-plate/60 animate-in fade-in-0 duration-panel lg:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+          />
+        )}
+
         {/* Main content */}
-        <main className="flex-1 overflow-y-auto p-0 lg:p-4">{children}</main>
+        <main className="flex-1 overflow-y-auto p-0 lg:py-4">{children}</main>
       </div>
     </div>
   );

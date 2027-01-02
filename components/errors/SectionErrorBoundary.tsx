@@ -9,7 +9,7 @@ type SectionErrorProps = { title: string };
 
 function SectionError({ title }: SectionErrorProps, { retry }: ErrorInfo) {
   return (
-    <Card className="mb-8">
+    <Card className="mb-10">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>

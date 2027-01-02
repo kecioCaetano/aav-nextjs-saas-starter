@@ -83,7 +83,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e security-headers
+      - run: pnpm test:e2e security-headers accessibility
         env:
           TEST_DATABASE_URL: postgres://ci:ci@127.0.0.1:5432/ci
       - run: pnpm test:performance

@@ -6,7 +6,7 @@ import { FontScaleSwitcher } from '@/components/preferences/FontScaleSwitcher';
 export function AuthHeader() {
   return (
     <header className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)] items-center gap-2 sm:gap-4 [&_select]:w-full">
-      <Link href="/" className="min-w-0">
+      <Link href="/" className="focus-ring min-w-0 rounded-sm">
         <Image
           src="/images/proller-logo.svg"
           alt="Proller"

@@ -13,12 +13,9 @@ const offenders = (paths, pattern) =>
   paths.filter((path) => pattern.test(readFileSync(path, 'utf8')));
 
 describe('web coding style', () => {
-  it.each([
-    ['the brand palette comes from brand-* tokens', /-orange-\d/],
-    ['theme color pairs come from role tokens', /text-gray-(900|700|600|500) dark:text-(foreground|card-foreground|muted-foreground)|border-gray-[23]00 dark:border-border/],
-    ['status text comes from danger and success tokens', /text-(red|green)-500/]
-  ])('%s', (_rule, pattern) => {
-    expect(offenders(components, pattern)).toEqual([]);
+  it('colors come from the tokens, not from the Tailwind palette', () => {
+    const palette = /-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|(bg|text|border)-(white|black)\b/;
+    expect(offenders(components, palette)).toEqual([]);
   });
 
   it('transitions name compositor-friendly or paint properties', () => {

@@ -55,6 +55,7 @@ describe('billing is Leader-only', () => {
       .rejects.toThrow('redirect:https://checkout.stripe.com/c/1');
     expect(await createCustomerPortalSession(team)).toEqual({ url: 'https://billing.stripe.com/p/1' });
     expect(mocks.hasLeaderRole).toHaveBeenCalledWith(99);
+    expect(mocks.createCheckout.mock.calls[0][0].subscription_data).toEqual({ trial_period_days: 14 });
   });
 
   it('sends other members to the dashboard without calling Stripe', async () => {

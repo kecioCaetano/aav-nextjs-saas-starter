@@ -5,29 +5,34 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-}
-
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-hairline outline-ring;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    @apply bg-plate text-plate-foreground;
+  }
+}
+
+/* The diagonal of the logo's cut mark, used as texture on plates. */
+@utility plate-hatch {
+  background-image: repeating-linear-gradient(135deg, var(--plate-line) 0 1px, transparent 1px 0.75rem);
+}
+
+/* One focus style for everything that takes focus. */
+@utility focus-ring {
+  @apply outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

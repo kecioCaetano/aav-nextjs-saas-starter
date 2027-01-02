@@ -13,10 +13,7 @@ import { EMAIL_MAX_LENGTH } from "@/lib/auth/constants";
 import type { ActionState } from "@/lib/auth/middleware";
 import { PASSWORD_MAX_INPUT_LENGTH } from "@/lib/auth/password-policy";
 import { signIn, signUp } from "./actions";
-import { AuthHeader } from "./AuthHeader";
-
-const inputClassName =
-  "appearance-none rounded-sm relative block w-full px-3 py-2 border border-gray-300 dark:border-input placeholder-gray-500 dark:placeholder:text-muted-foreground text-heading focus:outline-none focus:ring-brand-500 focus:border-brand-500 focus:z-10 sm:text-sm";
+import { AuthFrame } from "./AuthFrame";
 
 type AuthMode = "signin" | "signup";
 
@@ -29,15 +26,10 @@ function LoginField({
 }: LoginFieldProps) {
   return (
     <div>
-      <Label
-        htmlFor={id}
-        className="block text-sm font-medium text-label"
-      >
+      <Label htmlFor={id} className="mb-2">
         {label}
       </Label>
-      <div className="mt-1">
-        <Input id={id} name={id} className={inputClassName} {...inputProps} />
-      </div>
+      <Input id={id} name={id} {...inputProps} />
     </div>
   );
 }
@@ -48,14 +40,10 @@ function SubmitButton({ isPending, mode }: SubmitButtonProps) {
   const t = useTranslations("Login");
   const label = mode === "signin" ? t("signIn") : t("signUp");
   return (
-    <Button
-      type="submit"
-      className="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-sm shadow-sm text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
-      disabled={isPending}
-    >
+    <Button type="submit" size="lg" className="w-full" disabled={isPending}>
       {isPending ? (
         <>
-          <Loader2 className="animate-spin mr-2 h-4 w-4" />
+          <Loader2 className="animate-spin" />
           {t("loading")}
         </>
       ) : (
@@ -82,26 +70,15 @@ function ModeSwitch({
   const href = query ? `${path}?${query}` : path;
 
   return (
-    <div className="mt-6">
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-field-border" />
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-gray-50 dark:bg-background text-hint">
-            {mode === "signin" ? t("newUser") : t("existingUser")}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <Link
-          href={href}
-          className="w-full flex justify-center py-2 px-4 border border-field-border rounded-sm shadow-sm text-sm font-medium text-label bg-white dark:bg-card hover:bg-gray-50 dark:hover:bg-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500"
-        >
+    <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
+      <p className="text-sm text-body-copy">
+        {mode === "signin" ? t("newUser") : t("existingUser")}
+      </p>
+      <Button asChild variant="outline" className="h-auto min-h-10 shrink py-2 text-center whitespace-normal">
+        <Link href={href}>
           {mode === "signin" ? t("createAccount") : t("existingAccount")}
         </Link>
-      </div>
+      </Button>
     </div>
   );
 }
@@ -115,7 +92,7 @@ function FormMessages({ state }: FormMessagesProps) {
         <div className="text-danger text-sm">{state.error}</div>
       )}
       {!!state?.success && (
-        <div className="text-green-600 text-sm" role="status">{state.success}</div>
+        <div className="text-success text-sm" role="status">{state.success}</div>
       )}
     </>
   );
@@ -138,7 +115,7 @@ function LoginForm({
 }: LoginFormProps) {
   const t = useTranslations("Login");
   return (
-    <form className="space-y-6" action={formAction}>
+    <form className="space-y-5" action={formAction}>
       <input type="hidden" name="redirect" value={hidden.redirect || ""} />
       <input type="hidden" name="priceId" value={hidden.priceId || ""} />
       <input type="hidden" name="inviteId" value={hidden.inviteId || ""} />
@@ -187,24 +164,15 @@ export function Login({ mode = "signin" }: LoginProps) {
   );
 
   return (
-    <main className="min-h-[100dvh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-background">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <AuthHeader />
-        <h1 className="mt-6 text-center text-3xl font-extrabold text-heading">
-          {mode === "signin" ? t("signInTitle") : t("signUpTitle")}
-        </h1>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <LoginForm
-          mode={mode}
-          state={state}
-          formAction={formAction}
-          isPending={isPending}
-          hidden={{ redirect, priceId, inviteId }}
-        />
-        <ModeSwitch mode={mode} params={{ redirect, priceId, inviteId }} />
-      </div>
-    </main>
+    <AuthFrame title={mode === "signin" ? t("signInTitle") : t("signUpTitle")}>
+      <LoginForm
+        mode={mode}
+        state={state}
+        formAction={formAction}
+        isPending={isPending}
+        hidden={{ redirect, priceId, inviteId }}
+      />
+      <ModeSwitch mode={mode} params={{ redirect, priceId, inviteId }} />
+    </AuthFrame>
   );
 }

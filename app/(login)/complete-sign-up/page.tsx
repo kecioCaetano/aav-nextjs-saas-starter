@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { AuthHeader } from '../AuthHeader';
+import { AuthFrame } from '../AuthFrame';
 import { CompleteSignupForm } from './CompleteSignupForm';
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -9,14 +9,17 @@ export default async function CompleteSignupPage() {
   const t = await getTranslations('SignupVerification');
 
   return (
-    <main className="min-h-[100dvh] flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        <AuthHeader />
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <p>{t('description')}</p>
-        <CompleteSignupForm />
-        <Link href="/sign-up" className="text-sm underline">{t('startAgain')}</Link>
-      </div>
-    </main>
+    <AuthFrame title={t('title')}>
+      <p className="mb-6 text-body-copy">{t('description')}</p>
+      <CompleteSignupForm />
+      <p className="mt-10 border-t border-hairline pt-5">
+        <Link
+          href="/sign-up"
+          className="focus-ring rounded-sm text-sm font-semibold text-label underline underline-offset-4 hover:text-heading active:text-body-copy"
+        >
+          {t('startAgain')}
+        </Link>
+      </p>
+    </AuthFrame>
   );
 }

@@ -12,7 +12,7 @@ type InviteEmailFieldProps = { disabled: boolean };
 function InviteEmailField({ disabled }: InviteEmailFieldProps) {
   const t = useTranslations('Team');
   return (
-    <div>
+    <div className="sm:flex-1">
       <Label htmlFor="email" className="mb-2">
         {t('email')}
       </Label>
@@ -34,19 +34,15 @@ type InviteSubmitButtonProps = { isPending: boolean; disabled: boolean };
 function InviteSubmitButton({ isPending, disabled }: InviteSubmitButtonProps) {
   const t = useTranslations('Team');
   return (
-    <Button
-      type="submit"
-      className="bg-brand-500 hover:bg-brand-600 text-white"
-      disabled={isPending || disabled}
-    >
+    <Button type="submit" disabled={isPending || disabled}>
       {isPending ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="animate-spin" />
           {t('inviting')}
         </>
       ) : (
         <>
-          <PlusCircle className="mr-2 h-4 w-4" />
+          <PlusCircle />
           {t('inviteMember')}
         </>
       )}
@@ -76,19 +72,21 @@ export function InviteForm({
       </CardHeader>
       <CardContent>
         <form action={action} className="space-y-4">
-          <InviteEmailField disabled={!isLeader} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <InviteEmailField disabled={!isLeader} />
+            <InviteSubmitButton isPending={isPending} disabled={!isLeader} />
+          </div>
           {!!state?.error && (
-            <p className="text-danger">{state.error}</p>
+            <p className="text-sm text-danger">{state.error}</p>
           )}
           {!!state?.success && (
-            <p className="text-success">{state.success}</p>
+            <p className="text-sm text-success">{state.success}</p>
           )}
-          <InviteSubmitButton isPending={isPending} disabled={!isLeader} />
         </form>
       </CardContent>
       {!isLeader && (
         <CardFooter>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-hint">
             {t('ownerRequired')}
           </p>
         </CardFooter>

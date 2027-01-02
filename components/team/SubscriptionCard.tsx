@@ -18,17 +18,17 @@ export function SubscriptionCard({ teamData, portalAction }: SubscriptionCardPro
   const t = useTranslations('Team');
 
   return (
-    <Card className="mb-8">
+    <Card tone="plate" className="mb-10">
       <CardHeader>
         <CardTitle>{t('subscription')}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div className="mb-4 sm:mb-0">
-            <p className="font-medium">
+            <p className="font-display text-3xl font-semibold">
               {t('currentPlan', { plan: teamData?.planName || t('free') })}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-plate-muted">
               {t(statusKey(teamData?.subscriptionStatus))}
             </p>
           </div>

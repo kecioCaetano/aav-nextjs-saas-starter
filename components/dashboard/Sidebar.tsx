@@ -36,12 +36,14 @@ function NavLink({
 }: NavLinkProps) {
   const isActive = usePathname() === href;
   const onNavigate = useNavigate();
-  const activeClassName = isActive ? "bg-gray-100 dark:bg-secondary" : "";
+  const activeClassName = isActive
+    ? "border-heading bg-card text-heading"
+    : "border-transparent";
   return (
     <Button
       asChild
-      variant={isActive ? "secondary" : "ghost"}
-      className={`shadow-none w-full justify-start ${activeClassName} ${className}`}
+      variant="ghost"
+      className={`w-full justify-start rounded-none border-l-4 pl-3 ${activeClassName} ${className}`}
     >
       <Link
         href={href}
@@ -54,9 +56,6 @@ function NavLink({
     </Button>
   );
 }
-
-const accordionTriggerClassName =
-  "px-3 hover:no-underline hover:bg-gray-100 dark:hover:bg-secondary";
 
 type SettingsMenuProps = {
   onSignOut: () => Promise<void>;
@@ -76,13 +75,13 @@ function SettingsMenu({
 
   return (
     <AccordionItem value="settings" className="border-b-0">
-      <AccordionTrigger className={accordionTriggerClassName}>
+      <AccordionTrigger className="px-4">
         <span className="flex items-center gap-2">
           <Settings className="h-4 w-4" />
           {t("settings")}
         </span>
       </AccordionTrigger>
-      <AccordionContent className="space-y-1 pl-3">
+      <AccordionContent className="space-y-0.5">
         {navItems.map((item) => (
           <NavLink
             key={item.href}
@@ -93,7 +92,7 @@ function SettingsMenu({
           </NavLink>
         ))}
         <form action={onSignOut}>
-          <Button type="submit" variant="ghost" className="w-full justify-start shadow-none">
+          <Button type="submit" variant="ghost" className="w-full justify-start pl-4">
             <LogOut className="h-4 w-4" />
             {header("signOut")}
           </Button>
@@ -107,13 +106,13 @@ function AdminMenu() {
   const t = useTranslations("Menu");
   return (
     <AccordionItem value="admin" className="border-b-0">
-      <AccordionTrigger className={accordionTriggerClassName}>
+      <AccordionTrigger className="px-4">
         <span className="flex items-center gap-2">
           <Shield className="h-4 w-4" />
           {t("admin")}
         </span>
       </AccordionTrigger>
-      <AccordionContent className="space-y-1 pl-3">
+      <AccordionContent className="space-y-0.5">
         <NavLink href="/dashboard/admin/menus" icon={List}>
           {t("menus")}
         </NavLink>
@@ -136,15 +135,14 @@ export function Sidebar({
   const t = useTranslations("Menu");
   const pathname = usePathname();
   const displayClassName = isOpen ? "block" : "hidden";
-  const positionClassName = isOpen ? "translate-x-0" : "-translate-x-full";
 
   return (
     <aside
-      className={`w-64 bg-white lg:bg-gray-50 dark:bg-background lg:dark:bg-background border-r border-hairline lg:block ${displayClassName} lg:relative absolute inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${positionClassName}`}
+      className={`${displayClassName} absolute inset-y-0 left-0 z-40 w-64 border-r border-hairline bg-background shadow-overlay transition-transform duration-panel max-lg:starting:-translate-x-full lg:relative lg:block lg:shadow-none`}
     >
-      <nav aria-label={t("sidebarNavigation")} className="h-full overflow-y-auto p-4">
+      <nav aria-label={t("sidebarNavigation")} className="h-full overflow-y-auto py-4 pr-4 pl-4 lg:py-8 lg:pl-0">
         <NavigateProvider value={onNavigate}>
-          <NavLink href="/dashboard" icon={House} className="mb-2">
+          <NavLink href="/dashboard" icon={House} className="mb-3">
             {t("welcome")}
           </NavLink>
           <Accordion

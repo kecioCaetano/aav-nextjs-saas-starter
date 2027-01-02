@@ -32,23 +32,23 @@ export function CompleteSignupForm() {
   const error = state.error || linkError;
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-5">
       <input type="hidden" name="token" value={token ?? ''} />
       <div>
-        <Label htmlFor="password">{t('password')}</Label>
+        <Label htmlFor="password" className="mb-2">{t('password')}</Label>
         <PasswordInput id="password" name="password" fieldLabel={t('password')} autoComplete="new-password"
           required maxLength={PASSWORD_MAX_INPUT_LENGTH} value={password}
           onChange={(event) => setPassword(event.target.value)} aria-describedby="signup-password-rules" />
       </div>
       <div>
-        <Label htmlFor="confirm-password">{t('confirmPassword')}</Label>
+        <Label htmlFor="confirm-password" className="mb-2">{t('confirmPassword')}</Label>
         <PasswordInput id="confirm-password" name="confirmPassword" fieldLabel={t('confirmPassword')} autoComplete="new-password"
           required maxLength={PASSWORD_MAX_INPUT_LENGTH} value={confirmation}
           onChange={(event) => setConfirmation(event.target.value)} aria-describedby="signup-password-rules" />
       </div>
       <PasswordGuidance id="signup-password-rules" password={password} confirmation={confirmation} />
-      {!!error && <p role="alert" className="text-danger">{error}</p>}
-      <Button type="submit" disabled={isPending || !isTokenValid || !isValid}>
+      {!!error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <Button type="submit" size="lg" className="w-full" disabled={isPending || !isTokenValid || !isValid}>
         {isPending ? t('loading') : t('submit')}
       </Button>
     </form>
