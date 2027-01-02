@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export function SignUpLink() {
   const t = useTranslations("Header");
   return (
-    <Button asChild className="rounded-sm">
+    <Button asChild>
       <Link href="/sign-up">{t("signUp")}</Link>
     </Button>
   );

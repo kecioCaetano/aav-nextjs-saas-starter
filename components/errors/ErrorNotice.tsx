@@ -8,7 +8,7 @@ export function ErrorNotice({ onRetry }: ErrorNoticeProps) {
   const t = useTranslations('ErrorPage');
   return (
     <div role="alert" className="space-y-4">
-      <p className="text-base text-hint">{t('description')}</p>
+      <p className="text-base text-body-copy">{t('description')}</p>
       <Button type="button" variant="outline" onClick={onRetry}>
         {t('retry')}
       </Button>

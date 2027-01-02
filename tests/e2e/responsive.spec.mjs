@@ -25,3 +25,20 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
     await signout(page);
   });
 }
+
+test('no page scrolls sideways at 320px with the largest text, in the longest language', async ({ page, context, baseURL }) => {
+  await english(context, baseURL);
+  await signup(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await context.addCookies([
+    { name: 'locale', value: 'pt', url: baseURL },
+    { name: 'font-scale', value: 'extra-large', url: baseURL }
+  ]);
+  const dashboard = ['', '/general', '/security', '/team', '/activity', '/admin/menus'].map((path) => `/dashboard${path}`);
+  for (const path of ['/', '/sign-in', '/sign-up', '/complete-sign-up', '/not-a-page', ...dashboard]) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect.soft(overflow, path).toBe(0);
+    await expect.soft(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+  }
+});

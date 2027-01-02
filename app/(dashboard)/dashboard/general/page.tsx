@@ -34,7 +34,7 @@ function CurrentPasswordField() {
         maxLength={PASSWORD_MAX_INPUT_LENGTH}
         aria-describedby="current-password-hint"
       />
-      <p id="current-password-hint" className="mt-2 text-sm text-muted-foreground">
+      <p id="current-password-hint" className="mt-2 text-sm text-hint">
         {t('currentPasswordHint')}
       </p>
     </div>
@@ -96,7 +96,7 @@ export default function GeneralPage() {
 
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium text-heading mb-6">
+      <h1 className="title-page mb-6 lg:mb-8">
         {t('title')}
       </h1>
 
@@ -105,7 +105,7 @@ export default function GeneralPage() {
           <CardTitle>{t('accountInformation')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4" action={formAction}>
+          <form className="max-w-lg space-y-5" action={formAction}>
             <Suspense fallback={<AccountForm />}>
               <AccountFormWithData />
             </Suspense>
@@ -115,14 +115,10 @@ export default function GeneralPage() {
             {!!state.success && (
               <p className="text-success text-sm">{state.success}</p>
             )}
-            <Button
-              type="submit"
-              className="bg-brand-500 hover:bg-brand-600 text-white"
-              disabled={isPending}
-            >
+            <Button type="submit" disabled={isPending}>
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="animate-spin" />
                   {t('saving')}
                 </>
               ) : (

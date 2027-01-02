@@ -2,12 +2,21 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardTones = {
+  default: "border-hairline border-t-heading bg-card",
+  plate: "plate-hatch border-plate bg-plate text-plate-foreground",
+  danger: "border-hairline border-t-danger bg-card"
+};
+
+type CardProps = React.ComponentProps<"div"> & { tone?: keyof typeof cardTones };
+
+function Card({ className, tone = "default", ...props }: CardProps) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        "flex flex-col gap-x-8 gap-y-5 border border-t-2 p-5 sm:p-6 xl:grid xl:grid-cols-[12rem_minmax(0,1fr)]",
+        cardTones[tone],
         className
       )}
       {...props}
@@ -20,7 +29,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 has-data-[slot=card-action]:grid-cols-[1fr_auto]",
         className
       )}
       {...props}
@@ -32,7 +41,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("font-display text-xl leading-tight font-semibold", className)}
       {...props}
     />
   );
@@ -42,7 +51,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-hint text-sm", className)}
       {...props}
     />
   );
@@ -65,7 +74,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-6", className)}
+      className={cn("min-w-0 xl:col-start-2", className)}
       {...props}
     />
   );
@@ -75,7 +84,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
+      className={cn("flex items-center xl:col-start-2", className)}
       {...props}
     />
   );

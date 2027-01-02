@@ -8,9 +8,9 @@ This document describes the current implementation in the repository, the produc
 - **Data access:** Queries live in repositories (`lib/db/repositories`), reached through the `Repositories` Effect service. JSON API routes answer with an envelope: `{ success: true, data }` or `{ success: false, error }`. ESLint enforces both.
 - **Database:** PostgreSQL accessed through Drizzle ORM. `lib/db/schema/` (re-exported from `index.ts`) is the canonical schema; changes should be made through additive migrations.
 - **Authentication and authorization:** Signed JWT session cookie, with the current account and team resolved from PostgreSQL. Zod schemas and shared action wrappers validate form submissions and require an authenticated user or team where appropriate.
-- **UI and preferences:** Tailwind/shadcn-style components in feature folders, design tokens in `styles/`, `next-intl` translations, cookie-selected locale and font scale, and persisted light/dark/system theme.
+- **UI and preferences:** Tailwind/shadcn-style components in feature folders, restyled to a Swiss/industrial direction (steel neutrals, condensed headings, orange only for actions) through design tokens in `styles/`, `next-intl` translations, cookie-selected locale and font scale, and persisted light/dark/system theme.
 - **External services:** Resend for production email, Mailpit for local/test SMTP capture, and Stripe for subscriptions and the billing portal.
-- **Testing:** Vitest unit tests, optional PostgreSQL integration tests, Playwright browser tests using an isolated schema and Mailpit, and Playwright size and layout-shift checks against a production build.
+- **Testing:** Vitest unit tests, optional PostgreSQL integration tests, Playwright browser tests using an isolated schema and Mailpit (including axe accessibility checks in both themes), and Playwright size and layout-shift checks against a production build.
 
 ## Decisions that shape the current system
 
@@ -41,7 +41,7 @@ This document describes the current implementation in the repository, the produc
 
 ### Billing and interface
 
-- Stripe subscriptions belong to a team, and only Leaders can start a checkout or open the billing portal. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
+- Stripe subscriptions belong to a team, and only Leaders can start a checkout or open the billing portal. Every plan has a 14-day free trial. Checkout, the customer portal, and subscription webhooks synchronize local billing fields on the team.
 - Locale selection is stored in a cookie, not encoded into the URL. Text scale (`normal`, `large`, `extra-large`) is also cookie-backed. Every interface key is maintained in `messages/en.json`, `messages/pt.json`, and `messages/es.json`.
 - Switching between sign-in and sign-up keeps the `redirect`, `priceId` and `inviteId` query parameters. Signing out drops the cached team data in that tab.
 - The auth/signup header is shared: it contains the logo, language selector, and font-scale selector. Password and confirmation fields use independent eye-icon visibility toggles.
@@ -50,6 +50,7 @@ This document describes the current implementation in the repository, the produc
 
 | Area | Current behavior | Status / limits |
 |---|---|---|
+| Dashboard home | Greeting, team plan, member count and the user's latest 5 activity entries | Available |
 | Public pages | Marketing home page, pricing page, sign-in, signup, and signup completion pages | Available |
 | Sign-in | Email/password authentication against active account-role records; creates a session and logs sign-in | Available; does not require `emailVerifiedAt` |
 | Signup verification | Sends a one-hour, single-use verification link; account and team are created only after the user chooses and confirms a password | Available |
@@ -64,7 +65,7 @@ This document describes the current implementation in the repository, the produc
 | Localization | English, Portuguese, Spanish; locale can be changed from the shared auth header and dashboard | Available |
 | Accessibility/preferences | Font-size selector and persisted light/dark/system theme | Available |
 | Vehicle/quote/order domain | PostgreSQL schema and views exist for people/addresses, makes/models/trims/conditions, vehicles, quotes/photos, orders, and order vehicles | Data-model foundation only; current app does not expose a complete CRUD workflow or corresponding dashboard pages/API |
-| Menu administration | Menu table includes system association and display/translation metadata; an Admin → Menus route is present | Placeholder only; no menu-management interface, company-scoped permissions, or menu authorization engine is implemented |
+| Menu administration | Menu table includes system association and display/translation metadata; an Admin → Menus route says the feature is not available yet | Placeholder only; no menu-management interface, company-scoped permissions, or menu authorization engine is implemented |
 
 ## Known pending work and limitations
 
@@ -84,7 +85,7 @@ This document describes the current implementation in the repository, the produc
 
 ### Authorization and domain completion
 
-- Implement the menu-management UI and a real authorization model before treating menu rows as access control. The current Admin → Menus page is just a heading.
+- Implement the menu-management UI and a real authorization model before treating menu rows as access control. The current Admin → Menus page only says that the feature is not available yet.
 - Decide whether teams are the final tenant boundary or whether companies are needed. The current schema/migrations removed company tables; “company permissions” cannot be configured today.
 - Build the operational UI and API for the vehicle, quote, order, address, and reference-data schema if those are product requirements.
 - Revisit broad role/permission administration only after defining the needed scopes and inheritance rules; current role 1/Leader behavior is deliberately simple and fixed.

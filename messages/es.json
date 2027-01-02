@@ -10,37 +10,21 @@
     "imageCaption": "Inspirado por la innovación. Creado para el futuro.",
     "storyEyebrow": "Un legado de innovación",
     "storyTitle": "Una gran idea, reinventada para hoy.",
-    "storyFirst": "En 1958, el operador de un desguace, Sammy Proler, transformó la industria con el Prolerizer, una máquina capaz de procesar un automóvil entero y extraer metal en segundos.",
+    "storyFirst": "En 1958, el operador de un patio de chatarra, Sammy Proler, transformó la industria con el Prolerizer, una máquina capaz de procesar un automóvil entero y extraer metal en segundos.",
     "storySecond": "Su invento demostró que la tecnología adecuada puede transformar los residuos en recursos valiosos. Hoy llevamos ese mismo espíritu de innovación a tus operaciones diarias.",
     "historicPlantAlt": "Instalación industrial histórica de procesamiento de chatarra",
     "historicYardAlt": "Fotografía histórica de un patio de procesamiento de chatarra",
     "ctaEyebrow": "Un camino más claro",
     "ctaTitle": "Convierte tus datos en oportunidades.",
-    "ctaDescription": "Organiza tus operaciones, automatiza tus procesos más exigentes y descubre el valor oculto en tus datos. Entra y empieza a construir tu éxito.",
-    "carouselDescription": "carrusel",
-    "slideDescription": "diapositiva",
-    "slideLabel": "Diapositiva",
-    "carouselPrevious": "Diapositiva anterior",
-    "carouselNext": "Diapositiva siguiente",
-    "carouselPause": "Pausar rotación de diapositivas",
-    "carouselResume": "Reanudar rotación de diapositivas"
+    "ctaDescription": "Organiza tus operaciones, automatiza tus procesos más exigentes y descubre el valor oculto en tus datos. Entra y empieza a construir tu éxito."
   },
-  "HomePage": {
-    "title": "Bienvenido al sistema Golden Junk",
-    "headline": "Crea tu SaaS",
-    "headlineAccent": "Más rápido que nunca",
-    "intro": "Lanza tu producto SaaS en tiempo récord con nuestra plantilla lista para usar, repleta de tecnologías modernas e integraciones esenciales.",
-    "deploy": "Implementa el tuyo",
-    "reactTitle": "Next.js y React",
-    "reactDescription": "Aprovecha las tecnologías web modernas para obtener un rendimiento y una experiencia de desarrollo óptimos.",
-    "databaseTitle": "Postgres y Drizzle ORM",
-    "databaseDescription": "Una solución robusta de base de datos con un ORM intuitivo para una gestión eficiente y escalable.",
-    "stripeTitle": "Integración con Stripe",
-    "stripeDescription": "Procesa pagos y administra suscripciones con la integración de Stripe.",
-    "ctaTitle": "¿Listo para lanzar tu SaaS?",
-    "ctaDescription": "Nuestra plantilla ofrece todo lo que necesitas para iniciar tu SaaS rápidamente. Concéntrate en lo que hace único a tu producto.",
-    "viewCode": "Ver el código",
-    "copy": "Copiar al portapapeles"
+  "Home": {
+    "greeting": "Te damos la bienvenida, {name}",
+    "greetingWithoutName": "Te damos la bienvenida",
+    "members": "Miembros del equipo",
+    "manageTeam": "Gestionar equipo",
+    "viewTeam": "Ver equipo",
+    "viewActivity": "Ver toda la actividad"
   },
   "Menu": {
     "welcome": "Bienvenida",
@@ -51,6 +35,7 @@
     "settings": "Configuración",
     "admin": "Admin",
     "menus": "Menús",
+    "menusUnavailable": "La gestión de menús aún no está disponible.",
     "toggleSidebar": "Alternar barra lateral",
     "sidebarNavigation": "Navegación del panel"
   },
@@ -66,7 +51,7 @@
     "error": "No se pudo cambiar el idioma. Por favor, inténtelo de nuevo."
   },
   "Metadata": {
-    "description": "Herramienta de gestión para tu negocio de desguace"
+    "description": "Herramienta de gestión para tu negocio de reciclaje de automóviles"
   },
   "Header": {
     "pricing": "Precios",

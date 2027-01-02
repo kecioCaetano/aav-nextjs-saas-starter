@@ -14,9 +14,9 @@ async function Header() {
   // Visitors see the button at once, and signed-in people never see it flash.
   const hasSession = (await cookies()).has("session");
   return (
-    <header className="border-b border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-4">
-        <Link href="/" className="flex items-center">
+    <header className="border-b border-hairline bg-card">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-x-4 gap-y-3">
+        <Link href="/" className="focus-ring flex items-center rounded-sm">
           <Image
             src="/images/proller-logo.svg"
             alt="Proller"
@@ -32,7 +32,7 @@ async function Header() {
             className="hidden dark:block"
           />
         </Link>
-        <nav aria-label={t("mainNavigation")} className="flex flex-wrap items-center gap-3">
+        <nav aria-label={t("mainNavigation")} className="flex flex-wrap items-center gap-2">
           <FontScaleSwitcher />
           <LanguageSwitcher />
           <ModeToggle />

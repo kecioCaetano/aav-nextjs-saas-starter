@@ -10,37 +10,21 @@
     "imageCaption": "Inspirado pela inovação. Criado para o futuro.",
     "storyEyebrow": "Um legado de inovação",
     "storyTitle": "Uma grande ideia, reinventada para hoje.",
-    "storyFirst": "Em 1958, o operador de ferro-velho Sammy Proler transformou o setor com o Prolerizer, uma máquina capaz de processar um carro inteiro e extrair metal em segundos.",
+    "storyFirst": "Em 1958, o operador de um pátio de sucata Sammy Proler transformou o setor com o Prolerizer, uma máquina capaz de processar um carro inteiro e extrair metal em segundos.",
     "storySecond": "Sua invenção mostrou que a tecnologia certa pode transformar resíduos em recursos valiosos. Hoje, trazemos esse mesmo espírito de inovação para suas operações diárias.",
     "historicPlantAlt": "Instalação industrial histórica de processamento de sucata",
     "historicYardAlt": "Fotografia histórica de um pátio de processamento de sucata",
     "ctaEyebrow": "Um caminho mais claro",
     "ctaTitle": "Transforme seus dados em oportunidades.",
-    "ctaDescription": "Organize suas operações, automatize seus fluxos de trabalho mais exigentes e descubra o valor oculto nos seus dados. Entre e comece a construir seu sucesso.",
-    "carouselDescription": "carrossel",
-    "slideDescription": "slide",
-    "slideLabel": "Slide",
-    "carouselPrevious": "Slide anterior",
-    "carouselNext": "Próximo slide",
-    "carouselPause": "Pausar rotação dos slides",
-    "carouselResume": "Retomar rotação dos slides"
+    "ctaDescription": "Organize suas operações, automatize seus fluxos de trabalho mais exigentes e descubra o valor oculto nos seus dados. Entre e comece a construir seu sucesso."
   },
-  "HomePage": {
-    "title": "Bem-vindo ao sistema Golden Junk",
-    "headline": "Crie seu SaaS",
-    "headlineAccent": "Mais rápido do que nunca",
-    "intro": "Lance seu produto SaaS em tempo recorde com nosso modelo pronto para uso, repleto de tecnologias modernas e integrações essenciais.",
-    "deploy": "Implante o seu",
-    "reactTitle": "Next.js e React",
-    "reactDescription": "Aproveite as tecnologias web modernas para obter desempenho e uma experiência de desenvolvimento ideais.",
-    "databaseTitle": "Postgres e Drizzle ORM",
-    "databaseDescription": "Uma solução robusta de banco de dados com um ORM intuitivo para gerenciamento eficiente e escalabilidade.",
-    "stripeTitle": "Integração com Stripe",
-    "stripeDescription": "Processe pagamentos e gerencie assinaturas com a integração da Stripe.",
-    "ctaTitle": "Pronto para lançar seu SaaS?",
-    "ctaDescription": "Nosso modelo oferece tudo o que você precisa para iniciar seu SaaS rapidamente. Concentre-se no que torna seu produto único.",
-    "viewCode": "Ver o código",
-    "copy": "Copiar para a área de transferência"
+  "Home": {
+    "greeting": "Boas-vindas, {name}",
+    "greetingWithoutName": "Boas-vindas",
+    "members": "Membros da equipe",
+    "manageTeam": "Gerenciar equipe",
+    "viewTeam": "Ver equipe",
+    "viewActivity": "Ver toda a atividade"
   },
   "Menu": {
     "welcome": "Boas-vindas",
@@ -51,6 +35,7 @@
     "settings": "Configurações",
     "admin": "Admin",
     "menus": "Menus",
+    "menusUnavailable": "O gerenciamento de menus ainda não está disponível.",
     "toggleSidebar": "Alternar barra lateral",
     "sidebarNavigation": "Navegação do painel"
   },
@@ -66,7 +51,7 @@
     "error": "Não foi possível alterar o idioma. Por favor, tente novamente."
   },
   "Metadata": {
-    "description": "Ferramenta de gestão para seu negócio de ferro-velho"
+    "description": "Ferramenta de gestão para seu negócio de reciclagem automotiva"
   },
   "Header": {
     "pricing": "Preços",

@@ -8,6 +8,7 @@ import { runOrThrow } from '@/lib/effect/run';
 import { requireEnv } from '@/lib/env';
 import { logProblem } from '@/lib/log';
 import { Repositories, StripeClient } from '@/lib/effect/services';
+import { TRIAL_DAYS } from '@/lib/payments/trial';
 import type { Team, User } from '@/lib/db/schema';
 import {
   getTeamByStripeCustomerIdEffect,
@@ -40,7 +41,6 @@ type PriceSummary = {
   unitAmount: number | null;
   currency: string;
   interval: Stripe.Price.Recurring.Interval | undefined;
-  trialPeriodDays: number | null | undefined;
 };
 
 type ProductSummary = {
@@ -73,7 +73,7 @@ const checkoutSessionEffect = (team: Team, user: User, priceId: string) =>
       metadata: { identity: 'people-role' },
       allow_promotion_codes: true,
       subscription_data: {
-        trial_period_days: 14
+        trial_period_days: TRIAL_DAYS
       }
     })
   );
@@ -257,8 +257,7 @@ export async function getStripePrices(): Promise<PriceSummary[]> {
       typeof price.product === 'string' ? price.product : price.product.id,
     unitAmount: price.unit_amount,
     currency: price.currency,
-    interval: price.recurring?.interval,
-    trialPeriodDays: price.recurring?.trial_period_days
+    interval: price.recurring?.interval
   }));
 }
 

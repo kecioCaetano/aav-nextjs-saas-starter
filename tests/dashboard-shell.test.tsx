@@ -27,3 +27,14 @@ test('opens the sidebar, then closes it again', async () => {
   await userEvent.click(toggle);
   expect(sidebar).toHaveClass('hidden');
 });
+
+test('closes the open sidebar with Escape', async () => {
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DashboardShell>content</DashboardShell>
+    </NextIntlClientProvider>
+  );
+  await userEvent.click(screen.getByRole('button', { name: messages.Menu.toggleSidebar }));
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('complementary')).toHaveClass('hidden');
+});

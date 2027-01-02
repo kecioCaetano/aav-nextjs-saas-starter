@@ -1,6 +1,6 @@
 import "@/styles/global.css";
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Barlow_Condensed, Manrope } from "next/font/google";
 import { SWRConfig } from "swr";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -23,6 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // next/font puts its size-adjusted fallback first; these are for systems without Arial.
 const manrope = Manrope({ subsets: ["latin"], fallback: ["Arial", "Helvetica", "sans-serif"] });
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-barlow-condensed",
+  fallback: ["Arial Narrow", "Arial", "sans-serif"],
+});
 
 type RootLayoutProps = {
   children: React.ReactNode;
@@ -36,8 +42,8 @@ export default async function RootLayout({
   const fontScale = savedScale && isFontScale(savedScale) ? savedScale : DEFAULT_FONT_SCALE;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang={locale} data-font-scale={fontScale} suppressHydrationWarning className={manrope.className}>
-      <body className="min-h-[100dvh] bg-gray-50 text-gray-950 dark:bg-background dark:text-foreground">
+    <html lang={locale} data-font-scale={fontScale} suppressHydrationWarning className={`${manrope.className} ${barlowCondensed.variable}`}>
+      <body className="min-h-[100dvh]">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

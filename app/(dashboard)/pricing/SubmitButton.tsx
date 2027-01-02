@@ -13,18 +13,18 @@ export function SubmitButton() {
     <Button
       type="submit"
       disabled={isPending}
-      variant="outline"
-      className="w-full rounded-sm"
+      size="lg"
+      className="w-full"
     >
       {isPending ? (
         <>
-          <Loader2 className="animate-spin mr-2 h-4 w-4" />
+          <Loader2 className="animate-spin" />
           {t('loading')}
         </>
       ) : (
         <>
           {t('getStarted')}
-          <ArrowRight className="ml-2 h-4 w-4" />
+          <ArrowRight className="size-4" />
         </>
       )}
     </Button>

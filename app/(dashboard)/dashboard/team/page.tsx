@@ -25,15 +25,15 @@ import { customerPortalAction } from '@/lib/payments/actions';
 function SubscriptionSkeleton() {
   const t = useTranslations('Team');
   return (
-    <Card className="mb-8">
+    <Card tone="plate" className="mb-10">
       <CardHeader>
         <CardTitle>{t('subscription')}</CardTitle>
       </CardHeader>
       <CardContent>
         {/* Text lines, and a button that is below them on mobile. */}
         <div className="flex flex-col sm:flex-row justify-between">
-          <div className="mb-4 h-11 sm:mb-0" />
-          <div className="h-9" />
+          <div className="mb-4 h-14 sm:mb-0" />
+          <div className="h-10" />
         </div>
       </CardContent>
     </Card>
@@ -53,9 +53,9 @@ function TeamMembersSkeleton() {
         <CardTitle>{t('members')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex animate-pulse items-center space-x-4">
-          <div className="size-8 rounded-full bg-gray-200 dark:bg-muted" />
-          <div className="h-4 w-32 bg-gray-200 dark:bg-muted rounded" />
+        <div className="flex animate-pulse items-center gap-3 py-3">
+          <div className="size-10 rounded-sm bg-muted" />
+          <div className="h-4 w-32 rounded-sm bg-muted" />
         </div>
       </CardContent>
     </Card>
@@ -97,12 +97,12 @@ function MemberRow({
 }: MemberRowProps) {
   const t = useTranslations('Team');
   const displayName = getUserDisplayName(member.user, t('unknownUser'));
-  const initials = displayName.split(' ').map((word) => word[0]).join('');
+  const initials = displayName.split(' ').slice(0, 2).map((word) => word[0]).join('');
 
   return (
-    <li className="flex items-center justify-between">
-      <div className="flex items-center space-x-4">
-        <Avatar>
+    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar className="size-10">
           {/* 
             This app doesn't save profile images, but here
             is how you'd show them:
@@ -114,7 +114,7 @@ function MemberRow({
           */}
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
-        <p className="font-medium">{displayName}</p>
+        <p className="min-w-0 font-semibold break-words text-heading">{displayName}</p>
       </div>
       {canRemove ? (
         <form action={removeAction}>
@@ -146,14 +146,14 @@ function TeamMembers() {
   if (!teamData?.teamMembers?.length) {
     return (
       <MembersCard>
-        <p className="text-muted-foreground">{t('noMembers')}</p>
+        <p className="text-body-copy">{t('noMembers')}</p>
       </MembersCard>
     );
   }
 
   return (
     <MembersCard>
-      <ul className="space-y-4">
+      <ul className="divide-y divide-hairline border-y border-hairline">
         {teamData.teamMembers.map((member) => (
           <MemberRow
             key={member.id}
@@ -181,8 +181,8 @@ function InviteTeamMemberSkeleton() {
       <CardHeader>
         <CardTitle>{t('invite')}</CardTitle>
       </CardHeader>
-      {/* The label, the input and the button. */}
-      <CardContent className="min-h-[6.875rem]" />
+      {/* The label and the input, with the button below them on mobile. */}
+      <CardContent className="min-h-[7.125rem] sm:min-h-[3.875rem]" />
     </Card>
   );
 }
@@ -198,7 +198,7 @@ export default function TeamPage() {
   const t = useTranslations('Team');
   return (
     <section className="flex-1 p-4 lg:p-8">
-      <h1 className="text-lg lg:text-2xl font-medium mb-6">{t('title')}</h1>
+      <h1 className="title-page mb-6 lg:mb-8">{t('title')}</h1>
       <SectionErrorBoundary title={t('subscription')}>
         <Suspense fallback={<SubscriptionSkeleton />}>
           <ManageSubscription />
